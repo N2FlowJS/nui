@@ -26,6 +26,10 @@ const expectedExports = [
   "NuiButton",
   "NuiProgressBar",
   "NuiThemeToggle",
+  "NuiTabItem",
+  "NuiTabs",
+  "NuiModal",
+  "NuiToast",
 ];
 for (const sym of expectedExports) {
   assert.ok(indexTs.includes(sym), `Missing export in web/react/index.ts: ${sym}`);
@@ -74,6 +78,18 @@ const requiredClasses = [
   ".nui-progress-fill",
   ".nui-accent-text",
   ".nui-text-muted",
+  ".nui-tabs",
+  ".nui-tab",
+  ".nui-tab-active",
+  ".nui-tab-badge",
+  ".nui-modal-backdrop",
+  ".nui-modal",
+  ".nui-modal-head",
+  ".nui-modal-body",
+  ".nui-toast",
+  ".nui-toast-ok",
+  ".nui-toast-err",
+  ".nui-toast-neutral",
 ];
 for (const cls of requiredClasses) {
   assert.ok(css.includes(cls), `Missing CSS class in css/nui.css: ${cls}`);
@@ -85,7 +101,11 @@ assert.ok(compTsx.includes('role="progressbar"'), "NuiProgressBar should expose 
 assert.ok(compTsx.includes('aria-valuenow='), "NuiProgressBar should expose aria-valuenow");
 assert.ok(compTsx.includes('type = "button"'), "NuiButton should default to type='button'");
 assert.ok(compTsx.includes("aria-label={`Switch to ${nextLabel} theme`}"), "NuiThemeToggle needs aria-label");
+assert.ok(compTsx.includes('role="tablist"') && compTsx.includes('role="tab"'), "NuiTabs needs tablist/tab roles");
+assert.ok(compTsx.includes('role="dialog"') && compTsx.includes('aria-modal="true"'), "NuiModal needs dialog role");
+assert.ok(compTsx.includes('"Escape"'), "NuiModal should close on Escape key");
+assert.ok(compTsx.includes('role={tone === "err" ? "alert" : "status"}'), "NuiToast needs alert/status role");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed");
 
-console.log("nui React components test passed (14 exports, 24 CSS classes, a11y & zero-dep verified)");
+console.log("nui React components test passed (18 exports, 36 CSS classes, a11y & zero-dep verified)");

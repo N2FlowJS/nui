@@ -187,3 +187,133 @@ export function NuiThemeToggle({
     </NuiButton>
   );
 }
+
+export interface NuiTabItem {
+  id: string;
+  label: React.ReactNode;
+  badge?: React.ReactNode;
+}
+
+export function NuiTabs({
+  items,
+  activeId,
+  onChange,
+  ariaLabel = "Sections",
+  className = "",
+}: {
+  items: NuiTabItem[];
+  activeId: string;
+  onChange: (id: string) => void;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <nav className={`nui-tabs ${className}`.trim()} role="tablist" aria-label={ariaLabel}>
+      {items.map((item) => {
+        const active = item.id === activeId;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={active ? "nui-tab nui-tab-active" : "nui-tab"}
+            onClick={() => onChange(item.id)}
+          >
+            <span>{item.label}</span>
+            {item.badge != null && <span className="nui-tab-badge">{item.badge}</span>}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function NuiModal({
+  open,
+  title,
+  onClose,
+  children,
+  className = "",
+}: {
+  open: boolean;
+  title?: React.ReactNode;
+  onClose: () => void;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  useEffect(() => {
+    if (!open || typeof window === "undefined") {
+      return undefined;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  if (!open) {
+    return null;
+  }
+
+  return (
+    <div
+      className="nui-modal-backdrop"
+      role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        className={`nui-modal ${className}`.trim()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="nui-modal-head">
+          {title && <h2 className="nui-card-title">{title}</h2>}
+          <NuiButton variant="secondary" aria-label="Close" onClick={onClose}>
+            ×
+          </NuiButton>
+        </div>
+        <div className="nui-modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function NuiToast({
+  message,
+  tone = "ok",
+  onDismiss,
+  className = "",
+}: {
+  message: React.ReactNode;
+  tone?: "ok" | "err" | "neutral";
+  onDismiss?: () => void;
+  className?: string;
+}) {
+  const toneClass =
+    tone === "err"
+      ? "nui-toast-err"
+      : tone === "neutral"
+        ? "nui-toast-neutral"
+        : "nui-toast-ok";
+  return (
+    <div
+      className={`nui-toast ${toneClass} ${className}`.trim()}
+      role={tone === "err" ? "alert" : "status"}
+    >
+      <span>{message}</span>
+      {onDismiss && (
+        <NuiButton variant="secondary" aria-label="Dismiss" onClick={onDismiss}>
+          ×
+        </NuiButton>
+      )}
+    </div>
+  );
+}

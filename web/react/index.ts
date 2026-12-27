@@ -16,4 +16,8 @@ export {
   NuiButton,
   NuiProgressBar,
   NuiThemeToggle,
+  type NuiTabItem,
+  NuiTabs,
+  NuiModal,
+  NuiToast,
 } from "./components";
