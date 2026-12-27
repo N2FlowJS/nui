@@ -19,11 +19,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configure, build, and run nui_tokens_parity
+      - name: Configure, build, and run all CTest suites
         run: |
           cmake -S . -B /tmp/nui-ci -DCMAKE_BUILD_TYPE=Release -DNUI_BUILD_TESTS=ON
-          cmake --build /tmp/nui-ci --target test_nui --parallel
-          ctest --test-dir /tmp/nui-ci --output-on-failure -R nui_tokens_parity
+          cmake --build /tmp/nui-ci --parallel
+          ctest --test-dir /tmp/nui-ci --output-on-failure
 
       - name: Install GTK3 and MinGW-w64 dependencies
         run: |
