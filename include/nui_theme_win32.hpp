@@ -1,6 +1,8 @@
 #ifndef NUI_THEME_WIN32_HPP
 #define NUI_THEME_WIN32_HPP
 
+#include "nui_tokens.h"
+
 #ifdef _WIN32
 #include <windows.h>
 
@@ -19,22 +21,34 @@ struct Palette {
   COLORREF accent_text;
   COLORREF stripe_navy;
   COLORREF stripe_red;
+  COLORREF ok_bg;
+  COLORREF ok_border;
+  COLORREF ok_text;
+  COLORREF err_bg;
+  COLORREF err_border;
+  COLORREF err_text;
 };
 
-inline Palette light_palette() {
+inline COLORREF to_colorref(const nui_rgb_t &c) {
+  return RGB(c.r, c.g, c.b);
+}
+
+inline Palette from_rgb_palette(const nui_palette_rgb_t &p) {
   return Palette{
-      RGB(243, 245, 248), RGB(255, 255, 255), RGB(248, 250, 252),
-      RGB(213, 220, 230), RGB(203, 213, 225), RGB(30, 41, 59),
-      RGB(100, 116, 139), RGB(11, 60, 120),   RGB(255, 255, 255),
-      RGB(11, 60, 120),   RGB(11, 60, 120),   RGB(220, 38, 38)};
+      to_colorref(p.bg),            to_colorref(p.surface),    to_colorref(p.surface_muted),
+      to_colorref(p.border),        to_colorref(p.border_strong), to_colorref(p.text),
+      to_colorref(p.text_muted),    to_colorref(p.primary),    to_colorref(p.primary_text),
+      to_colorref(p.accent_text),   to_colorref(p.stripe_navy), to_colorref(p.stripe_red),
+      to_colorref(p.ok_bg),         to_colorref(p.ok_border),  to_colorref(p.ok_text),
+      to_colorref(p.err_bg),        to_colorref(p.err_border), to_colorref(p.err_text)};
+}
+
+inline Palette light_palette() {
+  return from_rgb_palette(nui_palette_light());
 }
 
 inline Palette dark_palette() {
-  return Palette{
-      RGB(11, 17, 32),    RGB(17, 24, 39),    RGB(15, 23, 42),
-      RGB(30, 41, 59),    RGB(51, 65, 85),    RGB(226, 232, 240),
-      RGB(148, 163, 184), RGB(2, 132, 199),   RGB(255, 255, 255),
-      RGB(125, 211, 252), RGB(11, 60, 120),   RGB(220, 38, 38)};
+  return from_rgb_palette(nui_palette_dark());
 }
 
 inline void draw_stripe(HDC hdc, int width, const Palette &p) {

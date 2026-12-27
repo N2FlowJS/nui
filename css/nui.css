@@ -13,6 +13,7 @@
   --nui-text-muted: #64748b;
   --nui-primary: #0b3c78;
   --nui-primary-text: #ffffff;
+  --nui-accent-text: #0b3c78;
   --nui-ok-bg: #ecfdf5;
   --nui-ok-border: #6ee7b7;
   --nui-ok-text: #047857;
@@ -32,6 +33,7 @@
   --nui-text-muted: #94a3b8;
   --nui-primary: #0284c7;
   --nui-primary-text: #ffffff;
+  --nui-accent-text: #7dd3fc;
   --nui-ok-bg: #064e3b;
   --nui-ok-border: #059669;
   --nui-ok-text: #6ee7b7;
@@ -90,4 +92,16 @@
   border-radius: 4px;
   padding: 3px 8px;
   font: 700 11px/1.2 var(--nui-font-sans);
+}
+
+.nui-surface-muted {
+  background: var(--nui-surface-muted);
+}
+
+.nui-text-muted {
+  color: var(--nui-text-muted);
+}
+
+.nui-accent-text {
+  color: var(--nui-accent-text);
 }

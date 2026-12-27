@@ -1,0 +1,112 @@
+#include "nui_tokens.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+#ifndef NUI_SOURCE_DIR
+#define NUI_SOURCE_DIR "."
+#endif
+
+static int g_failures = 0;
+
+#define CHECK(cond)                                                          \
+  do {                                                                       \
+    if (!(cond)) {                                                           \
+      std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);   \
+      g_failures++;                                                          \
+    }                                                                        \
+  } while (0)
+
+static std::string to_hex(const nui_rgb_t &c) {
+  char buf[8];
+  std::snprintf(buf, sizeof(buf), "#%02x%02x%02x", c.r, c.g, c.b);
+  return std::string(buf);
+}
+
+static std::string read_file(const std::string &path) {
+  std::ifstream ifs(path);
+  if (!ifs) return "";
+  std::ostringstream oss;
+  oss << ifs.rdbuf();
+  return oss.str();
+}
+
+static void check_palette_in_text(
+    const nui_palette_rgb_t &p,
+    const std::string &text,
+    const char *label) {
+  const std::string hexes[] = {
+      to_hex(p.bg),
+      to_hex(p.surface),
+      to_hex(p.surface_muted),
+      to_hex(p.border),
+      to_hex(p.border_strong),
+      to_hex(p.text),
+      to_hex(p.text_muted),
+      to_hex(p.primary),
+      to_hex(p.primary_text),
+      to_hex(p.accent_text),
+      to_hex(p.stripe_navy),
+      to_hex(p.stripe_red),
+      to_hex(p.ok_bg),
+      to_hex(p.ok_border),
+      to_hex(p.ok_text),
+      to_hex(p.err_bg),
+      to_hex(p.err_border),
+      to_hex(p.err_text),
+  };
+  for (const auto &h : hexes) {
+    if (text.find(h) == std::string::npos) {
+      std::fprintf(stderr, "MISSING token %s in %s\n", h.c_str(), label);
+      g_failures++;
+    }
+  }
+}
+
+int main() {
+  const std::string root = NUI_SOURCE_DIR;
+  const std::string colors_json = read_file(root + "/tokens/colors.json");
+  const std::string css = read_file(root + "/css/nui.css");
+  const std::string gtk_hdr = read_file(root + "/include/nui_theme_gtk3.hpp");
+  const std::string win_hdr = read_file(root + "/include/nui_theme_win32.hpp");
+
+  CHECK(!colors_json.empty());
+  CHECK(!css.empty());
+  CHECK(!gtk_hdr.empty());
+  CHECK(!win_hdr.empty());
+
+  const nui_palette_rgb_t light = nui_palette_light();
+  const nui_palette_rgb_t dark = nui_palette_dark();
+
+  CHECK(to_hex(light.stripe_navy) == NUI_STRIPE_NAVY_HEX);
+  CHECK(to_hex(light.stripe_red) == NUI_STRIPE_RED_HEX);
+  CHECK(to_hex(dark.stripe_navy) == NUI_STRIPE_NAVY_HEX);
+  CHECK(to_hex(dark.stripe_red) == NUI_STRIPE_RED_HEX);
+
+  check_palette_in_text(light, colors_json, "tokens/colors.json (light)");
+  check_palette_in_text(dark, colors_json, "tokens/colors.json (dark)");
+  check_palette_in_text(light, css, "css/nui.css (light)");
+  check_palette_in_text(dark, css, "css/nui.css (dark)");
+  check_palette_in_text(light, gtk_hdr, "include/nui_theme_gtk3.hpp (light)");
+  check_palette_in_text(dark, gtk_hdr, "include/nui_theme_gtk3.hpp (dark)");
+
+  CHECK(css.find("--nui-accent-text:") != std::string::npos);
+  CHECK(css.find(".nui-badge-ok") != std::string::npos);
+  CHECK(css.find(".nui-badge-err") != std::string::npos);
+  CHECK(gtk_hdr.find(".nui-badge-ok") != std::string::npos);
+  CHECK(gtk_hdr.find(".nui-badge-err") != std::string::npos);
+  CHECK(gtk_hdr.find("set_dark_mode") != std::string::npos);
+  CHECK(win_hdr.find("ok_bg") != std::string::npos);
+  CHECK(win_hdr.find("err_bg") != std::string::npos);
+  CHECK(win_hdr.find("nui_tokens.h") != std::string::npos);
+
+  if (g_failures > 0) {
+    std::fprintf(stderr, "nui tests failed: %d error(s)\n", g_failures);
+    return 1;
+  }
+  std::printf("nui tests passed (all Light/Dark tokens verified across JSON, CSS, GTK3, Win32)\n");
+  return 0;
+}
