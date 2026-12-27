@@ -332,6 +332,27 @@ function NuiJsonVisual({ data }: { data: unknown }) {
   return <NuiJsonPrimitive value={data} />;
 }
 
+const IcoCopy = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </svg>
+);
+const IcoCheck = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+const IcoCode = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+  </svg>
+);
+const IcoGrid = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
+  </svg>
+);
+
 export function NuiJsonViewer({
   title,
   data,
@@ -361,15 +382,23 @@ export function NuiJsonViewer({
       <div className="nui-card-head">
         {title && <h3 className="nui-card-title">{title}</h3>}
         <div className="nui-card-actions">
-          <button type="button" className="nui-btn" onClick={onCopy}>
-            {copied ? "Đã chép" : "Sao chép"}
+          <button
+            type="button"
+            className="nui-btn"
+            onClick={onCopy}
+            title={copied ? "Đã sao chép JSON" : "Sao chép JSON"}
+            aria-label={copied ? "Đã sao chép JSON" : "Sao chép JSON"}
+          >
+            {copied ? <IcoCheck /> : <IcoCopy />}
           </button>
           <button
             type="button"
             className="nui-btn"
             onClick={() => setShowRaw((prev) => !prev)}
+            title={showRaw ? "Xem trực quan" : "Xem JSON thô"}
+            aria-label={showRaw ? "Xem trực quan" : "Xem JSON thô"}
           >
-            {showRaw ? "Xem trực quan" : "Xem JSON thô"}
+            {showRaw ? <IcoGrid /> : <IcoCode />}
           </button>
         </div>
       </div>
