@@ -168,7 +168,7 @@ int main() {
   check_contrast("dark text/bg", dark.text, dark.bg, 4.5);
   check_contrast("dark text/surface", dark.text, dark.surface, 4.5);
   check_contrast("dark text_muted/surface", dark.text_muted, dark.surface, 4.5);
-  check_contrast("dark primary_text/primary", dark.primary_text, dark.primary, 4.0);
+  check_contrast("dark primary_text/primary", dark.primary_text, dark.primary, 4.5);
   check_contrast("dark accent_text/surface", dark.accent_text, dark.surface, 4.5);
   check_contrast("dark ok_text/ok_bg", dark.ok_text, dark.ok_bg, 4.5);
   check_contrast("dark err_text/err_bg", dark.err_text, dark.err_bg, 4.5);

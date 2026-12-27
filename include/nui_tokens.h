@@ -73,7 +73,7 @@ static inline nui_palette_rgb_t nui_palette_dark(void) {
       {51, 65, 85},    /* border_strong #334155 */
       {226, 232, 240}, /* text          #e2e8f0 */
       {148, 163, 184}, /* text_muted    #94a3b8 */
-      {2, 132, 199},   /* primary       #0284c7 */
+      {3, 105, 161},   /* primary       #0369a1 */
       {255, 255, 255}, /* primary_text  #ffffff */
       {125, 211, 252}, /* accent_text   #7dd3fc */
       {11, 60, 120},   /* stripe_navy   #0b3c78 */

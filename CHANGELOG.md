@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Dark Primary WCAG 2.1 AA Compliance (`tokens/colors.json`, `css/nui.css`, `include/nui_tokens.h`, `include/nui_theme_gtk3.hpp`, `tests/test_nui.cpp`)**: Darkened `dark.primary` from `#0284c7` (`4.10:1`) to `#0369a1` (`5.93:1` against `#ffffff`) so all **14/14** Light/Dark foreground/background pairs pass WCAG 2.1 AA `>= 4.5:1`.
+
 ### Added
 - **WCAG Contrast Ratio Tests (`tests/test_nui.cpp`)**: Added relative luminance & contrast ratio checks across 14 Light/Dark foreground/background token pairs (`text`/`bg`, `text`/`surface`, `text_muted`/`surface`, `primary_text`/`primary`, `accent_text`/`surface`, `ok_text`/`ok_bg`, `err_text`/`err_bg`).
 - **Multi-Platform Reusable UI Component Layers (`include/nui_gtk3.hpp`, `include/nui_win32.hpp`, `web/components.js`, `docs/integration.md`)**:
