@@ -1,0 +1,46 @@
+{
+  "brand": "N2FlowJS",
+  "font": {
+    "sans": "'Prompt', 'Segoe UI', 'DejaVu Sans', sans-serif",
+    "mono": "'Consolas', 'JetBrains Mono', monospace"
+  },
+  "stripe": {
+    "navy": "#0b3c78",
+    "red": "#dc2626"
+  },
+  "light": {
+    "bg": "#f3f5f8",
+    "surface": "#ffffff",
+    "surfaceMuted": "#f8fafc",
+    "border": "#d5dce6",
+    "borderStrong": "#cbd5e1",
+    "text": "#1e293b",
+    "textMuted": "#64748b",
+    "primary": "#0b3c78",
+    "primaryText": "#ffffff",
+    "okBg": "#ecfdf5",
+    "okBorder": "#6ee7b7",
+    "okText": "#047857",
+    "errBg": "#fef2f2",
+    "errBorder": "#fca5a5",
+    "errText": "#b91c1c"
+  },
+  "dark": {
+    "bg": "#0b1120",
+    "surface": "#111827",
+    "surfaceMuted": "#0f172a",
+    "border": "#1e293b",
+    "borderStrong": "#334155",
+    "text": "#e2e8f0",
+    "textMuted": "#94a3b8",
+    "primary": "#0284c7",
+    "primaryText": "#ffffff",
+    "accentText": "#7dd3fc",
+    "okBg": "#064e3b",
+    "okBorder": "#059669",
+    "okText": "#6ee7b7",
+    "errBg": "#450a0a",
+    "errBorder": "#dc2626",
+    "errText": "#fca5a5"
+  }
+}

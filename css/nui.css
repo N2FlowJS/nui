@@ -1,0 +1,93 @@
+/* N2FlowJS Shared UI Stylesheet (zero-dependency) */
+:root {
+  --nui-font-sans: "Prompt", "Segoe UI", "DejaVu Sans", sans-serif;
+  --nui-font-mono: "Consolas", ui-monospace, SFMono-Regular, monospace;
+  --nui-stripe-navy: #0b3c78;
+  --nui-stripe-red: #dc2626;
+  --nui-bg: #f3f5f8;
+  --nui-surface: #ffffff;
+  --nui-surface-muted: #f8fafc;
+  --nui-border: #d5dce6;
+  --nui-border-strong: #cbd5e1;
+  --nui-text: #1e293b;
+  --nui-text-muted: #64748b;
+  --nui-primary: #0b3c78;
+  --nui-primary-text: #ffffff;
+  --nui-ok-bg: #ecfdf5;
+  --nui-ok-border: #6ee7b7;
+  --nui-ok-text: #047857;
+  --nui-err-bg: #fef2f2;
+  --nui-err-border: #fca5a5;
+  --nui-err-text: #b91c1c;
+}
+
+[data-theme="dark"],
+.nui-dark {
+  --nui-bg: #0b1120;
+  --nui-surface: #111827;
+  --nui-surface-muted: #0f172a;
+  --nui-border: #1e293b;
+  --nui-border-strong: #334155;
+  --nui-text: #e2e8f0;
+  --nui-text-muted: #94a3b8;
+  --nui-primary: #0284c7;
+  --nui-primary-text: #ffffff;
+  --nui-ok-bg: #064e3b;
+  --nui-ok-border: #059669;
+  --nui-ok-text: #6ee7b7;
+  --nui-err-bg: #450a0a;
+  --nui-err-border: #dc2626;
+  --nui-err-text: #fca5a5;
+}
+
+.nui-stripe {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--nui-stripe-navy) 0% 75%, var(--nui-stripe-red) 75% 100%);
+}
+
+.nui-card {
+  background: var(--nui-surface);
+  border: 1px solid var(--nui-border);
+  border-left: 4px solid var(--nui-primary);
+  border-radius: 6px;
+  padding: 14px 16px;
+  color: var(--nui-text);
+}
+
+.nui-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--nui-surface);
+  color: var(--nui-text);
+  border: 1px solid var(--nui-border-strong);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font: 600 12px/1.2 var(--nui-font-sans);
+  cursor: pointer;
+}
+
+.nui-btn-primary {
+  background: var(--nui-primary);
+  color: var(--nui-primary-text);
+  border-color: var(--nui-primary);
+}
+
+.nui-badge-ok {
+  background: var(--nui-ok-bg);
+  color: var(--nui-ok-text);
+  border: 1px solid var(--nui-ok-border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font: 700 11px/1.2 var(--nui-font-sans);
+}
+
+.nui-badge-err {
+  background: var(--nui-err-bg);
+  color: var(--nui-err-text);
+  border: 1px solid var(--nui-err-border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font: 700 11px/1.2 var(--nui-font-sans);
+}

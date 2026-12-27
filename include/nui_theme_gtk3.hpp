@@ -1,0 +1,41 @@
+#ifndef NUI_THEME_GTK3_HPP
+#define NUI_THEME_GTK3_HPP
+
+#ifndef _WIN32
+#include <gtk/gtk.h>
+
+namespace nui {
+
+inline void apply_gtk3_css() {
+  static const char *CSS =
+      "window { background: #f3f5f8; font-family: 'Prompt', 'DejaVu Sans', sans-serif; color: #1e293b; }"
+      ".nui-stripe-navy { background: #0b3c78; min-height: 4px; }"
+      ".nui-stripe-red { background: #dc2626; min-height: 4px; }"
+      ".nui-card { background: #ffffff; border: 1px solid #d5dce6; border-left: 4px solid #0b3c78; border-radius: 4px; padding: 12px 16px; }"
+      ".nui-btn-primary { background: #0b3c78; background-image: none; border: 1px solid #0b3c78; border-radius: 4px; color: #ffffff; padding: 5px 12px; font-weight: 700; }"
+      ".nui-btn-primary label { color: #ffffff; }"
+      "window.nui-dark { background: #0b1120; color: #e2e8f0; }"
+      "window.nui-dark .nui-card { background: #111827; border-color: #1e293b; border-left-color: #38bdf8; }"
+      "window.nui-dark .nui-btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }"
+      "window.nui-dark .nui-btn-primary label { color: #ffffff; }";
+
+  GtkCssProvider *provider = gtk_css_provider_new();
+  gtk_css_provider_load_from_data(provider, CSS, -1, nullptr);
+  GdkScreen *screen = gdk_screen_get_default();
+  if (screen) {
+    gtk_style_context_add_provider_for_screen(
+        screen, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  }
+  g_object_unref(provider);
+}
+
+inline void open_url_safe(const char *url) {
+  if (url && url[0]) {
+    (void)gtk_show_uri_on_window(nullptr, url, GDK_CURRENT_TIME, nullptr);
+  }
+}
+
+}  // namespace nui
+
+#endif  // !_WIN32
+#endif  // NUI_THEME_GTK3_HPP
