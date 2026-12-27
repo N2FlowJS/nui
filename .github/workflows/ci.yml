@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-parity-and-headers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure, build, and run nui_tokens_parity
+        run: |
+          cmake -S . -B /tmp/nui-ci -DCMAKE_BUILD_TYPE=Release -DNUI_BUILD_TESTS=ON
+          cmake --build /tmp/nui-ci --target test_nui --parallel
+          ctest --test-dir /tmp/nui-ci --output-on-failure -R nui_tokens_parity
+
+      - name: Install GTK3 and MinGW-w64 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev g++-mingw-w64-x86-64
+
+      - name: Verify GTK3 header syntax
+        run: |
+          printf '#include "nui_theme_gtk3.hpp"\nint main() { return 0; }\n' \
+            | g++ -x c++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude $(pkg-config --cflags gtk+-3.0 | sed 's/-I/-isystem /g') -fsyntax-only -
+
+      - name: Verify Win32 header syntax (MinGW-w64)
+        run: |
+          printf '#include "nui_theme_win32.hpp"\nint main() { return 0; }\n' \
+            | x86_64-w64-mingw32-g++ -x c++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -fsyntax-only -
