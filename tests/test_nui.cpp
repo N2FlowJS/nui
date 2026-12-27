@@ -188,6 +188,8 @@ int main() {
   CHECK(web_js.find("createStripe") != std::string::npos);
   CHECK(web_js.find("createBadge") != std::string::npos);
   CHECK(web_js.find("createCard") != std::string::npos);
+  CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
+  CHECK(css.find("min-height: 40px;") != std::string::npos);
 
   /* WCAG 2.1 AA contrast checks for Light & Dark palettes */
   check_contrast("light text/bg", light.text, light.bg, 4.5);
