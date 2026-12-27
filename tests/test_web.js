@@ -128,4 +128,22 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(card.children[1], body);
 }
 
-console.log("nui web components test passed (theme, toggle, DOM builders verified)");
+/* 4. Private Mode: localStorage throws and matchMedia is unavailable */
+{
+  const env = createMockDom(false);
+  env.sandbox.localStorage = {
+    getItem() {
+      throw new Error("SecurityError");
+    },
+    setItem() {
+      throw new Error("QuotaExceededError");
+    },
+  };
+  delete env.sandbox.matchMedia;
+  vm.runInNewContext(src, env.sandbox);
+  assert.strictEqual(env.sandbox.NUI.initTheme(), "light");
+  assert.strictEqual(env.sandbox.NUI.toggleTheme(), "dark");
+  assert.strictEqual(env.classes.has("nui-dark"), true);
+}
+
+console.log("nui web components test passed (theme, toggle, private mode, DOM builders verified)");

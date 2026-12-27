@@ -105,3 +105,14 @@
 .nui-accent-text {
   color: var(--nui-accent-text);
 }
+
+@media (max-width: 640px) {
+  .nui-card {
+    padding: 12px;
+  }
+
+  .nui-btn {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+}
