@@ -135,11 +135,44 @@ int main() {
   check_palette_in_text(light, gtk_hdr, "include/nui_theme_gtk3.hpp (light)");
   check_palette_in_text(dark, gtk_hdr, "include/nui_theme_gtk3.hpp (dark)");
 
-  CHECK(css.find("--nui-accent-text:") != std::string::npos);
-  CHECK(css.find(".nui-badge-ok") != std::string::npos);
-  CHECK(css.find(".nui-badge-err") != std::string::npos);
-  CHECK(gtk_hdr.find(".nui-badge-ok") != std::string::npos);
-  CHECK(gtk_hdr.find(".nui-badge-err") != std::string::npos);
+  /* Strict Light/Dark block slicing in css/nui.css and exact CSS var parity */
+  const size_t root_pos = css.find(":root {");
+  const size_t dark_pos = css.find("[data-theme=\"dark\"]");
+  CHECK(root_pos != std::string::npos && dark_pos != std::string::npos && root_pos < dark_pos);
+  if (root_pos != std::string::npos && dark_pos != std::string::npos && root_pos < dark_pos) {
+    const std::string css_light_block = css.substr(root_pos, dark_pos - root_pos);
+    const std::string css_dark_block = css.substr(dark_pos);
+    CHECK(css_light_block.find("--nui-bg: " + to_hex(light.bg) + ";") != std::string::npos);
+    CHECK(css_light_block.find("--nui-surface: " + to_hex(light.surface) + ";") != std::string::npos);
+    CHECK(css_light_block.find("--nui-primary: " + to_hex(light.primary) + ";") != std::string::npos);
+    CHECK(css_light_block.find("--nui-text: " + to_hex(light.text) + ";") != std::string::npos);
+    CHECK(css_light_block.find("--nui-ok-text: " + to_hex(light.ok_text) + ";") != std::string::npos);
+    CHECK(css_light_block.find("--nui-err-text: " + to_hex(light.err_text) + ";") != std::string::npos);
+
+    CHECK(css_dark_block.find("--nui-bg: " + to_hex(dark.bg) + ";") != std::string::npos);
+    CHECK(css_dark_block.find("--nui-surface: " + to_hex(dark.surface) + ";") != std::string::npos);
+    CHECK(css_dark_block.find("--nui-primary: " + to_hex(dark.primary) + ";") != std::string::npos);
+    CHECK(css_dark_block.find("--nui-text: " + to_hex(dark.text) + ";") != std::string::npos);
+    CHECK(css_dark_block.find("--nui-ok-text: " + to_hex(dark.ok_text) + ";") != std::string::npos);
+    CHECK(css_dark_block.find("--nui-err-text: " + to_hex(dark.err_text) + ";") != std::string::npos);
+  }
+
+  /* Shared utility class parity across Web CSS and GTK3 */
+  const char *shared_classes[] = {
+      ".nui-card",
+      ".nui-btn",
+      ".nui-btn-primary",
+      ".nui-badge-ok",
+      ".nui-badge-err",
+      ".nui-surface-muted",
+      ".nui-text-muted",
+      ".nui-accent-text",
+  };
+  for (const char *cls : shared_classes) {
+    CHECK(css.find(cls) != std::string::npos);
+    CHECK(gtk_hdr.find(cls) != std::string::npos);
+    CHECK(gtk_hdr.find(std::string("window.nui-dark ") + cls) != std::string::npos);
+  }
   CHECK(gtk_hdr.find("set_dark_mode") != std::string::npos);
   CHECK(win_hdr.find("ok_bg") != std::string::npos);
   CHECK(win_hdr.find("err_bg") != std::string::npos);
