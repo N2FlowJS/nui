@@ -5,10 +5,13 @@ Shared design tokens, CSS stylesheet, typography (`Prompt` offline), Light/Dark 
 ## Structure
 
 - `tokens/colors.json` — Single source of truth for Light & Dark palettes, stripes, status badges, and spacing.
-- `css/nui.css` — Zero-dependency CSS variables & base component classes (`.nui-stripe`, `.nui-card`, `.nui-btn`, `.nui-badge`, `.nui-tab`).
-- `include/nui_theme_win32.hpp` — Header-only C++17 Win32 GDI theme palette & stripe/button helpers.
-- `include/nui_theme_gtk3.hpp` — Header-only C++17 GTK3 CSS provider & theme class helpers.
-- `docs/` — Usage notes and component conventions.
+- `css/nui.css` — Zero-dependency CSS variables & base component classes (`.nui-stripe`, `.nui-card`, `.nui-btn`, `.nui-badge-ok`, `.nui-badge-err`).
+- `web/components.js` — Zero-dependency Web theme manager & DOM component builders (`NUI.initTheme`, `createStripe`, `createBadge`, `createCard`).
+- `include/nui_tokens.h` — Pure C11/C++17 RGB palette token structs & helpers (`nui_palette_light()`, `nui_palette_dark()`).
+- `include/nui_theme_gtk3.hpp` & `include/nui_gtk3.hpp` — Header-only C++17 Linux GTK3 theme CSS, disk font loader, and reusable components (`make_stripe`, `make_header`, `make_badge`, `make_card`, `make_kpi_card`, `make_primary_button`).
+- `include/nui_theme_win32.hpp` & `include/nui_win32.hpp` — Header-only C++17 Windows Win32 GDI theme manager (`Win32Theme`), disk font loader, `draw_stripe`, `draw_card`, `draw_badge`, and Unicode clipboard helper.
+- `docs/integration.md` — Integration guide for `nbase`, `nflow`, and `nhub`.
+- `tests/test_nui.cpp` — C++17 token & multi-platform header parity tests.
 
 ## Design Rules
 

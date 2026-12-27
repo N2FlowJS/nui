@@ -1,0 +1,177 @@
+#ifndef NUI_GTK3_HPP
+#define NUI_GTK3_HPP
+
+#ifndef _WIN32
+
+#include "nui_theme_gtk3.hpp"
+
+#include <fontconfig/fontconfig.h>
+#include <gtk/gtk.h>
+#include <unistd.h>
+
+#include <string>
+#include <vector>
+
+namespace nui::gtk3 {
+
+inline void register_disk_fonts(const char *app_name = nullptr) {
+  FcConfig *cfg = FcConfigGetCurrent();
+  if (!cfg) return;
+
+  std::vector<std::string> dirs = {
+      "assets/fonts",
+      "studio/fonts",
+  };
+  if (app_name && app_name[0] != '\0') {
+    std::string name(app_name);
+    dirs.push_back("/usr/share/" + name + "/fonts");
+    dirs.push_back("/usr/local/share/" + name + "/fonts");
+  }
+  char exe[1024] = {0};
+  ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1U);
+  if (n > 0) {
+    exe[n] = '\0';
+    std::string exepath(exe);
+    size_t slash = exepath.find_last_of('/');
+    if (slash != std::string::npos) {
+      std::string exedir = exepath.substr(0, slash);
+      dirs.push_back(exedir + "/fonts");
+      if (app_name && app_name[0] != '\0') {
+        dirs.push_back(exedir + "/../share/" + std::string(app_name) + "/fonts");
+      }
+      dirs.push_back(exedir + "/../../assets/fonts");
+    }
+  }
+  const char *files[2] = {"Prompt-Regular.ttf", "Prompt-Bold.ttf"};
+  for (const auto &d : dirs) {
+    for (const char *f : files) {
+      std::string full = d + "/" + f;
+      if (access(full.c_str(), R_OK) == 0) {
+        FcConfigAppFontAddFile(cfg, reinterpret_cast<const FcChar8 *>(full.c_str()));
+      }
+    }
+  }
+}
+
+inline const char *studio_css_stylesheet() {
+  static const char *CSS =
+      ".nui-header { background: #ffffff; border-bottom: 1px solid #d5dce6; padding: 10px 20px; }"
+      ".nui-title { color: #0b3c78; font-size: 18px; font-weight: 700; }"
+      ".nui-subtitle { color: #64748b; font-size: 11px; font-family: 'Consolas', monospace; }"
+      ".nui-card-title { color: #0b3c78; font-size: 13px; font-weight: 700; margin-bottom: 4px; }"
+      ".nui-kpi-label { color: #64748b; font-size: 11px; font-weight: 600; }"
+      ".nui-kpi-value { color: #0b3c78; font-size: 20px; font-weight: 700; }"
+      "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
+      "window.nui-dark .nui-title { color: #7dd3fc; }"
+      "window.nui-dark .nui-subtitle { color: #94a3b8; }"
+      "window.nui-dark .nui-card-title { color: #7dd3fc; }"
+      "window.nui-dark .nui-kpi-label { color: #94a3b8; }"
+      "window.nui-dark .nui-kpi-value { color: #e2e8f0; }";
+  return CSS;
+}
+
+inline void apply_studio_theme(const char *app_name = nullptr) {
+  register_disk_fonts(app_name);
+  ::nui::apply_gtk3_css();
+  GtkCssProvider *provider = gtk_css_provider_new();
+  gtk_css_provider_load_from_data(provider, studio_css_stylesheet(), -1, nullptr);
+  GdkScreen *screen = gdk_screen_get_default();
+  if (screen) {
+    gtk_style_context_add_provider_for_screen(
+        screen, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  }
+  g_object_unref(provider);
+}
+
+inline GtkWidget *make_stripe() {
+  GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkWidget *navy = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkWidget *red = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_style_context_add_class(gtk_widget_get_style_context(navy), "nui-stripe-navy");
+  gtk_style_context_add_class(gtk_widget_get_style_context(red), "nui-stripe-red");
+  gtk_box_pack_start(GTK_BOX(row), navy, TRUE, TRUE, 0);
+  gtk_box_pack_start(GTK_BOX(row), red, FALSE, FALSE, 0);
+  gtk_widget_set_size_request(red, 160, 4);
+  return row;
+}
+
+inline GtkWidget *make_badge(const char *text, bool ok) {
+  GtkWidget *lbl = gtk_label_new(text ? text : "");
+  gtk_style_context_add_class(
+      gtk_widget_get_style_context(lbl), ok ? "nui-badge-ok" : "nui-badge-err");
+  return lbl;
+}
+
+inline GtkWidget *make_primary_button(const char *label) {
+  GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
+  gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn-primary");
+  return btn;
+}
+
+inline GtkWidget *make_header(const char *title, const char *subtitle, GtkWidget *right_box = nullptr) {
+  GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+  gtk_style_context_add_class(gtk_widget_get_style_context(bar), "nui-header");
+
+  GtkWidget *left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+  GtkWidget *t = gtk_label_new(title ? title : "");
+  gtk_widget_set_halign(t, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(t), "nui-title");
+  gtk_box_pack_start(GTK_BOX(left), t, FALSE, FALSE, 0);
+
+  if (subtitle && subtitle[0] != '\0') {
+    GtkWidget *sub = gtk_label_new(subtitle);
+    gtk_widget_set_halign(sub, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(sub), "nui-subtitle");
+    gtk_box_pack_start(GTK_BOX(left), sub, FALSE, FALSE, 0);
+  }
+  gtk_box_pack_start(GTK_BOX(bar), left, TRUE, TRUE, 0);
+  if (right_box) {
+    gtk_box_pack_end(GTK_BOX(bar), right_box, FALSE, FALSE, 0);
+  }
+  return bar;
+}
+
+inline GtkWidget *make_card(const char *title, GtkWidget **out_content_box = nullptr) {
+  GtkWidget *card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+  gtk_style_context_add_class(gtk_widget_get_style_context(card), "nui-card");
+  if (title && title[0] != '\0') {
+    GtkWidget *lbl = gtk_label_new(title);
+    gtk_widget_set_halign(lbl, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-card-title");
+    gtk_box_pack_start(GTK_BOX(card), lbl, FALSE, FALSE, 0);
+  }
+  if (out_content_box) {
+    *out_content_box = card;
+  }
+  return card;
+}
+
+inline GtkWidget *make_kpi_card(const char *label, const char *value, GtkWidget **out_value_label = nullptr) {
+  GtkWidget *card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+  gtk_style_context_add_class(gtk_widget_get_style_context(card), "nui-card");
+  GtkWidget *lbl = gtk_label_new(label ? label : "");
+  gtk_widget_set_halign(lbl, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-kpi-label");
+  GtkWidget *val = gtk_label_new(value ? value : "-");
+  gtk_widget_set_halign(val, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(val), "nui-kpi-value");
+  gtk_box_pack_start(GTK_BOX(card), lbl, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(card), val, FALSE, FALSE, 0);
+  if (out_value_label) {
+    *out_value_label = val;
+  }
+  return card;
+}
+
+inline void set_dark_mode(GtkWidget *window, bool dark) {
+  ::nui::set_dark_mode(window, dark);
+}
+
+inline void open_url_safe(const char *url) {
+  ::nui::open_url_safe(url);
+}
+
+}  // namespace nui::gtk3
+
+#endif  // !_WIN32
+#endif  // NUI_GTK3_HPP

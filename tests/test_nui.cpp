@@ -71,12 +71,20 @@ int main() {
   const std::string colors_json = read_file(root + "/tokens/colors.json");
   const std::string css = read_file(root + "/css/nui.css");
   const std::string gtk_hdr = read_file(root + "/include/nui_theme_gtk3.hpp");
+  const std::string gtk_comp = read_file(root + "/include/nui_gtk3.hpp");
   const std::string win_hdr = read_file(root + "/include/nui_theme_win32.hpp");
+  const std::string win_comp = read_file(root + "/include/nui_win32.hpp");
+  const std::string web_js = read_file(root + "/web/components.js");
+  const std::string integ_doc = read_file(root + "/docs/integration.md");
 
   CHECK(!colors_json.empty());
   CHECK(!css.empty());
   CHECK(!gtk_hdr.empty());
+  CHECK(!gtk_comp.empty());
   CHECK(!win_hdr.empty());
+  CHECK(!win_comp.empty());
+  CHECK(!web_js.empty());
+  CHECK(!integ_doc.empty());
 
   const nui_palette_rgb_t light = nui_palette_light();
   const nui_palette_rgb_t dark = nui_palette_dark();
@@ -102,6 +110,17 @@ int main() {
   CHECK(win_hdr.find("ok_bg") != std::string::npos);
   CHECK(win_hdr.find("err_bg") != std::string::npos);
   CHECK(win_hdr.find("nui_tokens.h") != std::string::npos);
+  CHECK(gtk_comp.find("make_header") != std::string::npos);
+  CHECK(gtk_comp.find("make_kpi_card") != std::string::npos);
+  CHECK(gtk_comp.find("register_disk_fonts") != std::string::npos);
+  CHECK(win_comp.find("struct Win32Theme") != std::string::npos);
+  CHECK(win_comp.find("draw_card") != std::string::npos);
+  CHECK(win_comp.find("draw_badge") != std::string::npos);
+  CHECK(win_comp.find("copy_utf8_to_clipboard") != std::string::npos);
+  CHECK(web_js.find("initTheme") != std::string::npos);
+  CHECK(web_js.find("createStripe") != std::string::npos);
+  CHECK(web_js.find("createBadge") != std::string::npos);
+  CHECK(web_js.find("createCard") != std::string::npos);
 
   if (g_failures > 0) {
     std::fprintf(stderr, "nui tests failed: %d error(s)\n", g_failures);
