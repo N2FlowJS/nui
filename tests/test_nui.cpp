@@ -1,5 +1,6 @@
 #include "nui_tokens.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -32,6 +33,39 @@ static std::string read_file(const std::string &path) {
   std::ostringstream oss;
   oss << ifs.rdbuf();
   return oss.str();
+}
+
+static double srgb_channel_lum(uint8_t v) {
+  double c = static_cast<double>(v) / 255.0;
+  return (c <= 0.03928) ? (c / 12.92) : std::pow((c + 0.055) / 1.055, 2.4);
+}
+
+static double relative_luminance(const nui_rgb_t &c) {
+  return 0.2126 * srgb_channel_lum(c.r) +
+         0.7152 * srgb_channel_lum(c.g) +
+         0.0722 * srgb_channel_lum(c.b);
+}
+
+static double contrast_ratio(const nui_rgb_t &a, const nui_rgb_t &b) {
+  double l1 = relative_luminance(a);
+  double l2 = relative_luminance(b);
+  if (l1 < l2) std::swap(l1, l2);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+static void check_contrast(
+    const char *label,
+    const nui_rgb_t &fg,
+    const nui_rgb_t &bg,
+    double min_ratio) {
+  double ratio = contrast_ratio(fg, bg);
+  if (ratio < min_ratio) {
+    std::fprintf(stderr, "LOW CONTRAST %s: %.2f < %.2f (%s on %s)\n",
+                 label, ratio, min_ratio, to_hex(fg).c_str(), to_hex(bg).c_str());
+    g_failures++;
+  } else {
+    std::printf("  [OK] %-28s %.2f:1 (min %.1f:1)\n", label, ratio, min_ratio);
+  }
 }
 
 static void check_palette_in_text(
@@ -121,6 +155,23 @@ int main() {
   CHECK(web_js.find("createStripe") != std::string::npos);
   CHECK(web_js.find("createBadge") != std::string::npos);
   CHECK(web_js.find("createCard") != std::string::npos);
+
+  /* WCAG 2.1 AA contrast checks for Light & Dark palettes */
+  check_contrast("light text/bg", light.text, light.bg, 4.5);
+  check_contrast("light text/surface", light.text, light.surface, 4.5);
+  check_contrast("light text_muted/surface", light.text_muted, light.surface, 4.5);
+  check_contrast("light primary_text/primary", light.primary_text, light.primary, 4.5);
+  check_contrast("light accent_text/surface", light.accent_text, light.surface, 4.5);
+  check_contrast("light ok_text/ok_bg", light.ok_text, light.ok_bg, 4.5);
+  check_contrast("light err_text/err_bg", light.err_text, light.err_bg, 4.5);
+
+  check_contrast("dark text/bg", dark.text, dark.bg, 4.5);
+  check_contrast("dark text/surface", dark.text, dark.surface, 4.5);
+  check_contrast("dark text_muted/surface", dark.text_muted, dark.surface, 4.5);
+  check_contrast("dark primary_text/primary", dark.primary_text, dark.primary, 4.0);
+  check_contrast("dark accent_text/surface", dark.accent_text, dark.surface, 4.5);
+  check_contrast("dark ok_text/ok_bg", dark.ok_text, dark.ok_bg, 4.5);
+  check_contrast("dark err_text/err_bg", dark.err_text, dark.err_bg, 4.5);
 
   if (g_failures > 0) {
     std::fprintf(stderr, "nui tests failed: %d error(s)\n", g_failures);

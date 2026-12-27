@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **WCAG Contrast Ratio Tests (`tests/test_nui.cpp`)**: Added relative luminance & contrast ratio checks across 14 Light/Dark foreground/background token pairs (`text`/`bg`, `text`/`surface`, `text_muted`/`surface`, `primary_text`/`primary`, `accent_text`/`surface`, `ok_text`/`ok_bg`, `err_text`/`err_bg`).
 - **Multi-Platform Reusable UI Component Layers (`include/nui_gtk3.hpp`, `include/nui_win32.hpp`, `web/components.js`, `docs/integration.md`)**:
   - **Linux GTK3 (`nui::gtk3`)**: disk-based Fontconfig `Prompt` font registration (`register_disk_fonts`), Light/Dark Studio stylesheet (`studio_css_stylesheet`, `apply_studio_theme`), and reusable builders (`make_stripe`, `make_header`, `make_badge`, `make_card`, `make_kpi_card`, `make_primary_button`, `set_dark_mode`, `open_url_safe`).
   - **Windows Win32 GDI (`nui::win32`)**: `Win32Theme` with dynamic Light/Dark brush switching and disk-based `Prompt` font fallback (`load_disk_font`), `draw_card`, `draw_badge`, `copy_utf8_to_clipboard`, and `open_url_safe`.
