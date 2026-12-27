@@ -1,0 +1,280 @@
+import React, { useState } from "react";
+
+export interface NuiBarItem {
+  label: string;
+  value: number;
+  sub?: string;
+  tone?: "primary" | "ok" | "err" | "warn";
+}
+
+export function NuiBarChart({
+  title,
+  items,
+  maxItems = 8,
+  valueSuffix = "",
+  className = "",
+}: {
+  title?: React.ReactNode;
+  items: NuiBarItem[];
+  maxItems?: number;
+  valueSuffix?: string;
+  className?: string;
+}) {
+  const slice = items.slice(0, maxItems);
+  const maxVal = Math.max(1, ...slice.map((i) => (Number.isFinite(i.value) ? i.value : 0)));
+
+  return (
+    <div className={`nui-card nui-chart-card ${className}`.trim()}>
+      {title && <h3 className="nui-card-title nui-chart-title">{title}</h3>}
+      {slice.length === 0 ? (
+        <div className="nui-text-muted nui-chart-empty">Chưa có dữ liệu.</div>
+      ) : (
+        <div className="nui-bar-list">
+          {slice.map((item, idx) => {
+            const pct = Math.max(0, Math.min(100, (item.value / maxVal) * 100));
+            const toneClass =
+              item.tone === "ok"
+                ? "nui-bar-ok"
+                : item.tone === "err"
+                  ? "nui-bar-err"
+                  : item.tone === "warn"
+                    ? "nui-bar-warn"
+                    : "nui-bar-primary";
+            return (
+              <div key={`${item.label}-${idx}`} className="nui-bar-row">
+                <div className="nui-bar-meta">
+                  <span className="nui-bar-label">{item.label}</span>
+                  <span className="nui-bar-val">
+                    {item.value.toLocaleString("vi-VN")}
+                    {valueSuffix}
+                    {item.sub ? <span className="nui-text-muted"> · {item.sub}</span> : null}
+                  </span>
+                </div>
+                <div className="nui-bar-track">
+                  <div className={`nui-bar-fill ${toneClass}`} style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export interface NuiDonutSegment {
+  label: string;
+  value: number;
+  color?: string;
+}
+
+const DEFAULT_DONUT_COLORS = ["#0369a1", "#10b981", "#f59e0b", "#dc2626", "#8b5cf6", "#64748b"];
+
+export function NuiDonutChart({
+  title,
+  segments,
+  centerValue,
+  centerLabel,
+  size = 132,
+  className = "",
+}: {
+  title?: React.ReactNode;
+  segments: NuiDonutSegment[];
+  centerValue?: string | number;
+  centerLabel?: string;
+  size?: number;
+  className?: string;
+}) {
+  const safe = segments.filter((s) => Number.isFinite(s.value) && s.value > 0);
+  const total = safe.reduce((acc, s) => acc + s.value, 0);
+  const stroke = 16;
+  const radius = (size - stroke) / 2;
+  const circ = 2 * Math.PI * radius;
+  let offset = 0;
+
+  return (
+    <div className={`nui-card nui-chart-card ${className}`.trim()}>
+      {title && <h3 className="nui-card-title nui-chart-title">{title}</h3>}
+      <div className="nui-donut-wrap">
+        <div className="nui-donut-svg-box" style={{ width: size, height: size }}>
+          <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img">
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke="var(--nui-border)"
+              strokeWidth={stroke}
+            />
+            {total > 0 &&
+              safe.map((seg, i) => {
+                const len = (seg.value / total) * circ;
+                const dash = `${len} ${circ - len}`;
+                const dashOffset = -offset;
+                offset += len;
+                return (
+                  <circle
+                    key={`${seg.label}-${i}`}
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
+                    fill="none"
+                    stroke={seg.color ?? DEFAULT_DONUT_COLORS[i % DEFAULT_DONUT_COLORS.length]}
+                    strokeWidth={stroke}
+                    strokeDasharray={dash}
+                    strokeDashoffset={dashOffset}
+                    transform={`rotate(-90 ${size / 2} ${size / 2})`}
+                  />
+                );
+              })}
+          </svg>
+          {(centerValue !== undefined || centerLabel) && (
+            <div className="nui-donut-center">
+              {centerValue !== undefined && <div className="nui-donut-val">{String(centerValue)}</div>}
+              {centerLabel && <div className="nui-donut-lbl nui-text-muted">{centerLabel}</div>}
+            </div>
+          )}
+        </div>
+        <div className="nui-donut-legend">
+          {segments.map((seg, i) => {
+            const pct = total > 0 ? Math.round((seg.value / total) * 100) : 0;
+            return (
+              <div key={`${seg.label}-${i}`} className="nui-donut-item">
+                <span
+                  className="nui-donut-dot"
+                  style={{ background: seg.color ?? DEFAULT_DONUT_COLORS[i % DEFAULT_DONUT_COLORS.length] }}
+                />
+                <span className="nui-donut-name">{seg.label}</span>
+                <span className="nui-donut-num">
+                  {seg.value.toLocaleString("vi-VN")} ({pct}%)
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function NuiSparkline({
+  title,
+  values,
+  color = "var(--nui-accent-text)",
+  unit = "",
+  height = 76,
+  className = "",
+}: {
+  title?: React.ReactNode;
+  values: number[];
+  color?: string;
+  unit?: string;
+  height?: number;
+  className?: string;
+}) {
+  const w = 280;
+  const pts = values.filter((v) => Number.isFinite(v));
+  const min = pts.length ? Math.min(...pts) : 0;
+  const max = pts.length ? Math.max(...pts) : 1;
+  const span = Math.max(1, max - min);
+  const latest = pts.length ? pts[pts.length - 1] : 0;
+
+  const coords = pts.map((v, i) => {
+    const x = pts.length <= 1 ? w : (i / (pts.length - 1)) * w;
+    const y = height - 6 - ((v - min) / span) * (height - 14);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  const linePath = coords.length > 0 ? `M ${coords.join(" L ")}` : "";
+  const areaPath = coords.length > 0 ? `${linePath} L ${w},${height} L 0,${height} Z` : "";
+
+  return (
+    <div className={`nui-card nui-chart-card ${className}`.trim()}>
+      <div className="nui-spark-head">
+        {title && <h3 className="nui-card-title">{title}</h3>}
+        <span className="nui-spark-latest">
+          {latest.toLocaleString("vi-VN")}
+          {unit}
+        </span>
+      </div>
+      <svg
+        viewBox={`0 0 ${w} ${height}`}
+        preserveAspectRatio="none"
+        className="nui-spark-svg"
+        style={{ height }}
+      >
+        {areaPath && <path d={areaPath} fill={color} fillOpacity="0.14" />}
+        {linePath && <path d={linePath} fill="none" stroke={color} strokeWidth="2.2" />}
+      </svg>
+      <div className="nui-spark-foot nui-text-muted">
+        <span>Min: {min.toLocaleString("vi-VN")}{unit}</span>
+        <span>Max: {max.toLocaleString("vi-VN")}{unit}</span>
+      </div>
+    </div>
+  );
+}
+
+export function NuiKeyValueGrid({
+  data,
+  className = "",
+}: {
+  data: Record<string, unknown>;
+  className?: string;
+}) {
+  const entries = Object.entries(data);
+  return (
+    <div className={`nui-kv-grid ${className}`.trim()}>
+      {entries.map(([k, v]) => {
+        const display =
+          v === null || v === undefined
+            ? "—"
+            : typeof v === "boolean"
+              ? v ? "TRUE" : "FALSE"
+              : typeof v === "object"
+                ? JSON.stringify(v)
+                : String(v);
+        return (
+          <div key={k} className="nui-kv-item">
+            <div className="nui-kv-key nui-text-muted">{k}</div>
+            <div className="nui-kv-val">{display}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function NuiJsonViewer({
+  title,
+  data,
+  defaultRaw = false,
+  className = "",
+}: {
+  title?: React.ReactNode;
+  data: unknown;
+  defaultRaw?: boolean;
+  className?: string;
+}) {
+  const [showRaw, setShowRaw] = useState(defaultRaw);
+  const isObj = data !== null && typeof data === "object" && !Array.isArray(data);
+
+  return (
+    <div className={`nui-card ${className}`.trim()}>
+      <div className="nui-card-head">
+        {title && <h3 className="nui-card-title">{title}</h3>}
+        <button
+          type="button"
+          className="nui-btn"
+          onClick={() => setShowRaw((prev) => !prev)}
+        >
+          {showRaw ? "Xem trực quan" : "Xem JSON thô"}
+        </button>
+      </div>
+      {showRaw || !isObj ? (
+        <pre className="nui-json-pre">{JSON.stringify(data, null, 2)}</pre>
+      ) : (
+        <NuiKeyValueGrid data={data as Record<string, unknown>} />
+      )}
+    </div>
+  );
+}
