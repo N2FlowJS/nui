@@ -244,6 +244,94 @@ export function NuiKeyValueGrid({
   );
 }
 
+export function NuiJsonTable({ rows }: { rows: Record<string, unknown>[] }) {
+  if (rows.length === 0) return <div className="nui-text-muted nui-chart-empty">Danh sách trống.</div>;
+  const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+  return (
+    <div className="nui-json-table-wrap">
+      <table className="nui-json-table">
+        <thead>
+          <tr>
+            {cols.map((c) => (
+              <th key={c}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, idx) => (
+            <tr key={idx}>
+              {cols.map((c) => (
+                <td key={c}>
+                  <NuiJsonPrimitive value={row[c]} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function NuiJsonPrimitive({ value }: { value: unknown }) {
+  if (value === null || value === undefined) return <span className="nui-text-muted">—</span>;
+  if (typeof value === "boolean") {
+    return (
+      <span className={value ? "nui-badge-ok" : "nui-badge-err"}>
+        {value ? "TRUE" : "FALSE"}
+      </span>
+    );
+  }
+  if (typeof value === "number") {
+    return <span className="nui-json-num">{value.toLocaleString("vi-VN")}</span>;
+  }
+  if (typeof value === "object") {
+    return <span className="nui-text-muted">{JSON.stringify(value)}</span>;
+  }
+  return <span className="nui-json-str">{String(value)}</span>;
+}
+
+function NuiJsonVisual({ data }: { data: unknown }) {
+  if (Array.isArray(data)) {
+    const allObjs = data.length > 0 && data.every((x) => x !== null && typeof x === "object" && !Array.isArray(x));
+    if (allObjs) return <NuiJsonTable rows={data as Record<string, unknown>[]} />;
+    return (
+      <div className="nui-json-list">
+        {data.map((item, i) => (
+          <div key={i} className="nui-kv-item">
+            <span className="nui-kv-key nui-text-muted">#{i + 1} </span>
+            <NuiJsonPrimitive value={item} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (data !== null && typeof data === "object") {
+    const entries = Object.entries(data as Record<string, unknown>);
+    const nested = entries.filter(([, v]) => v !== null && typeof v === "object");
+    const flat = Object.fromEntries(entries.filter(([, v]) => v === null || typeof v !== "object"));
+    return (
+      <div className="nui-json-visual">
+        {Object.keys(flat).length > 0 && <NuiKeyValueGrid data={flat} />}
+        {nested.map(([k, v]) => (
+          <details key={k} open className="nui-json-nested">
+            <summary className="nui-json-nested-sum">
+              <span>{k}</span>
+              <span className="nui-text-muted">
+                {Array.isArray(v) ? `${v.length} mục` : `${Object.keys(v as object).length} trường`}
+              </span>
+            </summary>
+            <div className="nui-json-nested-body">
+              <NuiJsonVisual data={v} />
+            </div>
+          </details>
+        ))}
+      </div>
+    );
+  }
+  return <NuiJsonPrimitive value={data} />;
+}
+
 export function NuiJsonViewer({
   title,
   data,
@@ -256,24 +344,39 @@ export function NuiJsonViewer({
   className?: string;
 }) {
   const [showRaw, setShowRaw] = useState(defaultRaw);
-  const isObj = data !== null && typeof data === "object" && !Array.isArray(data);
+  const [copied, setCopied] = useState(false);
+
+  const onCopy = () => {
+    try {
+      navigator.clipboard?.writeText(JSON.stringify(data, null, 2));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch {
+      /* ignore clipboard error on insecure origin */
+    }
+  };
 
   return (
     <div className={`nui-card ${className}`.trim()}>
       <div className="nui-card-head">
         {title && <h3 className="nui-card-title">{title}</h3>}
-        <button
-          type="button"
-          className="nui-btn"
-          onClick={() => setShowRaw((prev) => !prev)}
-        >
-          {showRaw ? "Xem trực quan" : "Xem JSON thô"}
-        </button>
+        <div className="nui-card-actions">
+          <button type="button" className="nui-btn" onClick={onCopy}>
+            {copied ? "Đã chép" : "Sao chép"}
+          </button>
+          <button
+            type="button"
+            className="nui-btn"
+            onClick={() => setShowRaw((prev) => !prev)}
+          >
+            {showRaw ? "Xem trực quan" : "Xem JSON thô"}
+          </button>
+        </div>
       </div>
-      {showRaw || !isObj ? (
+      {showRaw ? (
         <pre className="nui-json-pre">{JSON.stringify(data, null, 2)}</pre>
       ) : (
-        <NuiKeyValueGrid data={data as Record<string, unknown>} />
+        <NuiJsonVisual data={data} />
       )}
     </div>
   );

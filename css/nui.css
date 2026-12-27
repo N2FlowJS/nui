@@ -498,8 +498,83 @@
   font: 11px/1.45 var(--nui-font-mono);
   color: var(--nui-text-muted);
   overflow: auto;
-  max-height: 240px;
+  max-height: 300px;
   margin: 0;
+}
+
+.nui-json-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nui-json-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nui-json-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--nui-border);
+  border-radius: 4px;
+}
+
+.nui-json-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.nui-json-table th,
+.nui-json-table td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--nui-border);
+  white-space: nowrap;
+}
+
+.nui-json-table th {
+  background: var(--nui-surface-muted);
+  font: 700 10px/1.2 var(--nui-font-mono);
+  text-transform: uppercase;
+  color: var(--nui-text-muted);
+}
+
+.nui-json-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.nui-json-num {
+  font-family: var(--nui-font-mono);
+  font-weight: 700;
+  color: var(--nui-accent-text);
+}
+
+.nui-json-str {
+  color: var(--nui-text);
+}
+
+.nui-json-nested {
+  border: 1px solid var(--nui-border);
+  border-radius: 4px;
+  background: var(--nui-surface-muted);
+}
+
+.nui-json-nested-sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  cursor: pointer;
+  font: 700 11px/1.2 var(--nui-font-mono);
+  color: var(--nui-text);
+}
+
+.nui-json-nested-body {
+  padding: 8px 10px;
+  border-top: 1px solid var(--nui-border);
 }
 
 @media (max-width: 640px) {

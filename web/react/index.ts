@@ -29,5 +29,6 @@ export {
   NuiDonutChart,
   NuiSparkline,
   NuiKeyValueGrid,
+  NuiJsonTable,
   NuiJsonViewer,
 } from "./charts";
