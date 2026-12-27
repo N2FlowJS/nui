@@ -1,0 +1,91 @@
+"use strict";
+
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+
+const root = path.join(__dirname, "..");
+const css = fs.readFileSync(path.join(root, "css", "nui.css"), "utf8");
+const themeTs = fs.readFileSync(path.join(root, "web", "react", "theme.ts"), "utf8");
+const compTsx = fs.readFileSync(path.join(root, "web", "react", "components.tsx"), "utf8");
+const indexTs = fs.readFileSync(path.join(root, "web", "react", "index.ts"), "utf8");
+
+/* 1. Verify all expected React components & hooks are implemented and exported */
+const expectedExports = [
+  "NuiTheme",
+  "NUI_THEME_STORAGE_KEY",
+  "applyNuiTheme",
+  "readInitialNuiTheme",
+  "toggleNuiThemeValue",
+  "useNuiTheme",
+  "NuiStripe",
+  "NuiHeader",
+  "NuiCard",
+  "NuiKpiCard",
+  "NuiBadge",
+  "NuiButton",
+  "NuiProgressBar",
+  "NuiThemeToggle",
+];
+for (const sym of expectedExports) {
+  assert.ok(indexTs.includes(sym), `Missing export in web/react/index.ts: ${sym}`);
+  assert.ok(
+    themeTs.includes(sym) || compTsx.includes(sym),
+    `Missing implementation for exported symbol: ${sym}`
+  );
+}
+
+/* 2. Verify zero external UI dependencies (only React peer import) */
+const importSpecifiers = Array.from(
+  compTsx.matchAll(/import\s[\s\S]*?from\s+["']([^"']+)["']/g),
+  (m) => m[1]
+);
+assert.ok(importSpecifiers.length >= 2, "Expected react and ./theme imports in components.tsx");
+for (const spec of importSpecifiers) {
+  assert.ok(
+    spec === "react" || spec === "./theme",
+    `Unexpected dependency import in components.tsx: ${spec}`
+  );
+}
+
+/* 3. Verify every nui-* class referenced by React components exists in css/nui.css */
+const requiredClasses = [
+  ".nui-stripe",
+  ".nui-header",
+  ".nui-header-text",
+  ".nui-header-title",
+  ".nui-header-sub",
+  ".nui-header-actions",
+  ".nui-card",
+  ".nui-card-head",
+  ".nui-card-title",
+  ".nui-card-actions",
+  ".nui-kpi-label",
+  ".nui-kpi-value",
+  ".nui-kpi-sub",
+  ".nui-badge-ok",
+  ".nui-badge-err",
+  ".nui-badge-neutral",
+  ".nui-btn",
+  ".nui-btn-primary",
+  ".nui-progress-head",
+  ".nui-progress-val",
+  ".nui-progress-track",
+  ".nui-progress-fill",
+  ".nui-accent-text",
+  ".nui-text-muted",
+];
+for (const cls of requiredClasses) {
+  assert.ok(css.includes(cls), `Missing CSS class in css/nui.css: ${cls}`);
+}
+
+/* 4. Accessibility & safety checks */
+assert.ok(compTsx.includes('aria-hidden="true"'), "NuiStripe should be aria-hidden");
+assert.ok(compTsx.includes('role="progressbar"'), "NuiProgressBar should expose progressbar role");
+assert.ok(compTsx.includes('aria-valuenow='), "NuiProgressBar should expose aria-valuenow");
+assert.ok(compTsx.includes('type = "button"'), "NuiButton should default to type='button'");
+assert.ok(compTsx.includes("aria-label={`Switch to ${nextLabel} theme`}"), "NuiThemeToggle needs aria-label");
+assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
+assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed");
+
+console.log("nui React components test passed (14 exports, 24 CSS classes, a11y & zero-dep verified)");

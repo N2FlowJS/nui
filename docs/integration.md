@@ -46,7 +46,9 @@ nui::win32::draw_badge(hdc, badge_rc, L"RUNNING", theme.font_bold, theme.palette
 theme.destroy();
 ```
 
-## 4. Web (`nui/css/nui.css` + `nui/web/components.js`)
+## 4. Web (`nui/css/nui.css` + `nui/web/components.js` + `nui/web/react/`)
+
+Vanilla JS:
 
 ```html
 <link rel="stylesheet" href="nui.css" />
@@ -55,6 +57,46 @@ theme.destroy();
   NUI.initTheme();
   document.body.prepend(NUI.createStripe());
 </script>
+```
+
+React / TypeScript (zero extra dependencies besides `react` + `nui.css`):
+
+```tsx
+import "nui/css/nui.css";
+import {
+  useNuiTheme,
+  NuiStripe,
+  NuiHeader,
+  NuiCard,
+  NuiKpiCard,
+  NuiBadge,
+  NuiButton,
+  NuiProgressBar,
+  NuiThemeToggle,
+} from "nui/web/react";
+
+export function App() {
+  const { theme, toggleTheme } = useNuiTheme();
+  return (
+    <>
+      <NuiStripe />
+      <NuiHeader
+        title="nbase Studio"
+        subtitle="v1.35.52"
+        actions={
+          <>
+            <NuiBadge tone="ok">READY</NuiBadge>
+            <NuiThemeToggle theme={theme} onToggle={toggleTheme} />
+          </>
+        }
+      />
+      <NuiKpiCard label="Vectors" value={1024} />
+      <NuiCard title="Cache" actions={<NuiButton variant="primary">Refresh</NuiButton>}>
+        <NuiProgressBar label="Hit Rate" percent={82} />
+      </NuiCard>
+    </>
+  );
+}
 ```
 
 ## 5. Pure C11 / C++17 Tokens (`nui/include/nui_tokens.h`)
