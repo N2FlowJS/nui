@@ -64,6 +64,9 @@ inline const char *studio_css_stylesheet() {
       ".nui-kpi-value { color: #0b3c78; font-size: 20px; font-weight: 700; }"
       ".nui-progress-head { color: #1e293b; font-size: 11px; font-weight: 600; }"
       ".nui-progress-val { color: #64748b; font-size: 11px; font-family: 'Consolas', monospace; }"
+      ".nui-kv-item { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 4px; padding: 8px 10px; }"
+      ".nui-kv-key { color: #64748b; font-size: 10px; font-weight: 700; font-family: 'Consolas', monospace; }"
+      ".nui-kv-val { color: #1e293b; font-size: 12px; font-weight: 700; font-family: 'Consolas', monospace; }"
       "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
       "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
@@ -74,6 +77,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-kpi-value { color: #e2e8f0; }"
       "window.nui-dark .nui-progress-head { color: #e2e8f0; }"
       "window.nui-dark .nui-progress-val { color: #94a3b8; }"
+      "window.nui-dark .nui-kv-item { background: #0f172a; border-color: #1e293b; }"
+      "window.nui-dark .nui-kv-key { color: #94a3b8; }"
+      "window.nui-dark .nui-kv-val { color: #e2e8f0; }"
       "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
       "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
   return CSS;
@@ -226,6 +232,46 @@ inline GtkWidget *make_kpi_card(const char *label, const char *value, GtkWidget 
     *out_value_label = val;
   }
   return card;
+}
+
+struct KvEntry {
+  const char *key;
+  const char *value;
+};
+
+inline GtkWidget *make_kv_item(const char *key, const char *value, GtkWidget **out_val_label = nullptr) {
+  GtkWidget *item = gtk_box_new(GTK_ORIENTATION_VERTICAL, 3);
+  gtk_style_context_add_class(gtk_widget_get_style_context(item), "nui-kv-item");
+  GtkWidget *klbl = gtk_label_new(key ? key : "");
+  gtk_widget_set_halign(klbl, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(klbl), "nui-kv-key");
+  const char *disp = (value && value[0] != '\0') ? value : "\xE2\x80\x94";
+  GtkWidget *vlbl = gtk_label_new(disp);
+  gtk_widget_set_halign(vlbl, GTK_ALIGN_START);
+  gtk_label_set_selectable(GTK_LABEL(vlbl), TRUE);
+  gtk_label_set_ellipsize(GTK_LABEL(vlbl), PANGO_ELLIPSIZE_END);
+  gtk_style_context_add_class(gtk_widget_get_style_context(vlbl), "nui-kv-val");
+  gtk_box_pack_start(GTK_BOX(item), klbl, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(item), vlbl, FALSE, FALSE, 0);
+  if (out_val_label) {
+    *out_val_label = vlbl;
+  }
+  return item;
+}
+
+inline GtkWidget *make_kv_grid(const KvEntry *entries, size_t count, int columns = 3) {
+  int cols = (columns < 1) ? 1 : columns;
+  GtkWidget *grid = gtk_grid_new();
+  gtk_grid_set_row_spacing(GTK_GRID(grid), 8);
+  gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
+  gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
+  if (!entries) return grid;
+  for (size_t i = 0; i < count; i++) {
+    int col = static_cast<int>(i % static_cast<size_t>(cols));
+    int row = static_cast<int>(i / static_cast<size_t>(cols));
+    gtk_grid_attach(GTK_GRID(grid), make_kv_item(entries[i].key, entries[i].value), col, row, 1, 1);
+  }
+  return grid;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

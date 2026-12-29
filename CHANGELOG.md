@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Key-Value Grid & Item Helpers (`include/nui_gtk3.hpp`, `include/nui_win32.hpp`, `web/components.js`, `docs/integration.md`, `tests/test_web.js`, `tests/test_nui.cpp`)**: Added `KvEntry`, `make_kv_item()`, `make_kv_grid()`, and Light/Dark `.nui-kv-*` styles to `nui::gtk3`; added `draw_kv_item()` to `nui::win32`; added `NUI.createKvGrid()` (matching React `NuiKeyValueGrid` null/boolean/object formatting with XSS-safe `textContent`) to `web/components.js`; and expanded parity, Node DOM, and GTK3/MinGW-w64 CI syntax checks.
 - **Cross-Platform KPI Card, Progress Bar, Header & Secondary Button Helpers (`include/nui_gtk3.hpp`, `include/nui_win32.hpp`, `web/components.js`, `docs/integration.md`, `tests/test_web.js`, `tests/test_nui.cpp`)**: Added `make_progress_bar()`, `set_progress_bar()`, `make_secondary_button()`, `clamp_percent()`, and Light/Dark `.nui-progress*` rules to `nui::gtk3`; added `draw_header()`, `draw_kpi_card()`, `draw_progress_bar()`, and `clamp_percent()` to `nui::win32`; added `NUI.createKpiCard()` and `NUI.createProgressBar()` (with `role="progressbar"`, `aria-valuenow`, clamping, and XSS-safe `textContent`) to `web/components.js`, with full CTest/GTK3/MinGW-w64 verification.
 
 ### Fixed

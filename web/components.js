@@ -136,6 +136,41 @@
     return wrap;
   }
 
+  function formatKvDisplay(val) {
+    if (val === null || val === undefined) return "\u2014";
+    if (typeof val === "boolean") return val ? "TRUE" : "FALSE";
+    if (typeof val === "object") {
+      try {
+        return JSON.stringify(val);
+      } catch (_e) {
+        return String(val);
+      }
+    }
+    return String(val);
+  }
+
+  function createKvGrid(data) {
+    var grid = document.createElement("div");
+    grid.className = "nui-kv-grid";
+    if (!data || typeof data !== "object") return grid;
+    var keys = Object.keys(data);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var item = document.createElement("div");
+      item.className = "nui-kv-item";
+      var keyEl = document.createElement("div");
+      keyEl.className = "nui-kv-key nui-text-muted";
+      keyEl.textContent = k;
+      var valEl = document.createElement("div");
+      valEl.className = "nui-kv-val";
+      valEl.textContent = formatKvDisplay(data[k]);
+      item.appendChild(keyEl);
+      item.appendChild(valEl);
+      grid.appendChild(item);
+    }
+    return grid;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -144,6 +179,7 @@
     createBadge: createBadge,
     createCard: createCard,
     createKpiCard: createKpiCard,
-    createProgressBar: createProgressBar
+    createProgressBar: createProgressBar,
+    createKvGrid: createKvGrid
   };
 })(typeof window !== "undefined" ? window : globalThis);

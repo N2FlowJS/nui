@@ -249,6 +249,37 @@ inline void draw_progress_bar(
   }
 }
 
+inline void draw_kv_item(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *key,
+    const wchar_t *value,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface_muted);
+  HBRUSH br_border = CreateSolidBrush(p.border);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_border);
+  DeleteObject(br_border);
+  DeleteObject(br_fill);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_mono ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_mono)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+  RECT k_rc = {rc.left + 10, rc.top + 6, rc.right - 10, rc.top + 22};
+  DrawTextW(hdc, key ? key : L"", -1, &k_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  if (theme.font_bold) SelectObject(hdc, theme.font_bold);
+  SetTextColor(hdc, p.text);
+  const wchar_t *disp = (value && value[0] != L'\0') ? value : L"\x2014";
+  RECT v_rc = {rc.left + 10, rc.top + 22, rc.right - 10, rc.bottom - 6};
+  DrawTextW(hdc, disp, -1, &v_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

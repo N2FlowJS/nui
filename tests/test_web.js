@@ -163,6 +163,27 @@ const src = fs.readFileSync(srcPath, "utf8");
   const pbNaN = NUI.createProgressBar("Invalid", Number.NaN);
   assert.strictEqual(pbNaN.children[1].getAttribute("aria-valuenow"), "0");
   assert.strictEqual(pbNaN.children[1].children[0].style.width, "0%");
+
+  const kv = NUI.createKvGrid({
+    host: "127.0.0.1",
+    tls: true,
+    empty: null,
+    tags: ["a", "b"],
+    xss: "<img onerror=1>",
+  });
+  assert.strictEqual(kv.className, "nui-kv-grid");
+  assert.strictEqual(kv.children.length, 5);
+  assert.strictEqual(kv.children[0].className, "nui-kv-item");
+  assert.strictEqual(kv.children[0].children[0].textContent, "host");
+  assert.strictEqual(kv.children[0].children[1].textContent, "127.0.0.1");
+  assert.strictEqual(kv.children[1].children[1].textContent, "TRUE");
+  assert.strictEqual(kv.children[2].children[1].textContent, "\u2014");
+  assert.strictEqual(kv.children[3].children[1].textContent, '["a","b"]');
+  assert.strictEqual(kv.children[4].children[1].textContent, "<img onerror=1>");
+
+  const kvEmpty = NUI.createKvGrid(null);
+  assert.strictEqual(kvEmpty.className, "nui-kv-grid");
+  assert.strictEqual(kvEmpty.children.length, 0);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */
