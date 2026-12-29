@@ -23,6 +23,8 @@ export {
   NuiEmptyState,
   NuiField,
   NuiInput,
+  type NuiSelectOption,
+  NuiSelect,
   NuiCodeBlock,
 } from "./components";
 

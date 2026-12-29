@@ -260,6 +260,24 @@ const src = fs.readFileSync(srcPath, "utf8");
   const cbMin = NUI.createCodeBlock(null, null);
   assert.strictEqual(cbMin.children.length, 1);
   assert.strictEqual(cbMin.children[0].textContent, "");
+
+  const sel = NUI.createSelect(
+    ["bm25", { value: "hybrid", label: "Hybrid <RRF>" }, { value: "locked", label: "Locked", disabled: true }],
+    { id: "mode-sel", name: "mode", value: "hybrid", ariaLabel: "Search mode" }
+  );
+  assert.strictEqual(sel.tagName, "SELECT");
+  assert.strictEqual(sel.className, "nui-select");
+  assert.strictEqual(sel.id, "mode-sel");
+  assert.strictEqual(sel.name, "mode");
+  assert.strictEqual(sel.value, "hybrid");
+  assert.strictEqual(sel.getAttribute("aria-label"), "Search mode");
+  assert.strictEqual(sel.children.length, 3);
+  assert.strictEqual(sel.children[0].tagName, "OPTION");
+  assert.strictEqual(sel.children[0].value, "bm25");
+  assert.strictEqual(sel.children[0].textContent, "bm25");
+  assert.strictEqual(sel.children[1].value, "hybrid");
+  assert.strictEqual(sel.children[1].textContent, "Hybrid <RRF>");
+  assert.strictEqual(sel.children[2].disabled, true);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

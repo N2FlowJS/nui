@@ -236,11 +236,14 @@ int main() {
   CHECK(css.find(".nui-field-error") != std::string::npos);
   CHECK(gtk_comp.find("make_input") != std::string::npos);
   CHECK(gtk_comp.find("make_field") != std::string::npos);
+  CHECK(gtk_comp.find("make_select") != std::string::npos);
   CHECK(gtk_comp.find("entry.nui-input") != std::string::npos);
   CHECK(gtk_comp.find("combobox.nui-select button") != std::string::npos);
   CHECK(win_comp.find("draw_input_box") != std::string::npos);
+  CHECK(win_comp.find("draw_select_box") != std::string::npos);
   CHECK(web_js.find("createInput") != std::string::npos);
   CHECK(web_js.find("createField") != std::string::npos);
+  CHECK(web_js.find("createSelect") != std::string::npos);
   CHECK(css.find(".nui-code-block") != std::string::npos);
   CHECK(css.find(".nui-code-head") != std::string::npos);
   CHECK(css.find(".nui-code-title") != std::string::npos);

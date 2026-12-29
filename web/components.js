@@ -284,6 +284,47 @@
     return box;
   }
 
+  function createSelect(options, opts) {
+    var o = opts || {};
+    var sel = document.createElement("select");
+    sel.className = "nui-select";
+    if (o.id != null && String(o.id) !== "") {
+      sel.id = String(o.id);
+    }
+    if (o.name != null && String(o.name) !== "") {
+      sel.name = String(o.name);
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      sel.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.disabled === true) {
+      sel.disabled = true;
+    }
+    if (Array.isArray(options)) {
+      for (var i = 0; i < options.length; i++) {
+        var item = options[i];
+        var opt = document.createElement("option");
+        if (item && typeof item === "object") {
+          var val = item.value != null ? String(item.value) : String(item.label != null ? item.label : "");
+          opt.value = val;
+          opt.textContent = String(item.label != null ? item.label : val);
+          if (item.disabled === true) {
+            opt.disabled = true;
+          }
+        } else {
+          var sval = item == null ? "" : String(item);
+          opt.value = sval;
+          opt.textContent = sval;
+        }
+        sel.appendChild(opt);
+      }
+    }
+    if (o.value != null) {
+      sel.value = String(o.value);
+    }
+    return sel;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -295,6 +336,7 @@
     createEmptyState: createEmptyState,
     createInput: createInput,
     createField: createField,
+    createSelect: createSelect,
     createCodeBlock: createCodeBlock,
     createCard: createCard,
     createKpiCard: createKpiCard,

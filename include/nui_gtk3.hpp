@@ -239,6 +239,26 @@ inline GtkWidget *make_field(const char *label_text, GtkWidget *input_widget) {
   return box;
 }
 
+inline GtkWidget *make_select(
+    const char *const *options,
+    size_t count,
+    int active_index = 0) {
+  GtkWidget *combo = gtk_combo_box_text_new();
+  gtk_style_context_add_class(gtk_widget_get_style_context(combo), "nui-select");
+  if (options) {
+    for (size_t i = 0U; i < count; i++) {
+      if (options[i]) {
+        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), options[i]);
+      }
+    }
+    if (count > 0U) {
+      int idx = (active_index >= 0 && static_cast<size_t>(active_index) < count) ? active_index : 0;
+      gtk_combo_box_set_active(GTK_COMBO_BOX(combo), idx);
+    }
+  }
+  return combo;
+}
+
 inline GtkWidget *make_code_block(
     const char *title,
     const char *code,

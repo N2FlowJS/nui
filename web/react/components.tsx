@@ -396,6 +396,59 @@ export function NuiInput({
   );
 }
 
+export type NuiSelectOption =
+  | string
+  | {
+      value: string;
+      label: React.ReactNode;
+      disabled?: boolean;
+    };
+
+export function NuiSelect({
+  label,
+  error,
+  id,
+  options,
+  children,
+  className = "",
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement> & {
+  label?: React.ReactNode;
+  error?: React.ReactNode;
+  options?: NuiSelectOption[];
+}) {
+  const selectEl = (
+    <select
+      id={id}
+      className={`nui-select ${className}`.trim()}
+      aria-invalid={error ? "true" : undefined}
+      {...props}
+    >
+      {options &&
+        options.map((opt, idx) =>
+          typeof opt === "string" ? (
+            <option key={`${idx}-${opt}`} value={opt}>
+              {opt}
+            </option>
+          ) : (
+            <option key={`${idx}-${opt.value}`} value={opt.value} disabled={opt.disabled}>
+              {opt.label}
+            </option>
+          ),
+        )}
+      {children}
+    </select>
+  );
+  if (!label && !error) {
+    return selectEl;
+  }
+  return (
+    <NuiField label={label} htmlFor={id} error={error}>
+      {selectEl}
+    </NuiField>
+  );
+}
+
 export function NuiCodeBlock({
   title,
   code,

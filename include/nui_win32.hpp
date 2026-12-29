@@ -405,6 +405,52 @@ inline void draw_input_box(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_select_box(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    const wchar_t *selected_text,
+    const Win32Theme &theme,
+    bool focused = false) {
+  const Palette &p = theme.palette;
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+
+  int box_top = rc.top;
+  if (label && label[0] != L'\0') {
+    RECT l_rc = {rc.left, rc.top, rc.right, rc.top + 16};
+    DrawTextW(hdc, label, -1, &l_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    box_top = rc.top + 18;
+  }
+
+  RECT box_rc = {rc.left, box_top, rc.right, rc.bottom};
+  if (box_rc.bottom > box_rc.top) {
+    HBRUSH br_bg = CreateSolidBrush(p.surface);
+    HBRUSH br_bd = CreateSolidBrush(focused ? p.primary : p.border_strong);
+    FillRect(hdc, &box_rc, br_bg);
+    FrameRect(hdc, &box_rc, br_bd);
+    DeleteObject(br_bd);
+    DeleteObject(br_bg);
+
+    if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+    SetTextColor(hdc, (selected_text && selected_text[0] != L'\0') ? p.text : p.text_muted);
+    const int text_right = (box_rc.right - 24 > box_rc.left + 8) ? (box_rc.right - 24) : box_rc.right;
+    RECT v_rc = {box_rc.left + 8, box_rc.top + 2, text_right, box_rc.bottom - 2};
+    DrawTextW(hdc, selected_text ? selected_text : L"", -1, &v_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+    if (box_rc.right - box_rc.left >= 28) {
+      SetTextColor(hdc, p.text_muted);
+      RECT a_rc = {box_rc.right - 22, box_rc.top + 2, box_rc.right - 6, box_rc.bottom - 2};
+      DrawTextW(hdc, L"\x25BE", -1, &a_rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    }
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline void draw_code_block(
     HDC hdc,
     const RECT &rc,

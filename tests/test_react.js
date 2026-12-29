@@ -34,6 +34,8 @@ const expectedExports = [
   "NuiEmptyState",
   "NuiField",
   "NuiInput",
+  "NuiSelectOption",
+  "NuiSelect",
   "NuiCodeBlock",
   "NuiBarItem",
   "NuiDonutSegment",
