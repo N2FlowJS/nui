@@ -20,6 +20,7 @@ export {
   NuiTabs,
   NuiModal,
   NuiToast,
+  NuiAlert,
   NuiEmptyState,
   NuiField,
   NuiInput,

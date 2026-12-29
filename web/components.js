@@ -325,6 +325,36 @@
     return sel;
   }
 
+  function createAlert(title, description, tone, actionEl) {
+    var t = normalizeTone(tone);
+    var box = document.createElement("div");
+    box.className = "nui-alert nui-alert-" + t;
+    box.setAttribute("role", t === "err" ? "alert" : "status");
+
+    var head = document.createElement("div");
+    head.className = "nui-alert-head";
+    var ttl = document.createElement("div");
+    ttl.className = "nui-alert-title";
+    ttl.textContent = title == null ? "" : String(title);
+    head.appendChild(ttl);
+
+    if (actionEl && typeof actionEl === "object") {
+      var actions = document.createElement("div");
+      actions.className = "nui-alert-actions";
+      actions.appendChild(actionEl);
+      head.appendChild(actions);
+    }
+    box.appendChild(head);
+
+    if (description != null && String(description) !== "") {
+      var desc = document.createElement("div");
+      desc.className = "nui-alert-desc";
+      desc.textContent = String(description);
+      box.appendChild(desc);
+    }
+    return box;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -333,6 +363,7 @@
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
     createToast: createToast,
+    createAlert: createAlert,
     createEmptyState: createEmptyState,
     createInput: createInput,
     createField: createField,

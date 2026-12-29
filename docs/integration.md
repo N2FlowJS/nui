@@ -28,6 +28,7 @@ GtkWidget *stripe = nui::gtk3::make_stripe();
 GtkWidget *badge  = nui::gtk3::make_badge("RUNNING", true);
 GtkWidget *nbadge = nui::gtk3::make_neutral_badge("STANDBY");
 GtkWidget *toast  = nui::gtk3::make_toast("Synced registry", NUI_TONE_OK);
+GtkWidget *alert  = nui::gtk3::make_alert("Index Synced", "HNSW checkpoint verified.", NUI_TONE_OK);
 GtkWidget *header = nui::gtk3::make_header("nhub", "N2FlowJS Hub & Updater", badge);
 GtkWidget *kpi    = nui::gtk3::make_kpi_card("Managed Apps", "2");
 GtkWidget *prog   = nui::gtk3::make_progress_bar("Cache Hit Rate", 82.0);
@@ -57,6 +58,7 @@ nui::win32::draw_card(hdc, card_rc, theme.palette);
 nui::win32::draw_badge(hdc, badge_rc, L"RUNNING", theme.font_bold, theme.palette, true);
 nui::win32::draw_badge_tone(hdc, nbadge_rc, L"STANDBY", theme.font_bold, theme.palette, NUI_TONE_NEUTRAL);
 nui::win32::draw_toast(hdc, toast_rc, L"Synced registry", theme, NUI_TONE_OK);
+nui::win32::draw_alert(hdc, alert_rc, L"Index Synced", L"HNSW checkpoint verified.", theme, NUI_TONE_OK);
 nui::win32::draw_empty_state(hdc, empty_rc, L"No results", L"Try another query.", theme);
 nui::win32::draw_select_box(hdc, sel_rc, L"MODE", L"Hybrid (RRF)", theme);
 nui::win32::draw_code_block(hdc, code_rc, L"SHA-256", L"e3b0c44298fc1c149afbf4c8996fb924", theme);
@@ -77,6 +79,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createProgressBar("Index Sync", 82));
   document.body.appendChild(NUI.createKvGrid({ host: "127.0.0.1", tls: true }));
   document.body.appendChild(NUI.createToast("Ready", "ok"));
+  document.body.appendChild(NUI.createAlert("Index Synced", "HNSW checkpoint verified.", "ok"));
   document.body.appendChild(NUI.createEmptyState("No records", "Insert vectors to start"));
   document.body.appendChild(NUI.createSelect(["bm25", "hybrid"], { value: "hybrid", ariaLabel: "Mode" }));
   document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
@@ -103,6 +106,7 @@ import {
   NuiKeyValueGrid,
   NuiJsonTable,
   NuiJsonViewer,
+  NuiAlert,
   NuiEmptyState,
   NuiSelect,
   NuiCodeBlock,

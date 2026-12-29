@@ -278,6 +278,28 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(sel.children[1].value, "hybrid");
   assert.strictEqual(sel.children[1].textContent, "Hybrid <RRF>");
   assert.strictEqual(sel.children[2].disabled, true);
+
+  const retryBtn = env.sandbox.document.createElement("button");
+  retryBtn.className = "nui-btn";
+  retryBtn.textContent = "Retry";
+  const alertErr = NUI.createAlert("Sync Failed", "Disk <full>", "err", retryBtn);
+  assert.strictEqual(alertErr.className, "nui-alert nui-alert-err");
+  assert.strictEqual(alertErr.getAttribute("role"), "alert");
+  assert.strictEqual(alertErr.children.length, 2);
+  assert.strictEqual(alertErr.children[0].className, "nui-alert-head");
+  assert.strictEqual(alertErr.children[0].children[0].className, "nui-alert-title");
+  assert.strictEqual(alertErr.children[0].children[0].textContent, "Sync Failed");
+  assert.strictEqual(alertErr.children[0].children[1].className, "nui-alert-actions");
+  assert.strictEqual(alertErr.children[0].children[1].children[0], retryBtn);
+  assert.strictEqual(alertErr.children[1].className, "nui-alert-desc");
+  assert.strictEqual(alertErr.children[1].textContent, "Disk <full>");
+
+  const alertFallback = NUI.createAlert("Idle", null, "unknown");
+  assert.strictEqual(alertFallback.className, "nui-alert nui-alert-neutral");
+  assert.strictEqual(alertFallback.getAttribute("role"), "status");
+  assert.strictEqual(alertFallback.children.length, 1);
+  assert.strictEqual(alertFallback.children[0].children.length, 1);
+  assert.strictEqual(alertFallback.children[0].children[0].textContent, "Idle");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

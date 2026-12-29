@@ -318,6 +318,41 @@ export function NuiToast({
   );
 }
 
+export function NuiAlert({
+  title,
+  description,
+  tone = "neutral",
+  action,
+  className = "",
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  tone?: "ok" | "err" | "neutral";
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  const toneClass =
+    tone === "ok"
+      ? "nui-alert-ok"
+      : tone === "err"
+        ? "nui-alert-err"
+        : "nui-alert-neutral";
+  return (
+    <div
+      className={`nui-alert ${toneClass} ${className}`.trim()}
+      role={tone === "err" ? "alert" : "status"}
+    >
+      <div className="nui-alert-head">
+        <div className="nui-alert-title">{title}</div>
+        {action && <div className="nui-alert-actions">{action}</div>}
+      </div>
+      {description != null && description !== "" && (
+        <div className="nui-alert-desc">{description}</div>
+      )}
+    </div>
+  );
+}
+
 export function NuiEmptyState({
   title,
   description,

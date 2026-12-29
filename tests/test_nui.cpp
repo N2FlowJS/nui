@@ -252,6 +252,17 @@ int main() {
   CHECK(gtk_comp.find("textview.nui-code-pre") != std::string::npos);
   CHECK(win_comp.find("draw_code_block") != std::string::npos);
   CHECK(web_js.find("createCodeBlock") != std::string::npos);
+  CHECK(css.find(".nui-alert") != std::string::npos);
+  CHECK(css.find(".nui-alert-ok") != std::string::npos);
+  CHECK(css.find(".nui-alert-err") != std::string::npos);
+  CHECK(css.find(".nui-alert-neutral") != std::string::npos);
+  CHECK(css.find(".nui-alert-head") != std::string::npos);
+  CHECK(css.find(".nui-alert-title") != std::string::npos);
+  CHECK(css.find(".nui-alert-desc") != std::string::npos);
+  CHECK(css.find(".nui-alert-actions") != std::string::npos);
+  CHECK(gtk_comp.find("make_alert") != std::string::npos);
+  CHECK(win_comp.find("draw_alert") != std::string::npos);
+  CHECK(web_js.find("createAlert") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);
   CHECK(css.find(".nui-kv-item") != std::string::npos);
   CHECK(css.find(".nui-progress-track") != std::string::npos);

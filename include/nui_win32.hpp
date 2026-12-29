@@ -497,6 +497,51 @@ inline void draw_code_block(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_alert(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *description,
+    const Win32Theme &theme,
+    nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  const Palette &p = theme.palette;
+  COLORREF bg = (tone == NUI_TONE_OK) ? p.ok_bg : (tone == NUI_TONE_ERR ? p.err_bg : p.surface_muted);
+  COLORREF bd = (tone == NUI_TONE_OK) ? p.ok_border : (tone == NUI_TONE_ERR ? p.err_border : p.border_strong);
+  COLORREF accent = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.primary);
+  COLORREF tx_title = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.text);
+
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HBRUSH br_bd = CreateSolidBrush(bd);
+  HBRUSH br_bar = CreateSolidBrush(accent);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  int bar_r = (rc.left + 4 < rc.right) ? (rc.left + 4) : rc.right;
+  RECT bar = {rc.left, rc.top, bar_r, rc.bottom};
+  FillRect(hdc, &bar, br_bar);
+  DeleteObject(br_bar);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, tx_title);
+  int text_left = rc.left + 14;
+  if (text_left < rc.right - 8) {
+    int title_bot = (rc.top + 26 < rc.bottom) ? (rc.top + 26) : rc.bottom;
+    RECT t_rc = {text_left, rc.top + 8, rc.right - 10, title_bot};
+    DrawTextW(hdc, title ? title : L"", -1, &t_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    if (description && description[0] != L'\0' && title_bot + 4 < rc.bottom) {
+      if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+      SetTextColor(hdc, p.text);
+      RECT d_rc = {text_left, title_bot + 2, rc.right - 10, rc.bottom - 8};
+      DrawTextW(hdc, description, -1, &d_rc, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
+    }
+  }
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
