@@ -40,6 +40,10 @@ const char *tabs[] = {"Overview", "Collections"};
 std::vector<GtkWidget *> tab_btns;
 GtkWidget *tabbar = nui::gtk3::make_tabs(tabs, 2, 0, &tab_btns);
 nui::gtk3::set_active_tab(tab_btns.data(), tab_btns.size(), 1);
+const char *cols[] = {"ID", "Status"};
+const char *row0[] = {"1", "ONLINE"};
+const char *const *trows[] = {row0};
+GtkWidget *tbl    = nui::gtk3::make_table(cols, 2, trows, 1, 0);
 const char *modes[] = {"BM25", "Vector", "Hybrid"};
 GtkWidget *mode   = nui::gtk3::make_select(modes, 3, 2);
 GtkWidget *exact  = nui::gtk3::make_checkbox("Exact Cache", true);
@@ -75,6 +79,8 @@ nui::win32::draw_textarea_box(hdc, ta_rc, L"PAYLOAD", L"{\"query\":\"nbase\"}", 
 nui::win32::draw_code_block(hdc, code_rc, L"SHA-256", L"e3b0c44298fc1c149afbf4c8996fb924", theme);
 const wchar_t *tabs[] = {L"Overview", L"Apps"};
 nui::win32::draw_tab_strip(hdc, tabs_rc, tabs, 2, 0, theme);
+const wchar_t *tcols[] = {L"ID", L"STATUS"};
+nui::win32::draw_table_row(hdc, hdr_rc, tcols, 2, theme, true, false);
 theme.destroy();
 ```
 
@@ -100,6 +106,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createField("Payload", NUI.createTextarea({ rows: 4, value: '{"nbase":1307}', ariaLabel: "Payload" })));
   document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
   document.body.appendChild(NUI.createTabs([{ id: "overview", label: "Overview" }, { id: "apps", label: "Apps", badge: "2" }], { activeId: "overview" }));
+  document.body.appendChild(NUI.createTable([{ key: "id", label: "ID" }, { key: "status", label: "Status" }], [{ id: "nbase", status: "ONLINE" }], { selectedIndex: 0 }));
 </script>
 ```
 
@@ -130,6 +137,7 @@ import {
   NuiSelect,
   NuiCheckbox,
   NuiCodeBlock,
+  NuiTable,
 } from "nui/web/react";
 
 export function App() {

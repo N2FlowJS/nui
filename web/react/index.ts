@@ -30,6 +30,8 @@ export {
   NuiSelect,
   NuiCheckbox,
   NuiCodeBlock,
+  type NuiTableColumn,
+  NuiTable,
 } from "./components";
 
 export {

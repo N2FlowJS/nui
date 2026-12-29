@@ -431,6 +431,46 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(btnSec.className, "nui-btn nui-btn-secondary");
   assert.strictEqual(btnSec.type, "button");
   assert.strictEqual(btnSec.textContent, "");
+
+  let clickedRow = -1;
+  const tbl = NUI.createTable(
+    [{ key: "id", label: "App <ID>" }, { key: "port", label: "Port" }],
+    [
+      { id: "nbase<1>", port: 1307 },
+      { id: "nflow", port: null },
+    ],
+    {
+      caption: "Services <dev>",
+      selectedIndex: 0,
+      onRowClick(idx) {
+        clickedRow = idx;
+      },
+    }
+  );
+  assert.strictEqual(tbl.className, "nui-table-wrap");
+  const tableEl = tbl.children[0];
+  assert.strictEqual(tableEl.tagName, "TABLE");
+  assert.strictEqual(tableEl.className, "nui-table");
+  assert.strictEqual(tableEl.children[0].tagName, "CAPTION");
+  assert.strictEqual(tableEl.children[0].textContent, "Services <dev>");
+  const thead = tableEl.children[1];
+  const thCells = thead.children[0].children;
+  assert.strictEqual(thCells.length, 2);
+  assert.strictEqual(thCells[0].textContent, "App <ID>");
+  assert.strictEqual(thCells[0].getAttribute("scope"), "col");
+  const tbody = tableEl.children[2];
+  assert.strictEqual(tbody.children.length, 2);
+  assert.strictEqual(tbody.children[0].className, "nui-table-row-selected");
+  assert.strictEqual(tbody.children[0].children[0].textContent, "nbase<1>");
+  assert.strictEqual(tbody.children[1].children[1].textContent, "\u2014");
+  tbody.children[1].onclick();
+  assert.strictEqual(clickedRow, 1);
+
+  const tblEmpty = NUI.createTable(["Name", "Value"], [], { emptyText: "Empty!" });
+  const emptyCell = tblEmpty.children[0].children[1].children[0].children[0];
+  assert.strictEqual(emptyCell.className, "nui-table-empty");
+  assert.strictEqual(emptyCell.getAttribute("colspan"), "2");
+  assert.strictEqual(emptyCell.textContent, "Empty!");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

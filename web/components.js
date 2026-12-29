@@ -528,6 +528,85 @@
     return btn;
   }
 
+  function createTable(columns, rows, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var cols = Array.isArray(columns) ? columns : [];
+    var dataRows = Array.isArray(rows) ? rows : [];
+
+    var wrap = document.createElement("div");
+    wrap.className = "nui-table-wrap";
+    var table = document.createElement("table");
+    table.className = "nui-table";
+
+    if (o.caption != null && String(o.caption) !== "") {
+      var cap = document.createElement("caption");
+      cap.textContent = String(o.caption);
+      table.appendChild(cap);
+    }
+
+    var thead = document.createElement("thead");
+    var htr = document.createElement("tr");
+    for (var i = 0; i < cols.length; i++) {
+      var col = cols[i];
+      var th = document.createElement("th");
+      th.setAttribute("scope", "col");
+      if (col && typeof col === "object") {
+        th.textContent = col.label != null ? String(col.label) : (col.key != null ? String(col.key) : "");
+      } else {
+        th.textContent = col == null ? "" : String(col);
+      }
+      htr.appendChild(th);
+    }
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    if (dataRows.length === 0) {
+      var etr = document.createElement("tr");
+      var etd = document.createElement("td");
+      etd.className = "nui-table-empty";
+      if (cols.length > 1) {
+        etd.setAttribute("colspan", String(cols.length));
+      }
+      etd.textContent = o.emptyText != null ? String(o.emptyText) : "No rows";
+      etr.appendChild(etd);
+      tbody.appendChild(etr);
+    } else {
+      for (var r = 0; r < dataRows.length; r++) {
+        (function (rowIdx, rowItem) {
+          var tr = document.createElement("tr");
+          if (o.selectedIndex === rowIdx) {
+            tr.className = "nui-table-row-selected";
+          }
+          if (typeof o.onRowClick === "function") {
+            tr.onclick = function () {
+              o.onRowClick(rowIdx, rowItem);
+            };
+          }
+          for (var c = 0; c < cols.length; c++) {
+            var td = document.createElement("td");
+            var raw;
+            if (Array.isArray(rowItem)) {
+              raw = rowItem[c];
+            } else if (rowItem && typeof rowItem === "object") {
+              var cdef = cols[c];
+              var key = cdef && typeof cdef === "object" ? cdef.key : String(cdef);
+              raw = rowItem[key];
+            } else {
+              raw = c === 0 ? rowItem : "";
+            }
+            td.textContent = raw == null ? "\u2014" : (typeof raw === "object" ? JSON.stringify(raw) : String(raw));
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        })(r, dataRows[r]);
+      }
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -546,6 +625,7 @@
     createCheckbox: createCheckbox,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
+    createTable: createTable,
     createCard: createCard,
     createKpiCard: createKpiCard,
     createProgressBar: createProgressBar,

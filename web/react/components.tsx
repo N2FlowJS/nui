@@ -594,3 +594,83 @@ export function NuiCheckbox({
     </label>
   );
 }
+
+export interface NuiTableColumn {
+  key: string;
+  label: string;
+  align?: "left" | "right";
+}
+
+export function NuiTable({
+  columns,
+  rows,
+  caption,
+  selectedIndex,
+  emptyText = "No records",
+  onRowClick,
+  className = "",
+}: {
+  columns: NuiTableColumn[];
+  rows: Record<string, unknown>[];
+  caption?: React.ReactNode;
+  selectedIndex?: number;
+  emptyText?: React.ReactNode;
+  onRowClick?: (index: number, row: Record<string, unknown>) => void;
+  className?: string;
+}) {
+  return (
+    <div className={`nui-table-wrap ${className}`.trim()}>
+      <table className="nui-table">
+        {caption != null && caption !== "" && <caption>{caption}</caption>}
+        <thead>
+          <tr>
+            {columns.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                style={col.align === "right" ? { textAlign: "right" } : undefined}
+              >
+                {col.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td className="nui-table-empty" colSpan={Math.max(1, columns.length)}>
+                {emptyText}
+              </td>
+            </tr>
+          ) : (
+            rows.map((row, idx) => (
+              <tr
+                key={idx}
+                className={selectedIndex === idx ? "nui-table-row-selected" : undefined}
+                onClick={onRowClick ? () => onRowClick(idx, row) : undefined}
+              >
+                {columns.map((col) => {
+                  const val = row[col.key];
+                  const text =
+                    val == null
+                      ? "\u2014"
+                      : typeof val === "object"
+                        ? JSON.stringify(val)
+                        : String(val);
+                  return (
+                    <td
+                      key={col.key}
+                      style={col.align === "right" ? { textAlign: "right" } : undefined}
+                    >
+                      {text}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

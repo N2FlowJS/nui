@@ -110,6 +110,12 @@ inline const char *studio_css_stylesheet() {
       "checkbutton.nui-check { color: #1e293b; font-size: 12px; font-weight: 600; }"
       "checkbutton.nui-check check { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 3px; min-width: 15px; min-height: 15px; }"
       "checkbutton.nui-check check:checked { background: #0b3c78; border-color: #0b3c78; color: #ffffff; }"
+      ".nui-table-wrap { background: #ffffff; border: 1px solid #d5dce6; border-radius: 6px; }"
+      ".nui-table-head { background: #f8fafc; border-bottom: 1px solid #d5dce6; padding: 6px 10px; }"
+      ".nui-table-row { background: #ffffff; border-bottom: 1px solid #d5dce6; padding: 6px 10px; }"
+      ".nui-table-row-selected { background: #f8fafc; }"
+      ".nui-table-th { color: #64748b; font-size: 10.5px; font-weight: 700; font-family: 'Consolas', monospace; }"
+      ".nui-table-td { color: #1e293b; font-size: 12px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -161,7 +167,13 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-tab-active label { color: #ffffff; }"
       "window.nui-dark checkbutton.nui-check { color: #e2e8f0; }"
       "window.nui-dark checkbutton.nui-check check { background: #111827; border-color: #334155; }"
-      "window.nui-dark checkbutton.nui-check check:checked { background: #0369a1; border-color: #0369a1; color: #ffffff; }";
+      "window.nui-dark checkbutton.nui-check check:checked { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
+      "window.nui-dark .nui-table-wrap { background: #111827; border-color: #1e293b; }"
+      "window.nui-dark .nui-table-head { background: #0f172a; border-bottom-color: #1e293b; }"
+      "window.nui-dark .nui-table-row { background: #111827; border-bottom-color: #1e293b; }"
+      "window.nui-dark .nui-table-row-selected { background: #0f172a; }"
+      "window.nui-dark .nui-table-th { color: #94a3b8; }"
+      "window.nui-dark .nui-table-td { color: #e2e8f0; }";
   return CSS;
 }
 
@@ -660,6 +672,51 @@ inline GtkWidget *make_kv_grid(const KvEntry *entries, size_t count, int columns
     gtk_grid_attach(GTK_GRID(grid), make_kv_item(entries[i].key, entries[i].value), col, row, 1, 1);
   }
   return grid;
+}
+
+inline GtkWidget *make_table_row(
+    const char *const *cells,
+    size_t count,
+    bool header = false,
+    bool selected = false) {
+  GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+  gtk_box_set_homogeneous(GTK_BOX(row), TRUE);
+  GtkStyleContext *rctx = gtk_widget_get_style_context(row);
+  gtk_style_context_add_class(rctx, header ? "nui-table-head" : "nui-table-row");
+  if (!header && selected) {
+    gtk_style_context_add_class(rctx, "nui-table-row-selected");
+  }
+  if (!cells || count == 0U) return row;
+  for (size_t i = 0U; i < count; i++) {
+    GtkWidget *lbl = gtk_label_new(cells[i] ? cells[i] : "");
+    gtk_widget_set_halign(lbl, GTK_ALIGN_START);
+    gtk_label_set_ellipsize(GTK_LABEL(lbl), PANGO_ELLIPSIZE_END);
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl),
+                                header ? "nui-table-th" : "nui-table-td");
+    gtk_box_pack_start(GTK_BOX(row), lbl, TRUE, TRUE, 0);
+  }
+  return row;
+}
+
+inline GtkWidget *make_table(
+    const char *const *headers,
+    size_t col_count,
+    const char *const *const *rows = nullptr,
+    size_t row_count = 0U,
+    int selected_row = -1) {
+  GtkWidget *wrap = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_style_context_add_class(gtk_widget_get_style_context(wrap), "nui-table-wrap");
+  if (headers && col_count > 0U) {
+    gtk_box_pack_start(GTK_BOX(wrap), make_table_row(headers, col_count, true, false), FALSE, FALSE, 0);
+  }
+  if (rows && col_count > 0U) {
+    for (size_t r = 0U; r < row_count; r++) {
+      if (!rows[r]) continue;
+      bool is_sel = (selected_row >= 0 && static_cast<size_t>(selected_row) == r);
+      gtk_box_pack_start(GTK_BOX(wrap), make_table_row(rows[r], col_count, false, is_sel), FALSE, FALSE, 0);
+    }
+  }
+  return wrap;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {
