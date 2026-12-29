@@ -91,6 +91,9 @@ static void check_palette_in_text(
       to_hex(p.err_bg),
       to_hex(p.err_border),
       to_hex(p.err_text),
+      to_hex(p.warn_bg),
+      to_hex(p.warn_border),
+      to_hex(p.warn_text),
   };
   for (const auto &h : hexes) {
     if (text.find(h) == std::string::npos) {
@@ -148,6 +151,7 @@ int main() {
     CHECK(css_light_block.find("--nui-text: " + to_hex(light.text) + ";") != std::string::npos);
     CHECK(css_light_block.find("--nui-ok-text: " + to_hex(light.ok_text) + ";") != std::string::npos);
     CHECK(css_light_block.find("--nui-err-text: " + to_hex(light.err_text) + ";") != std::string::npos);
+    CHECK(css_light_block.find("--nui-warn-text: " + to_hex(light.warn_text) + ";") != std::string::npos);
 
     CHECK(css_dark_block.find("--nui-bg: " + to_hex(dark.bg) + ";") != std::string::npos);
     CHECK(css_dark_block.find("--nui-surface: " + to_hex(dark.surface) + ";") != std::string::npos);
@@ -155,6 +159,7 @@ int main() {
     CHECK(css_dark_block.find("--nui-text: " + to_hex(dark.text) + ";") != std::string::npos);
     CHECK(css_dark_block.find("--nui-ok-text: " + to_hex(dark.ok_text) + ";") != std::string::npos);
     CHECK(css_dark_block.find("--nui-err-text: " + to_hex(dark.err_text) + ";") != std::string::npos);
+    CHECK(css_dark_block.find("--nui-warn-text: " + to_hex(dark.warn_text) + ";") != std::string::npos);
   }
 
   /* Shared utility class parity across Web CSS and GTK3 */
@@ -163,6 +168,7 @@ int main() {
       ".nui-btn",
       ".nui-btn-primary",
       ".nui-badge-ok",
+      ".nui-badge-warn",
       ".nui-badge-err",
       ".nui-surface-muted",
       ".nui-text-muted",
@@ -209,12 +215,19 @@ int main() {
   CHECK(web_js.find("createKvGrid") != std::string::npos);
   CHECK(gtk_comp.find("make_badge_tone") != std::string::npos);
   CHECK(gtk_comp.find("make_neutral_badge") != std::string::npos);
+  CHECK(gtk_comp.find("make_warn_badge") != std::string::npos);
   CHECK(gtk_comp.find("make_toast") != std::string::npos);
   CHECK(gtk_comp.find("make_empty_state") != std::string::npos);
   CHECK(gtk_comp.find(".nui-badge-neutral") != std::string::npos);
   CHECK(gtk_comp.find(".nui-toast-ok") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-toast-warn") != std::string::npos);
   CHECK(gtk_comp.find(".nui-toast-err") != std::string::npos);
   CHECK(gtk_comp.find(".nui-toast-neutral") != std::string::npos);
+  CHECK(css.find(".nui-badge-warn") != std::string::npos);
+  CHECK(css.find(".nui-toast-warn") != std::string::npos);
+  CHECK(css.find(".nui-alert-warn") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-alert-warn") != std::string::npos);
+  CHECK(win_hdr.find("warn_bg") != std::string::npos);
   CHECK(gtk_comp.find(".nui-empty") != std::string::npos);
   CHECK(gtk_comp.find(".nui-empty-title") != std::string::npos);
   CHECK(gtk_comp.find(".nui-empty-desc") != std::string::npos);
@@ -362,6 +375,7 @@ int main() {
   check_contrast("light primary_text/primary", light.primary_text, light.primary, 4.5);
   check_contrast("light accent_text/surface", light.accent_text, light.surface, 4.5);
   check_contrast("light ok_text/ok_bg", light.ok_text, light.ok_bg, 4.5);
+  check_contrast("light warn_text/warn_bg", light.warn_text, light.warn_bg, 4.5);
   check_contrast("light err_text/err_bg", light.err_text, light.err_bg, 4.5);
 
   check_contrast("dark text/bg", dark.text, dark.bg, 4.5);
@@ -370,6 +384,7 @@ int main() {
   check_contrast("dark primary_text/primary", dark.primary_text, dark.primary, 4.5);
   check_contrast("dark accent_text/surface", dark.accent_text, dark.surface, 4.5);
   check_contrast("dark ok_text/ok_bg", dark.ok_text, dark.ok_bg, 4.5);
+  check_contrast("dark warn_text/warn_bg", dark.warn_text, dark.warn_bg, 4.5);
   check_contrast("dark err_text/err_bg", dark.err_text, dark.err_bg, 4.5);
 
   if (g_failures > 0) {

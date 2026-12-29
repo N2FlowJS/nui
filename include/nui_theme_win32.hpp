@@ -27,6 +27,9 @@ struct Palette {
   COLORREF err_bg;
   COLORREF err_border;
   COLORREF err_text;
+  COLORREF warn_bg;
+  COLORREF warn_border;
+  COLORREF warn_text;
 };
 
 inline COLORREF to_colorref(const nui_rgb_t &c) {
@@ -40,7 +43,8 @@ inline Palette from_rgb_palette(const nui_palette_rgb_t &p) {
       to_colorref(p.text_muted),    to_colorref(p.primary),    to_colorref(p.primary_text),
       to_colorref(p.accent_text),   to_colorref(p.stripe_navy), to_colorref(p.stripe_red),
       to_colorref(p.ok_bg),         to_colorref(p.ok_border),  to_colorref(p.ok_text),
-      to_colorref(p.err_bg),        to_colorref(p.err_border), to_colorref(p.err_text)};
+      to_colorref(p.err_bg),        to_colorref(p.err_border), to_colorref(p.err_text),
+      to_colorref(p.warn_bg),       to_colorref(p.warn_border), to_colorref(p.warn_text)};
 }
 
 inline Palette light_palette() {

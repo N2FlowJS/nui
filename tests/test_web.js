@@ -633,6 +633,18 @@ const src = fs.readFileSync(srcPath, "utf8");
   const searchMin = NUI.createSearchInput(null);
   assert.strictEqual(searchMin.children[1].value, "");
   assert.strictEqual(searchMin.children[2].hidden, true);
+
+  const wBadge = NUI.createBadgeTone("DEGRADED", "warn");
+  assert.strictEqual(wBadge.className, "nui-badge-warn");
+  assert.strictEqual(wBadge.textContent, "DEGRADED");
+
+  const wToast = NUI.createToast("Near daily cap", "warn");
+  assert.strictEqual(wToast.className, "nui-toast nui-toast-warn");
+  assert.strictEqual(wToast.getAttribute("role"), "status");
+
+  const wAlert = NUI.createAlert("WAL Uncheckpointed", "Run checkpoint soon.", "warn");
+  assert.strictEqual(wAlert.className, "nui-alert nui-alert-warn");
+  assert.strictEqual(wAlert.getAttribute("role"), "status");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

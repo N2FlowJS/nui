@@ -101,21 +101,18 @@ export function NuiKpiCard({
   );
 }
 
+export type NuiTone = "ok" | "warn" | "err" | "neutral";
+
 export function NuiBadge({
   tone = "ok",
   children,
   className = "",
 }: {
-  tone?: "ok" | "err" | "neutral";
+  tone?: NuiTone;
   children: React.ReactNode;
   className?: string;
 }) {
-  const toneClass =
-    tone === "err"
-      ? "nui-badge-err"
-      : tone === "neutral"
-        ? "nui-badge-neutral"
-        : "nui-badge-ok";
+  const toneClass = `nui-badge-${tone}`;
   return <span className={`${toneClass} ${className}`.trim()}>{children}</span>;
 }
 
@@ -305,16 +302,11 @@ export function NuiToast({
   className = "",
 }: {
   message: React.ReactNode;
-  tone?: "ok" | "err" | "neutral";
+  tone?: NuiTone;
   onDismiss?: () => void;
   className?: string;
 }) {
-  const toneClass =
-    tone === "err"
-      ? "nui-toast-err"
-      : tone === "neutral"
-        ? "nui-toast-neutral"
-        : "nui-toast-ok";
+  const toneClass = `nui-toast-${tone}`;
   return (
     <div
       className={`nui-toast ${toneClass} ${className}`.trim()}
@@ -339,16 +331,11 @@ export function NuiAlert({
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
-  tone?: "ok" | "err" | "neutral";
+  tone?: NuiTone;
   action?: React.ReactNode;
   className?: string;
 }) {
-  const toneClass =
-    tone === "ok"
-      ? "nui-alert-ok"
-      : tone === "err"
-        ? "nui-alert-err"
-        : "nui-alert-neutral";
+  const toneClass = `nui-alert-${tone}`;
   return (
     <div
       className={`nui-alert ${toneClass} ${className}`.trim()}
@@ -730,7 +717,7 @@ export function NuiListItem({
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   badge?: React.ReactNode;
-  tone?: "ok" | "err" | "neutral";
+  tone?: NuiTone;
   selected?: boolean;
   onClick?: () => void;
   className?: string;

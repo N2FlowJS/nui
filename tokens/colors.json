@@ -23,7 +23,10 @@
     "okText": "#047857",
     "errBg": "#fef2f2",
     "errBorder": "#fca5a5",
-    "errText": "#b91c1c"
+    "errText": "#b91c1c",
+    "warnBg": "#fffbeb",
+    "warnBorder": "#fcd34d",
+    "warnText": "#92400e"
   },
   "dark": {
     "bg": "#0b1120",
@@ -41,6 +44,9 @@
     "okText": "#6ee7b7",
     "errBg": "#450a0a",
     "errBorder": "#dc2626",
-    "errText": "#fca5a5"
+    "errText": "#fca5a5",
+    "warnBg": "#451a03",
+    "warnBorder": "#d97706",
+    "warnText": "#fcd34d"
   }
 }

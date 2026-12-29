@@ -172,7 +172,7 @@
   }
 
   function normalizeTone(tone) {
-    if (tone === "ok" || tone === "err" || tone === "neutral") return tone;
+    if (tone === "ok" || tone === "warn" || tone === "err" || tone === "neutral") return tone;
     return "neutral";
   }
 

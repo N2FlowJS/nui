@@ -120,6 +120,37 @@ inline void draw_card(HDC hdc, const RECT &rc, const Palette &p, bool accent_err
   DeleteObject(br_fill);
 }
 
+inline void resolve_tone_colors(
+    const Palette &p,
+    nui_tone_t tone,
+    COLORREF *bg,
+    COLORREF *bd,
+    COLORREF *tx) {
+  switch (tone) {
+    case NUI_TONE_OK:
+      *bg = p.ok_bg;
+      *bd = p.ok_border;
+      *tx = p.ok_text;
+      break;
+    case NUI_TONE_ERR:
+      *bg = p.err_bg;
+      *bd = p.err_border;
+      *tx = p.err_text;
+      break;
+    case NUI_TONE_WARN:
+      *bg = p.warn_bg;
+      *bd = p.warn_border;
+      *tx = p.warn_text;
+      break;
+    case NUI_TONE_NEUTRAL:
+    default:
+      *bg = p.surface_muted;
+      *bd = p.border_strong;
+      *tx = p.text_muted;
+      break;
+  }
+}
+
 inline void draw_badge_tone(
     HDC hdc,
     const RECT &rc,
@@ -127,9 +158,10 @@ inline void draw_badge_tone(
     HFONT font,
     const Palette &p,
     nui_tone_t tone) {
-  COLORREF bg = (tone == NUI_TONE_OK) ? p.ok_bg : (tone == NUI_TONE_ERR ? p.err_bg : p.surface_muted);
-  COLORREF bd = (tone == NUI_TONE_OK) ? p.ok_border : (tone == NUI_TONE_ERR ? p.err_border : p.border_strong);
-  COLORREF tx = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.text_muted);
+  COLORREF bg = p.surface_muted;
+  COLORREF bd = p.border_strong;
+  COLORREF tx = p.text_muted;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
 
   HBRUSH br_fill = CreateSolidBrush(bg);
   HBRUSH br_border = CreateSolidBrush(bd);
@@ -159,9 +191,10 @@ inline void draw_toast(
     const Win32Theme &theme,
     nui_tone_t tone = NUI_TONE_NEUTRAL) {
   const Palette &p = theme.palette;
-  COLORREF bg = (tone == NUI_TONE_OK) ? p.ok_bg : (tone == NUI_TONE_ERR ? p.err_bg : p.surface_muted);
-  COLORREF bd = (tone == NUI_TONE_OK) ? p.ok_border : (tone == NUI_TONE_ERR ? p.err_border : p.border_strong);
-  COLORREF tx = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.text_muted);
+  COLORREF bg = p.surface_muted;
+  COLORREF bd = p.border_strong;
+  COLORREF tx = p.text_muted;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
 
   HBRUSH br_fill = CreateSolidBrush(bg);
   HBRUSH br_border = CreateSolidBrush(bd);
@@ -548,10 +581,12 @@ inline void draw_alert(
     const Win32Theme &theme,
     nui_tone_t tone = NUI_TONE_NEUTRAL) {
   const Palette &p = theme.palette;
-  COLORREF bg = (tone == NUI_TONE_OK) ? p.ok_bg : (tone == NUI_TONE_ERR ? p.err_bg : p.surface_muted);
-  COLORREF bd = (tone == NUI_TONE_OK) ? p.ok_border : (tone == NUI_TONE_ERR ? p.err_border : p.border_strong);
-  COLORREF accent = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.primary);
-  COLORREF tx_title = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.text);
+  COLORREF bg = p.surface_muted;
+  COLORREF bd = p.border_strong;
+  COLORREF tx = p.text_muted;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
+  COLORREF accent = (tone == NUI_TONE_NEUTRAL) ? p.primary : tx;
+  COLORREF tx_title = (tone == NUI_TONE_NEUTRAL) ? p.text : tx;
 
   HBRUSH br_fill = CreateSolidBrush(bg);
   HBRUSH br_bd = CreateSolidBrush(bd);

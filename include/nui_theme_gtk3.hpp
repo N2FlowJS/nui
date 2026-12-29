@@ -21,6 +21,7 @@ inline const char *gtk3_css_stylesheet() {
       ".nui-btn-primary { background: #0b3c78; background-image: none; border: 1px solid #0b3c78; border-radius: 4px; color: #ffffff; padding: 5px 12px; font-weight: 700; }"
       ".nui-btn-primary label { color: #ffffff; }"
       ".nui-badge-ok { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 4px; color: #047857; padding: 3px 8px; font-weight: 700; }"
+      ".nui-badge-warn { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 4px; color: #92400e; padding: 3px 8px; font-weight: 700; }"
       ".nui-badge-err { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 4px; color: #b91c1c; padding: 3px 8px; font-weight: 700; }"
       "window.nui-dark { background: #0b1120; color: #e2e8f0; }"
       "window.nui-dark .nui-card { background: #111827; border-color: #1e293b; border-left-color: #0369a1; color: #e2e8f0; }"
@@ -31,6 +32,7 @@ inline const char *gtk3_css_stylesheet() {
       "window.nui-dark .nui-btn-primary { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
       "window.nui-dark .nui-btn-primary label { color: #ffffff; }"
       "window.nui-dark .nui-badge-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-badge-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
       "window.nui-dark .nui-badge-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }";
   return CSS;
 }

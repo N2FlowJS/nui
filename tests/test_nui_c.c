@@ -44,8 +44,16 @@ int main(void) {
     fprintf(stderr, "Expected unsafe URLs to be rejected\n");
     return 1;
   }
-  if (NUI_TONE_OK != 0 || NUI_TONE_ERR != 1 || NUI_TONE_NEUTRAL != 2) {
+  if (NUI_TONE_OK != 0 || NUI_TONE_ERR != 1 || NUI_TONE_NEUTRAL != 2 || NUI_TONE_WARN != 3) {
     fprintf(stderr, "Unexpected nui_tone_t enum values\n");
+    return 1;
+  }
+  if (light.warn_text.r == 0U && light.warn_text.g == 0U && light.warn_text.b == 0U) {
+    fprintf(stderr, "Unexpected zero light warn_text token\n");
+    return 1;
+  }
+  if (dark.warn_text.r == 0U && dark.warn_text.g == 0U && dark.warn_text.b == 0U) {
+    fprintf(stderr, "Unexpected zero dark warn_text token\n");
     return 1;
   }
   if (NUI_BTN_SECONDARY != 0 || NUI_BTN_PRIMARY != 1 || NUI_BTN_DANGER != 2) {

@@ -12,6 +12,7 @@ export {
   NuiHeader,
   NuiCard,
   NuiKpiCard,
+  type NuiTone,
   NuiBadge,
   type NuiButtonVariant,
   NuiButton,

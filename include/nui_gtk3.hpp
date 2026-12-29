@@ -70,14 +70,17 @@ inline const char *studio_css_stylesheet() {
       ".nui-badge-neutral { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; color: #64748b; padding: 3px 8px; font-weight: 700; }"
       ".nui-toast { border: 1px solid #d5dce6; border-radius: 4px; padding: 8px 12px; font-weight: 600; }"
       ".nui-toast-ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }"
+      ".nui-toast-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }"
       ".nui-toast-err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }"
       ".nui-toast-neutral { background: #f8fafc; border-color: #cbd5e1; color: #64748b; }"
       ".nui-alert { border: 1px solid #d5dce6; border-left: 4px solid #0b3c78; border-radius: 6px; padding: 10px 12px; }"
       ".nui-alert-ok { background: #ecfdf5; border-color: #6ee7b7; border-left-color: #047857; }"
+      ".nui-alert-warn { background: #fffbeb; border-color: #fcd34d; border-left-color: #92400e; }"
       ".nui-alert-err { background: #fef2f2; border-color: #fca5a5; border-left-color: #b91c1c; }"
       ".nui-alert-neutral { background: #f8fafc; border-color: #cbd5e1; border-left-color: #0b3c78; }"
       ".nui-alert-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
       ".nui-alert-ok .nui-alert-title { color: #047857; }"
+      ".nui-alert-warn .nui-alert-title { color: #92400e; }"
       ".nui-alert-err .nui-alert-title { color: #b91c1c; }"
       ".nui-alert-desc { color: #1e293b; font-size: 12px; }"
       ".nui-empty { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 18px 16px; }"
@@ -147,14 +150,17 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-badge-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
       "window.nui-dark .nui-toast { border-color: #1e293b; }"
       "window.nui-dark .nui-toast-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-toast-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
       "window.nui-dark .nui-toast-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
       "window.nui-dark .nui-toast-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
       "window.nui-dark .nui-alert { border-color: #1e293b; border-left-color: #0369a1; }"
       "window.nui-dark .nui-alert-ok { background: #064e3b; border-color: #059669; border-left-color: #6ee7b7; }"
+      "window.nui-dark .nui-alert-warn { background: #451a03; border-color: #d97706; border-left-color: #fcd34d; }"
       "window.nui-dark .nui-alert-err { background: #450a0a; border-color: #dc2626; border-left-color: #fca5a5; }"
       "window.nui-dark .nui-alert-neutral { background: #0f172a; border-color: #334155; border-left-color: #0369a1; }"
       "window.nui-dark .nui-alert-title { color: #e2e8f0; }"
       "window.nui-dark .nui-alert-ok .nui-alert-title { color: #6ee7b7; }"
+      "window.nui-dark .nui-alert-warn .nui-alert-title { color: #fcd34d; }"
       "window.nui-dark .nui-alert-err .nui-alert-title { color: #fca5a5; }"
       "window.nui-dark .nui-alert-desc { color: #e2e8f0; }"
       "window.nui-dark .nui-empty { background: #0f172a; border-color: #334155; }"
@@ -235,12 +241,24 @@ inline GtkWidget *make_stripe() {
   return row;
 }
 
+inline const char *tone_suffix(nui_tone_t tone) {
+  switch (tone) {
+    case NUI_TONE_OK:
+      return "ok";
+    case NUI_TONE_ERR:
+      return "err";
+    case NUI_TONE_WARN:
+      return "warn";
+    case NUI_TONE_NEUTRAL:
+    default:
+      return "neutral";
+  }
+}
+
 inline GtkWidget *make_badge_tone(const char *text, nui_tone_t tone) {
   GtkWidget *lbl = gtk_label_new(text ? text : "");
-  const char *cls = (tone == NUI_TONE_OK)
-                        ? "nui-badge-ok"
-                        : (tone == NUI_TONE_ERR ? "nui-badge-err" : "nui-badge-neutral");
-  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), cls);
+  const std::string cls = std::string("nui-badge-") + tone_suffix(tone);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), cls.c_str());
   return lbl;
 }
 
@@ -252,14 +270,16 @@ inline GtkWidget *make_neutral_badge(const char *text) {
   return make_badge_tone(text, NUI_TONE_NEUTRAL);
 }
 
+inline GtkWidget *make_warn_badge(const char *text) {
+  return make_badge_tone(text, NUI_TONE_WARN);
+}
+
 inline GtkWidget *make_toast(const char *text, nui_tone_t tone = NUI_TONE_NEUTRAL) {
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
   GtkStyleContext *ctx = gtk_widget_get_style_context(box);
   gtk_style_context_add_class(ctx, "nui-toast");
-  const char *tcls = (tone == NUI_TONE_OK)
-                         ? "nui-toast-ok"
-                         : (tone == NUI_TONE_ERR ? "nui-toast-err" : "nui-toast-neutral");
-  gtk_style_context_add_class(ctx, tcls);
+  const std::string tcls = std::string("nui-toast-") + tone_suffix(tone);
+  gtk_style_context_add_class(ctx, tcls.c_str());
   GtkWidget *lbl = gtk_label_new(text ? text : "");
   gtk_widget_set_halign(lbl, GTK_ALIGN_START);
   gtk_label_set_line_wrap(GTK_LABEL(lbl), TRUE);
@@ -275,10 +295,8 @@ inline GtkWidget *make_alert(
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
   GtkStyleContext *ctx = gtk_widget_get_style_context(box);
   gtk_style_context_add_class(ctx, "nui-alert");
-  const char *tcls = (tone == NUI_TONE_OK)
-                         ? "nui-alert-ok"
-                         : (tone == NUI_TONE_ERR ? "nui-alert-err" : "nui-alert-neutral");
-  gtk_style_context_add_class(ctx, tcls);
+  const std::string tcls = std::string("nui-alert-") + tone_suffix(tone);
+  gtk_style_context_add_class(ctx, tcls.c_str());
 
   GtkWidget *t = gtk_label_new(title ? title : "");
   gtk_widget_set_halign(t, GTK_ALIGN_START);

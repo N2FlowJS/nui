@@ -18,7 +18,8 @@ extern "C" {
 typedef enum nui_tone {
   NUI_TONE_OK = 0,
   NUI_TONE_ERR = 1,
-  NUI_TONE_NEUTRAL = 2
+  NUI_TONE_NEUTRAL = 2,
+  NUI_TONE_WARN = 3
 } nui_tone_t;
 
 typedef enum nui_button_variant {
@@ -52,6 +53,9 @@ typedef struct nui_palette_rgb {
   nui_rgb_t err_bg;
   nui_rgb_t err_border;
   nui_rgb_t err_text;
+  nui_rgb_t warn_bg;
+  nui_rgb_t warn_border;
+  nui_rgb_t warn_text;
 } nui_palette_rgb_t;
 
 static inline nui_palette_rgb_t nui_palette_light(void) {
@@ -74,6 +78,9 @@ static inline nui_palette_rgb_t nui_palette_light(void) {
       {254, 242, 242}, /* err_bg        #fef2f2 */
       {252, 165, 165}, /* err_border    #fca5a5 */
       {185, 28, 28},   /* err_text      #b91c1c */
+      {255, 251, 235}, /* warn_bg       #fffbeb */
+      {252, 211, 77},  /* warn_border   #fcd34d */
+      {146, 64, 14},   /* warn_text     #92400e */
   };
   return p;
 }
@@ -98,6 +105,9 @@ static inline nui_palette_rgb_t nui_palette_dark(void) {
       {69, 10, 10},    /* err_bg        #450a0a */
       {220, 38, 38},   /* err_border    #dc2626 */
       {252, 165, 165}, /* err_text      #fca5a5 */
+      {69, 26, 3},     /* warn_bg       #451a03 */
+      {217, 119, 6},   /* warn_border   #d97706 */
+      {252, 211, 77},  /* warn_text     #fcd34d */
   };
   return p;
 }
