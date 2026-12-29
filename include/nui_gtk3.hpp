@@ -90,6 +90,8 @@ inline const char *studio_css_stylesheet() {
       "button.nui-btn:disabled, button.nui-btn-primary:disabled, button.nui-btn-danger:disabled { opacity: 0.55; }"
       "entry.nui-input { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; }"
       "entry.nui-input:focus { border-color: #0b3c78; }"
+      "entry.nui-search { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; }"
+      "entry.nui-search:focus { border-color: #0b3c78; }"
       "combobox.nui-select button { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; }"
       "scrolledwindow.nui-textarea-wrap { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; }"
       "textview.nui-textarea, textview.nui-textarea text { background: #ffffff; color: #1e293b; font-size: 12px; }"
@@ -164,6 +166,8 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark button.nui-btn-danger { background: #450a0a; color: #fca5a5; border-color: #dc2626; }"
       "window.nui-dark entry.nui-input { background: #111827; color: #e2e8f0; border-color: #334155; }"
       "window.nui-dark entry.nui-input:focus { border-color: #0369a1; }"
+      "window.nui-dark entry.nui-search { background: #111827; color: #e2e8f0; border-color: #334155; }"
+      "window.nui-dark entry.nui-search:focus { border-color: #0369a1; }"
       "window.nui-dark combobox.nui-select button { background: #111827; color: #e2e8f0; border-color: #334155; }"
       "window.nui-dark scrolledwindow.nui-textarea-wrap { background: #111827; border-color: #334155; }"
       "window.nui-dark textview.nui-textarea, window.nui-dark textview.nui-textarea text { background: #111827; color: #e2e8f0; }"
@@ -424,6 +428,22 @@ inline void set_active_tab(GtkWidget *const *buttons, size_t count, int active_i
 inline GtkWidget *make_input(const char *placeholder = nullptr, const char *initial_text = nullptr) {
   GtkWidget *entry = gtk_entry_new();
   gtk_style_context_add_class(gtk_widget_get_style_context(entry), "nui-input");
+  if (placeholder && placeholder[0] != '\0') {
+    gtk_entry_set_placeholder_text(GTK_ENTRY(entry), placeholder);
+  }
+  if (initial_text && initial_text[0] != '\0') {
+    gtk_entry_set_text(GTK_ENTRY(entry), initial_text);
+  }
+  return entry;
+}
+
+inline GtkWidget *make_search_input(
+    const char *placeholder = nullptr,
+    const char *initial_text = nullptr) {
+  GtkWidget *entry = gtk_search_entry_new();
+  GtkStyleContext *ctx = gtk_widget_get_style_context(entry);
+  gtk_style_context_add_class(ctx, "nui-input");
+  gtk_style_context_add_class(ctx, "nui-search");
   if (placeholder && placeholder[0] != '\0') {
     gtk_entry_set_placeholder_text(GTK_ENTRY(entry), placeholder);
   }

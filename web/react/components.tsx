@@ -819,3 +819,65 @@ export function NuiPagination({
     </nav>
   );
 }
+
+export function NuiSearchInput({
+  value = "",
+  onChange,
+  onClear,
+  label,
+  error,
+  id,
+  disabled = false,
+  clearLabel = "Clear search",
+  className = "",
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "onChange"> & {
+  value?: string;
+  onChange?: (next: string) => void;
+  onClear?: () => void;
+  label?: React.ReactNode;
+  error?: React.ReactNode;
+  clearLabel?: string;
+}) {
+  const showClear = value.length > 0 && !disabled;
+  const search = (
+    <div className={`nui-search ${className}`.trim()}>
+      <span className="nui-search-icon" aria-hidden="true">
+        /
+      </span>
+      <input
+        id={id}
+        type="search"
+        className="nui-search-input"
+        value={value}
+        disabled={disabled}
+        aria-invalid={error ? "true" : undefined}
+        onChange={(e) => {
+          onChange?.(e.target.value);
+        }}
+        {...props}
+      />
+      {showClear && (
+        <button
+          type="button"
+          className="nui-search-clear"
+          aria-label={clearLabel}
+          onClick={() => {
+            onClear?.();
+            onChange?.("");
+          }}
+        >
+          ×
+        </button>
+      )}
+    </div>
+  );
+  if (!label && !error) {
+    return search;
+  }
+  return (
+    <NuiField label={label} htmlFor={id} error={error}>
+      {search}
+    </NuiField>
+  );
+}

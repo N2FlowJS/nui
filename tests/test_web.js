@@ -586,6 +586,53 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(modalMin.children[0].className, "nui-modal");
   assert.strictEqual(modalMin.children[0].children.length, 2);
   assert.strictEqual(modalMin.children[0].children[0].children.length, 1);
+
+  const searchEvents = [];
+  let searchClears = 0;
+  const search = NUI.createSearchInput({
+    id: "q-apps",
+    name: "query",
+    placeholder: "Search <apps>...",
+    value: "nbase",
+    ariaLabel: "Search apps",
+    clearLabel: "Reset search",
+    onInput(v) {
+      searchEvents.push(v);
+    },
+    onClear() {
+      searchClears += 1;
+    },
+  });
+  assert.strictEqual(search.className, "nui-search");
+  assert.strictEqual(search.children[0].className, "nui-search-icon");
+  assert.strictEqual(search.children[0].getAttribute("aria-hidden"), "true");
+  const sInput = search.children[1];
+  const sClear = search.children[2];
+  assert.strictEqual(sInput.tagName, "INPUT");
+  assert.strictEqual(sInput.type, "search");
+  assert.strictEqual(sInput.className, "nui-search-input");
+  assert.strictEqual(sInput.id, "q-apps");
+  assert.strictEqual(sInput.name, "query");
+  assert.strictEqual(sInput.getAttribute("placeholder"), "Search <apps>...");
+  assert.strictEqual(sInput.value, "nbase");
+  assert.strictEqual(sInput.getAttribute("aria-label"), "Search apps");
+  assert.strictEqual(sClear.tagName, "BUTTON");
+  assert.strictEqual(sClear.type, "button");
+  assert.strictEqual(sClear.className, "nui-search-clear");
+  assert.strictEqual(sClear.getAttribute("aria-label"), "Reset search");
+  assert.strictEqual(sClear.hidden, false);
+  sClear.onclick();
+  assert.strictEqual(sInput.value, "");
+  assert.strictEqual(sClear.hidden, true);
+  assert.strictEqual(searchClears, 1);
+  sInput.value = "nflow";
+  sInput.oninput();
+  assert.strictEqual(sClear.hidden, false);
+  assert.deepStrictEqual(searchEvents, ["nflow"]);
+
+  const searchMin = NUI.createSearchInput(null);
+  assert.strictEqual(searchMin.children[1].value, "");
+  assert.strictEqual(searchMin.children[2].hidden, true);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

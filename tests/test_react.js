@@ -47,6 +47,7 @@ const expectedExports = [
   "NuiToolbar",
   "NuiListItem",
   "NuiPagination",
+  "NuiSearchInput",
   "NuiBarItem",
   "NuiDonutSegment",
   "NuiBarChart",
@@ -214,6 +215,10 @@ const requiredClasses = [
   ".nui-modal-head",
   ".nui-modal-body",
   ".nui-modal-foot",
+  ".nui-search",
+  ".nui-search-icon",
+  ".nui-search-input",
+  ".nui-search-clear",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -239,6 +244,8 @@ assert.ok(compTsx.includes('role={tone === "err" ? "alert" : "status"}'), "NuiTo
 assert.ok(compTsx.includes('aria-invalid={error ? "true" : undefined}'), "NuiInput/NuiTextarea should set aria-invalid on error");
 assert.ok(compTsx.includes("<textarea"), "NuiTextarea must render native textarea");
 assert.ok(compTsx.includes('type="checkbox"'), "NuiCheckbox must render native checkbox input");
+assert.ok(compTsx.includes('type="search"'), "NuiSearchInput must render native search input");
+assert.ok(compTsx.includes("nui-search-clear") && compTsx.includes("onClear"), "NuiSearchInput should render clear button");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
 assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");

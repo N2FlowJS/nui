@@ -238,6 +238,72 @@
     return input;
   }
 
+  function createSearchInput(opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var wrap = document.createElement("div");
+    wrap.className = "nui-search";
+
+    var icon = document.createElement("span");
+    icon.className = "nui-search-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "/";
+    wrap.appendChild(icon);
+
+    var input = document.createElement("input");
+    input.className = "nui-search-input";
+    input.type = "search";
+    if (o.id != null && String(o.id) !== "") {
+      input.id = String(o.id);
+    }
+    if (o.name != null && String(o.name) !== "") {
+      input.name = String(o.name);
+    }
+    if (o.placeholder != null && String(o.placeholder) !== "") {
+      input.setAttribute("placeholder", String(o.placeholder));
+    }
+    input.value = o.value != null ? String(o.value) : "";
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      input.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.disabled === true) {
+      input.disabled = true;
+    }
+    wrap.appendChild(input);
+
+    var clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "nui-search-clear";
+    clearBtn.textContent = "\u00D7";
+    clearBtn.setAttribute(
+      "aria-label",
+      o.clearLabel != null && String(o.clearLabel) !== "" ? String(o.clearLabel) : "Clear search"
+    );
+
+    function syncClear() {
+      clearBtn.hidden = input.value === "" || input.disabled === true;
+    }
+    syncClear();
+
+    input.oninput = function () {
+      syncClear();
+      if (typeof o.onInput === "function") {
+        o.onInput(input.value);
+      }
+    };
+    clearBtn.onclick = function () {
+      if (input.disabled === true) return;
+      input.value = "";
+      syncClear();
+      if (typeof o.onClear === "function") {
+        o.onClear();
+      } else if (typeof o.onInput === "function") {
+        o.onInput("");
+      }
+    };
+    wrap.appendChild(clearBtn);
+    return wrap;
+  }
+
   function createTextarea(opts) {
     var o = opts && typeof opts === "object" ? opts : {};
     var ta = document.createElement("textarea");
@@ -801,6 +867,7 @@
     createAlert: createAlert,
     createEmptyState: createEmptyState,
     createInput: createInput,
+    createSearchInput: createSearchInput,
     createTextarea: createTextarea,
     createField: createField,
     createSelect: createSelect,

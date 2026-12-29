@@ -1033,6 +1033,60 @@ inline bool confirm_dialog(
   return MessageBoxW(parent, message ? message : L"", title ? title : L"Confirm", flags) == IDOK;
 }
 
+inline void draw_search_box(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *placeholder,
+    const wchar_t *value,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface);
+  HBRUSH br_bd = CreateSolidBrush(p.border_strong);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  const int w = rc.right - rc.left;
+  const int h = rc.bottom - rc.top;
+  if (w < 36 || h < 14) return;
+
+  const int cy = (rc.top + rc.bottom) / 2;
+  const int icon_cx = rc.left + 14;
+  HPEN pen_icon = CreatePen(PS_SOLID, 1, p.text_muted);
+  HGDIOBJ old_pen = SelectObject(hdc, pen_icon);
+  HGDIOBJ old_br = SelectObject(hdc, GetStockObject(NULL_BRUSH));
+  Ellipse(hdc, icon_cx - 4, cy - 4, icon_cx + 3, cy + 3);
+  MoveToEx(hdc, icon_cx + 2, cy + 2, nullptr);
+  LineTo(hdc, icon_cx + 6, cy + 6);
+  SelectObject(hdc, old_br);
+  SelectObject(hdc, old_pen);
+  DeleteObject(pen_icon);
+
+  const bool has_val = (value && value[0] != L'\0');
+  const wchar_t *txt = has_val ? value : (placeholder ? placeholder : L"");
+  const int text_left = rc.left + 26;
+  const int text_right = (has_val && w > 54) ? (rc.right - 22) : (rc.right - 8);
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, has_val ? p.text : p.text_muted);
+
+  if (txt[0] != L'\0' && text_right > text_left + 8) {
+    RECT trc = {text_left, rc.top + 2, text_right, rc.bottom - 2};
+    DrawTextW(hdc, txt, -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+  if (has_val && w > 54) {
+    SetTextColor(hdc, p.text_muted);
+    RECT crc = {rc.right - 20, rc.top + 2, rc.right - 4, rc.bottom - 2};
+    DrawTextW(hdc, L"\x00D7", -1, &crc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
