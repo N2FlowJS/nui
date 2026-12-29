@@ -171,12 +171,36 @@
     return grid;
   }
 
+  function normalizeTone(tone) {
+    if (tone === "ok" || tone === "err" || tone === "neutral") return tone;
+    return "neutral";
+  }
+
+  function createBadgeTone(text, tone) {
+    var t = normalizeTone(tone);
+    var el = document.createElement("span");
+    el.className = "nui-badge-" + t;
+    el.textContent = text == null ? "" : String(text);
+    return el;
+  }
+
+  function createToast(text, tone) {
+    var t = normalizeTone(tone);
+    var el = document.createElement("div");
+    el.className = "nui-toast nui-toast-" + t;
+    el.setAttribute("role", t === "err" ? "alert" : "status");
+    el.textContent = text == null ? "" : String(text);
+    return el;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
     toggleTheme: toggleTheme,
     createStripe: createStripe,
     createBadge: createBadge,
+    createBadgeTone: createBadgeTone,
+    createToast: createToast,
     createCard: createCard,
     createKpiCard: createKpiCard,
     createProgressBar: createProgressBar,

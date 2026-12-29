@@ -184,6 +184,28 @@ const src = fs.readFileSync(srcPath, "utf8");
   const kvEmpty = NUI.createKvGrid(null);
   assert.strictEqual(kvEmpty.className, "nui-kv-grid");
   assert.strictEqual(kvEmpty.children.length, 0);
+
+  const bNeu = NUI.createBadgeTone("IDLE", "neutral");
+  assert.strictEqual(bNeu.className, "nui-badge-neutral");
+  assert.strictEqual(bNeu.textContent, "IDLE");
+  assert.strictEqual(NUI.createBadgeTone("BAD", "weird").className, "nui-badge-neutral");
+  assert.strictEqual(NUI.createBadgeTone("OK", "ok").className, "nui-badge-ok");
+  assert.strictEqual(NUI.createBadgeTone("ERR", "err").className, "nui-badge-err");
+
+  const tOk = NUI.createToast("Saved", "ok");
+  assert.strictEqual(tOk.className, "nui-toast nui-toast-ok");
+  assert.strictEqual(tOk.getAttribute("role"), "status");
+  assert.strictEqual(tOk.textContent, "Saved");
+
+  const tErr = NUI.createToast("Failed <x>", "err");
+  assert.strictEqual(tErr.className, "nui-toast nui-toast-err");
+  assert.strictEqual(tErr.getAttribute("role"), "alert");
+  assert.strictEqual(tErr.textContent, "Failed <x>");
+
+  const tNeu = NUI.createToast(null);
+  assert.strictEqual(tNeu.className, "nui-toast nui-toast-neutral");
+  assert.strictEqual(tNeu.getAttribute("role"), "status");
+  assert.strictEqual(tNeu.textContent, "");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

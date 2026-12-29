@@ -44,6 +44,10 @@ int main(void) {
     fprintf(stderr, "Expected unsafe URLs to be rejected\n");
     return 1;
   }
+  if (NUI_TONE_OK != 0 || NUI_TONE_ERR != 1 || NUI_TONE_NEUTRAL != 2) {
+    fprintf(stderr, "Unexpected nui_tone_t enum values\n");
+    return 1;
+  }
   printf("nui C11 tokens test passed\n");
   return 0;
 }

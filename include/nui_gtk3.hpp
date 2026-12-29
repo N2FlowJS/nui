@@ -67,6 +67,11 @@ inline const char *studio_css_stylesheet() {
       ".nui-kv-item { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 4px; padding: 8px 10px; }"
       ".nui-kv-key { color: #64748b; font-size: 10px; font-weight: 700; font-family: 'Consolas', monospace; }"
       ".nui-kv-val { color: #1e293b; font-size: 12px; font-weight: 700; font-family: 'Consolas', monospace; }"
+      ".nui-badge-neutral { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; color: #64748b; padding: 3px 8px; font-weight: 700; }"
+      ".nui-toast { border: 1px solid #d5dce6; border-radius: 4px; padding: 8px 12px; font-weight: 600; }"
+      ".nui-toast-ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }"
+      ".nui-toast-err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }"
+      ".nui-toast-neutral { background: #f8fafc; border-color: #cbd5e1; color: #64748b; }"
       "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
       "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
@@ -80,6 +85,11 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-kv-item { background: #0f172a; border-color: #1e293b; }"
       "window.nui-dark .nui-kv-key { color: #94a3b8; }"
       "window.nui-dark .nui-kv-val { color: #e2e8f0; }"
+      "window.nui-dark .nui-badge-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-toast { border-color: #1e293b; }"
+      "window.nui-dark .nui-toast-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-toast-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
+      "window.nui-dark .nui-toast-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
       "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
       "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
   return CSS;
@@ -110,11 +120,36 @@ inline GtkWidget *make_stripe() {
   return row;
 }
 
-inline GtkWidget *make_badge(const char *text, bool ok) {
+inline GtkWidget *make_badge_tone(const char *text, nui_tone_t tone) {
   GtkWidget *lbl = gtk_label_new(text ? text : "");
-  gtk_style_context_add_class(
-      gtk_widget_get_style_context(lbl), ok ? "nui-badge-ok" : "nui-badge-err");
+  const char *cls = (tone == NUI_TONE_OK)
+                        ? "nui-badge-ok"
+                        : (tone == NUI_TONE_ERR ? "nui-badge-err" : "nui-badge-neutral");
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), cls);
   return lbl;
+}
+
+inline GtkWidget *make_badge(const char *text, bool ok) {
+  return make_badge_tone(text, ok ? NUI_TONE_OK : NUI_TONE_ERR);
+}
+
+inline GtkWidget *make_neutral_badge(const char *text) {
+  return make_badge_tone(text, NUI_TONE_NEUTRAL);
+}
+
+inline GtkWidget *make_toast(const char *text, nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(box);
+  gtk_style_context_add_class(ctx, "nui-toast");
+  const char *tcls = (tone == NUI_TONE_OK)
+                         ? "nui-toast-ok"
+                         : (tone == NUI_TONE_ERR ? "nui-toast-err" : "nui-toast-neutral");
+  gtk_style_context_add_class(ctx, tcls);
+  GtkWidget *lbl = gtk_label_new(text ? text : "");
+  gtk_widget_set_halign(lbl, GTK_ALIGN_START);
+  gtk_label_set_line_wrap(GTK_LABEL(lbl), TRUE);
+  gtk_box_pack_start(GTK_BOX(box), lbl, TRUE, TRUE, 0);
+  return box;
 }
 
 inline GtkWidget *make_primary_button(const char *label) {

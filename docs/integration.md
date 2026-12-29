@@ -26,6 +26,8 @@ nui::gtk3::apply_studio_theme("nhub");
 
 GtkWidget *stripe = nui::gtk3::make_stripe();
 GtkWidget *badge  = nui::gtk3::make_badge("RUNNING", true);
+GtkWidget *nbadge = nui::gtk3::make_neutral_badge("STANDBY");
+GtkWidget *toast  = nui::gtk3::make_toast("Synced registry", NUI_TONE_OK);
 GtkWidget *header = nui::gtk3::make_header("nhub", "N2FlowJS Hub & Updater", badge);
 GtkWidget *kpi    = nui::gtk3::make_kpi_card("Managed Apps", "2");
 GtkWidget *prog   = nui::gtk3::make_progress_bar("Cache Hit Rate", 82.0);
@@ -51,6 +53,8 @@ nui::win32::draw_progress_bar(hdc, prog_rc, L"Verify SHA-256", 82.0, theme);
 nui::win32::draw_kv_item(hdc, kv_rc, L"HOST", L"127.0.0.1", theme);
 nui::win32::draw_card(hdc, card_rc, theme.palette);
 nui::win32::draw_badge(hdc, badge_rc, L"RUNNING", theme.font_bold, theme.palette, true);
+nui::win32::draw_badge_tone(hdc, nbadge_rc, L"STANDBY", theme.font_bold, theme.palette, NUI_TONE_NEUTRAL);
+nui::win32::draw_toast(hdc, toast_rc, L"Synced registry", theme, NUI_TONE_OK);
 theme.destroy();
 ```
 
@@ -67,6 +71,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createKpiCard("Vectors", 1024, "HNSW"));
   document.body.appendChild(NUI.createProgressBar("Index Sync", 82));
   document.body.appendChild(NUI.createKvGrid({ host: "127.0.0.1", tls: true }));
+  document.body.appendChild(NUI.createToast("Ready", "ok"));
 </script>
 ```
 

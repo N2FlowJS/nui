@@ -15,6 +15,12 @@ extern "C" {
 #define NUI_STRIPE_NAVY_HEX "#0b3c78"
 #define NUI_STRIPE_RED_HEX  "#dc2626"
 
+typedef enum nui_tone {
+  NUI_TONE_OK = 0,
+  NUI_TONE_ERR = 1,
+  NUI_TONE_NEUTRAL = 2
+} nui_tone_t;
+
 typedef struct nui_rgb {
   uint8_t r;
   uint8_t g;

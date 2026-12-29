@@ -207,6 +207,17 @@ int main() {
   CHECK(web_js.find("createKpiCard") != std::string::npos);
   CHECK(web_js.find("createProgressBar") != std::string::npos);
   CHECK(web_js.find("createKvGrid") != std::string::npos);
+  CHECK(gtk_comp.find("make_badge_tone") != std::string::npos);
+  CHECK(gtk_comp.find("make_neutral_badge") != std::string::npos);
+  CHECK(gtk_comp.find("make_toast") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-badge-neutral") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-toast-ok") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-toast-err") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-toast-neutral") != std::string::npos);
+  CHECK(win_comp.find("draw_badge_tone") != std::string::npos);
+  CHECK(win_comp.find("draw_toast") != std::string::npos);
+  CHECK(web_js.find("createBadgeTone") != std::string::npos);
+  CHECK(web_js.find("createToast") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);
   CHECK(css.find(".nui-kv-item") != std::string::npos);
   CHECK(css.find(".nui-progress-track") != std::string::npos);

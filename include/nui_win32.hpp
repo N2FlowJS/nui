@@ -120,19 +120,61 @@ inline void draw_card(HDC hdc, const RECT &rc, const Palette &p, bool accent_err
   DeleteObject(br_fill);
 }
 
-inline void draw_badge(HDC hdc, const RECT &rc, const wchar_t *text, HFONT font, const Palette &p, bool ok) {
-  HBRUSH br_fill = CreateSolidBrush(ok ? p.ok_bg : p.err_bg);
-  HBRUSH br_border = CreateSolidBrush(ok ? p.ok_border : p.err_border);
+inline void draw_badge_tone(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *text,
+    HFONT font,
+    const Palette &p,
+    nui_tone_t tone) {
+  COLORREF bg = (tone == NUI_TONE_OK) ? p.ok_bg : (tone == NUI_TONE_ERR ? p.err_bg : p.surface_muted);
+  COLORREF bd = (tone == NUI_TONE_OK) ? p.ok_border : (tone == NUI_TONE_ERR ? p.err_border : p.border_strong);
+  COLORREF tx = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.text_muted);
+
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HBRUSH br_border = CreateSolidBrush(bd);
   FillRect(hdc, &rc, br_fill);
   FrameRect(hdc, &rc, br_border);
   DeleteObject(br_border);
   DeleteObject(br_fill);
 
   HFONT old_font = font ? reinterpret_cast<HFONT>(SelectObject(hdc, font)) : nullptr;
-  COLORREF old_tx = SetTextColor(hdc, ok ? p.ok_text : p.err_text);
+  COLORREF old_tx = SetTextColor(hdc, tx);
   int old_bk = SetBkMode(hdc, TRANSPARENT);
   RECT inner = rc;
   DrawTextW(hdc, text ? text : L"", -1, &inner, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
+inline void draw_badge(HDC hdc, const RECT &rc, const wchar_t *text, HFONT font, const Palette &p, bool ok) {
+  draw_badge_tone(hdc, rc, text, font, p, ok ? NUI_TONE_OK : NUI_TONE_ERR);
+}
+
+inline void draw_toast(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *text,
+    const Win32Theme &theme,
+    nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  const Palette &p = theme.palette;
+  COLORREF bg = (tone == NUI_TONE_OK) ? p.ok_bg : (tone == NUI_TONE_ERR ? p.err_bg : p.surface_muted);
+  COLORREF bd = (tone == NUI_TONE_OK) ? p.ok_border : (tone == NUI_TONE_ERR ? p.err_border : p.border_strong);
+  COLORREF tx = (tone == NUI_TONE_OK) ? p.ok_text : (tone == NUI_TONE_ERR ? p.err_text : p.text_muted);
+
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HBRUSH br_border = CreateSolidBrush(bd);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_border);
+  DeleteObject(br_border);
+  DeleteObject(br_fill);
+
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, tx);
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  RECT inner = {rc.left + 12, rc.top + 4, rc.right - 12, rc.bottom - 4};
+  DrawTextW(hdc, text ? text : L"", -1, &inner, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
   SetBkMode(hdc, old_bk);
   SetTextColor(hdc, old_tx);
   if (old_font) SelectObject(hdc, old_font);
