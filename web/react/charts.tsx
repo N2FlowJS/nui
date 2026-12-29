@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export interface NuiBarItem {
   label: string;
@@ -31,7 +31,8 @@ export function NuiBarChart({
       ) : (
         <div className="nui-bar-list">
           {slice.map((item, idx) => {
-            const pct = Math.max(0, Math.min(100, (item.value / maxVal) * 100));
+            const val = Number.isFinite(item.value) ? item.value : 0;
+            const pct = Math.max(0, Math.min(100, (val / maxVal) * 100));
             const toneClass =
               item.tone === "ok"
                 ? "nui-bar-ok"
@@ -45,7 +46,7 @@ export function NuiBarChart({
                 <div className="nui-bar-meta">
                   <span className="nui-bar-label">{item.label}</span>
                   <span className="nui-bar-val">
-                    {item.value.toLocaleString("vi-VN")}
+                    {val.toLocaleString("vi-VN")}
                     {valueSuffix}
                     {item.sub ? <span className="nui-text-muted"> · {item.sub}</span> : null}
                   </span>
@@ -97,7 +98,13 @@ export function NuiDonutChart({
       {title && <h3 className="nui-card-title nui-chart-title">{title}</h3>}
       <div className="nui-donut-wrap">
         <div className="nui-donut-svg-box" style={{ width: size, height: size }}>
-          <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img">
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            role="img"
+            aria-label={typeof title === "string" ? title : "Donut chart"}
+          >
             <circle
               cx={size / 2}
               cy={size / 2}
@@ -185,8 +192,13 @@ export function NuiSparkline({
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
 
-  const linePath = coords.length > 0 ? `M ${coords.join(" L ")}` : "";
-  const areaPath = coords.length > 0 ? `${linePath} L ${w},${height} L 0,${height} Z` : "";
+  const linePath =
+    coords.length === 1
+      ? `M 0,${coords[0].split(",")[1]} L ${w},${coords[0].split(",")[1]}`
+      : coords.length > 1
+        ? `M ${coords.join(" L ")}`
+        : "";
+  const areaPath = linePath ? `${linePath} L ${w},${height} L 0,${height} Z` : "";
 
   return (
     <div className={`nui-card nui-chart-card ${className}`.trim()}>
@@ -202,6 +214,8 @@ export function NuiSparkline({
         preserveAspectRatio="none"
         className="nui-spark-svg"
         style={{ height }}
+        role="img"
+        aria-label={typeof title === "string" ? title : "Sparkline"}
       >
         {areaPath && <path d={areaPath} fill={color} fillOpacity="0.14" />}
         {linePath && <path d={linePath} fill="none" stroke={color} strokeWidth="2.2" />}
@@ -366,12 +380,38 @@ export function NuiJsonViewer({
 }) {
   const [showRaw, setShowRaw] = useState(defaultRaw);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const markCopied = () => {
+    setCopied(true);
+    if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 1200);
+  };
+
+  const rawText = JSON.stringify(data, null, 2) ?? "null";
 
   const onCopy = () => {
     try {
-      navigator.clipboard?.writeText(JSON.stringify(data, null, 2));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
+      if (typeof navigator === "undefined" || !navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        return;
+      }
+      const res = navigator.clipboard.writeText(rawText);
+      if (res && typeof (res as Promise<void>).then === "function") {
+        (res as Promise<void>).then(markCopied, () => {
+          /* ignore rejected clipboard permission */
+        });
+      } else {
+        markCopied();
+      }
     } catch {
       /* ignore clipboard error on insecure origin */
     }
@@ -403,7 +443,7 @@ export function NuiJsonViewer({
         </div>
       </div>
       {showRaw ? (
-        <pre className="nui-json-pre">{JSON.stringify(data, null, 2)}</pre>
+        <pre className="nui-json-pre">{rawText}</pre>
       ) : (
         <NuiJsonVisual data={data} />
       )}

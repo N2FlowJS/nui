@@ -335,6 +335,12 @@
   gap: 8px;
 }
 
+.nui-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .nui-bar-meta {
   display: flex;
   justify-content: space-between;

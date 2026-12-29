@@ -8,6 +8,7 @@ const root = path.join(__dirname, "..");
 const css = fs.readFileSync(path.join(root, "css", "nui.css"), "utf8");
 const themeTs = fs.readFileSync(path.join(root, "web", "react", "theme.ts"), "utf8");
 const compTsx = fs.readFileSync(path.join(root, "web", "react", "components.tsx"), "utf8");
+const chartsTsx = fs.readFileSync(path.join(root, "web", "react", "charts.tsx"), "utf8");
 const indexTs = fs.readFileSync(path.join(root, "web", "react", "index.ts"), "utf8");
 
 /* 1. Verify all expected React components & hooks are implemented and exported */
@@ -30,29 +31,45 @@ const expectedExports = [
   "NuiTabs",
   "NuiModal",
   "NuiToast",
+  "NuiBarItem",
+  "NuiDonutSegment",
+  "NuiBarChart",
+  "NuiDonutChart",
+  "NuiSparkline",
+  "NuiKeyValueGrid",
+  "NuiJsonTable",
+  "NuiJsonViewer",
 ];
 for (const sym of expectedExports) {
   assert.ok(indexTs.includes(sym), `Missing export in web/react/index.ts: ${sym}`);
   assert.ok(
-    themeTs.includes(sym) || compTsx.includes(sym),
+    themeTs.includes(sym) || compTsx.includes(sym) || chartsTsx.includes(sym),
     `Missing implementation for exported symbol: ${sym}`
   );
 }
 
 /* 2. Verify zero external UI dependencies (only React peer import) */
-const importSpecifiers = Array.from(
+const compImports = Array.from(
   compTsx.matchAll(/import\s[\s\S]*?from\s+["']([^"']+)["']/g),
   (m) => m[1]
 );
-assert.ok(importSpecifiers.length >= 2, "Expected react and ./theme imports in components.tsx");
-for (const spec of importSpecifiers) {
+assert.ok(compImports.length >= 2, "Expected react and ./theme imports in components.tsx");
+for (const spec of compImports) {
   assert.ok(
     spec === "react" || spec === "./theme",
     `Unexpected dependency import in components.tsx: ${spec}`
   );
 }
+const chartsImports = Array.from(
+  chartsTsx.matchAll(/import\s[\s\S]*?from\s+["']([^"']+)["']/g),
+  (m) => m[1]
+);
+assert.ok(chartsImports.length >= 1, "Expected react import in charts.tsx");
+for (const spec of chartsImports) {
+  assert.ok(spec === "react", `Unexpected dependency import in charts.tsx: ${spec}`);
+}
 
-/* 3. Verify every nui-* class referenced by React components exists in css/nui.css */
+/* 3. Verify every nui-* class referenced by React components & charts exists in css/nui.css */
 const requiredClasses = [
   ".nui-stripe",
   ".nui-header",
@@ -90,6 +107,48 @@ const requiredClasses = [
   ".nui-toast-ok",
   ".nui-toast-err",
   ".nui-toast-neutral",
+  ".nui-chart-card",
+  ".nui-chart-title",
+  ".nui-chart-empty",
+  ".nui-bar-list",
+  ".nui-bar-row",
+  ".nui-bar-meta",
+  ".nui-bar-label",
+  ".nui-bar-val",
+  ".nui-bar-track",
+  ".nui-bar-fill",
+  ".nui-bar-primary",
+  ".nui-bar-ok",
+  ".nui-bar-warn",
+  ".nui-bar-err",
+  ".nui-donut-wrap",
+  ".nui-donut-svg-box",
+  ".nui-donut-center",
+  ".nui-donut-val",
+  ".nui-donut-lbl",
+  ".nui-donut-legend",
+  ".nui-donut-item",
+  ".nui-donut-dot",
+  ".nui-donut-name",
+  ".nui-donut-num",
+  ".nui-spark-head",
+  ".nui-spark-latest",
+  ".nui-spark-svg",
+  ".nui-spark-foot",
+  ".nui-kv-grid",
+  ".nui-kv-item",
+  ".nui-kv-key",
+  ".nui-kv-val",
+  ".nui-json-pre",
+  ".nui-json-visual",
+  ".nui-json-list",
+  ".nui-json-table-wrap",
+  ".nui-json-table",
+  ".nui-json-num",
+  ".nui-json-str",
+  ".nui-json-nested",
+  ".nui-json-nested-sum",
+  ".nui-json-nested-body",
 ];
 for (const cls of requiredClasses) {
   assert.ok(css.includes(cls), `Missing CSS class in css/nui.css: ${cls}`);
@@ -106,6 +165,11 @@ assert.ok(compTsx.includes('role="dialog"') && compTsx.includes('aria-modal="tru
 assert.ok(compTsx.includes('"Escape"'), "NuiModal should close on Escape key");
 assert.ok(compTsx.includes('role={tone === "err" ? "alert" : "status"}'), "NuiToast needs alert/status role");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
-assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed");
+assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
+assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");
+assert.ok(chartsTsx.includes("const val = Number.isFinite(item.value)"), "NuiBarChart must sanitize non-finite values");
+assert.ok(chartsTsx.includes('aria-label={typeof title === "string" ? title : "Donut chart"}'), "NuiDonutChart svg needs aria-label");
+assert.ok(chartsTsx.includes('aria-label={typeof title === "string" ? title : "Sparkline"}'), "NuiSparkline svg needs aria-label");
+assert.ok(chartsTsx.includes("clearTimeout(copyTimerRef.current)"), "NuiJsonViewer must clean up copy timeout");
 
-console.log("nui React components test passed (18 exports, 36 CSS classes, a11y & zero-dep verified)");
+console.log(`nui React components test passed (${expectedExports.length} exports, ${requiredClasses.length} CSS classes, a11y & zero-dep verified)`);

@@ -73,6 +73,12 @@ import {
   NuiButton,
   NuiProgressBar,
   NuiThemeToggle,
+  NuiBarChart,
+  NuiDonutChart,
+  NuiSparkline,
+  NuiKeyValueGrid,
+  NuiJsonTable,
+  NuiJsonViewer,
 } from "nui/web/react";
 
 export function App() {
