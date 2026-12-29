@@ -79,6 +79,10 @@ inline const char *studio_css_stylesheet() {
       "entry.nui-input { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; }"
       "entry.nui-input:focus { border-color: #0b3c78; }"
       "combobox.nui-select button { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; }"
+      ".nui-code-block { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; }"
+      ".nui-code-head { background: #ffffff; border-bottom: 1px solid #d5dce6; padding: 6px 10px; }"
+      ".nui-code-title { color: #64748b; font-size: 11px; font-weight: 700; font-family: 'Consolas', monospace; }"
+      "textview.nui-code-pre, textview.nui-code-pre text { background: #f8fafc; color: #1e293b; font-family: 'Consolas', monospace; font-size: 12px; }"
       "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
       "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
@@ -104,6 +108,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark entry.nui-input { background: #111827; color: #e2e8f0; border-color: #334155; }"
       "window.nui-dark entry.nui-input:focus { border-color: #0369a1; }"
       "window.nui-dark combobox.nui-select button { background: #111827; color: #e2e8f0; border-color: #334155; }"
+      "window.nui-dark .nui-code-block { background: #0f172a; border-color: #1e293b; }"
+      "window.nui-dark .nui-code-head { background: #111827; border-bottom-color: #1e293b; }"
+      "window.nui-dark .nui-code-title { color: #94a3b8; }"
+      "window.nui-dark textview.nui-code-pre, window.nui-dark textview.nui-code-pre text { background: #0f172a; color: #e2e8f0; }"
       "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
       "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
   return CSS;
@@ -229,6 +237,47 @@ inline GtkWidget *make_field(const char *label_text, GtkWidget *input_widget) {
     gtk_box_pack_start(GTK_BOX(box), input_widget, FALSE, FALSE, 0);
   }
   return box;
+}
+
+inline GtkWidget *make_code_block(
+    const char *title,
+    const char *code,
+    GtkWidget *action_widget = nullptr,
+    GtkWidget **out_text_view = nullptr) {
+  GtkWidget *wrap = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_style_context_add_class(gtk_widget_get_style_context(wrap), "nui-code-block");
+  if ((title && title[0] != '\0') || action_widget) {
+    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_style_context_add_class(gtk_widget_get_style_context(head), "nui-code-head");
+    if (title && title[0] != '\0') {
+      GtkWidget *t = gtk_label_new(title);
+      gtk_widget_set_halign(t, GTK_ALIGN_START);
+      gtk_style_context_add_class(gtk_widget_get_style_context(t), "nui-code-title");
+      gtk_box_pack_start(GTK_BOX(head), t, TRUE, TRUE, 0);
+    }
+    if (action_widget) {
+      gtk_box_pack_end(GTK_BOX(head), action_widget, FALSE, FALSE, 0);
+    }
+    gtk_box_pack_start(GTK_BOX(wrap), head, FALSE, FALSE, 0);
+  }
+  GtkWidget *scroll = gtk_scrolled_window_new(nullptr, nullptr);
+  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+  GtkWidget *tv = gtk_text_view_new();
+  gtk_text_view_set_editable(GTK_TEXT_VIEW(tv), FALSE);
+  gtk_text_view_set_monospace(GTK_TEXT_VIEW(tv), TRUE);
+  gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(tv), GTK_WRAP_WORD_CHAR);
+  gtk_text_view_set_left_margin(GTK_TEXT_VIEW(tv), 10);
+  gtk_text_view_set_right_margin(GTK_TEXT_VIEW(tv), 10);
+  gtk_text_view_set_top_margin(GTK_TEXT_VIEW(tv), 8);
+  gtk_text_view_set_bottom_margin(GTK_TEXT_VIEW(tv), 8);
+  gtk_style_context_add_class(gtk_widget_get_style_context(tv), "nui-code-pre");
+  gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv)), code ? code : "", -1);
+  gtk_container_add(GTK_CONTAINER(scroll), tv);
+  gtk_box_pack_start(GTK_BOX(wrap), scroll, TRUE, TRUE, 0);
+  if (out_text_view) {
+    *out_text_view = tv;
+  }
+  return wrap;
 }
 
 inline double clamp_percent(double percent) {

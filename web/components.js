@@ -260,6 +260,30 @@
     return wrap;
   }
 
+  function createCodeBlock(title, code, actionEl) {
+    var box = document.createElement("div");
+    box.className = "nui-code-block";
+    if ((title != null && String(title) !== "") || (actionEl && typeof actionEl === "object")) {
+      var head = document.createElement("div");
+      head.className = "nui-code-head";
+      if (title != null && String(title) !== "") {
+        var t = document.createElement("span");
+        t.className = "nui-code-title";
+        t.textContent = String(title);
+        head.appendChild(t);
+      }
+      if (actionEl && typeof actionEl === "object") {
+        head.appendChild(actionEl);
+      }
+      box.appendChild(head);
+    }
+    var pre = document.createElement("pre");
+    pre.className = "nui-code-pre";
+    pre.textContent = code == null ? "" : String(code);
+    box.appendChild(pre);
+    return box;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -271,6 +295,7 @@
     createEmptyState: createEmptyState,
     createInput: createInput,
     createField: createField,
+    createCodeBlock: createCodeBlock,
     createCard: createCard,
     createKpiCard: createKpiCard,
     createProgressBar: createProgressBar,

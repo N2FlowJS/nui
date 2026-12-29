@@ -244,6 +244,22 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(fld.children[2].className, "nui-field-error");
   assert.strictEqual(fld.children[2].getAttribute("role"), "alert");
   assert.strictEqual(fld.children[2].textContent, "Invalid host <x>");
+
+  const copyBtn = NUI.createBadgeTone("Copy", "neutral");
+  const cb = NUI.createCodeBlock(".mcp.json <script>", '{"port":1307}', copyBtn);
+  assert.strictEqual(cb.className, "nui-code-block");
+  assert.strictEqual(cb.children.length, 2);
+  assert.strictEqual(cb.children[0].className, "nui-code-head");
+  assert.strictEqual(cb.children[0].children[0].className, "nui-code-title");
+  assert.strictEqual(cb.children[0].children[0].textContent, ".mcp.json <script>");
+  assert.strictEqual(cb.children[0].children[1], copyBtn);
+  assert.strictEqual(cb.children[1].tagName, "PRE");
+  assert.strictEqual(cb.children[1].className, "nui-code-pre");
+  assert.strictEqual(cb.children[1].textContent, '{"port":1307}');
+
+  const cbMin = NUI.createCodeBlock(null, null);
+  assert.strictEqual(cbMin.children.length, 1);
+  assert.strictEqual(cbMin.children[0].textContent, "");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

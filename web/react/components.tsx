@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   type NuiTheme,
   applyNuiTheme,
@@ -393,5 +393,60 @@ export function NuiInput({
     <NuiField label={label} htmlFor={id} error={error}>
       {input}
     </NuiField>
+  );
+}
+
+export function NuiCodeBlock({
+  title,
+  code,
+  copyable = true,
+  className = "",
+}: {
+  title?: React.ReactNode;
+  code: string;
+  copyable?: boolean;
+  className?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopy = () => {
+    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      return;
+    }
+    navigator.clipboard.writeText(code).then(
+      () => {
+        setCopied(true);
+        if (copyTimerRef.current !== null) {
+          clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = setTimeout(() => setCopied(false), 1500);
+      },
+      () => {},
+    );
+  };
+
+  return (
+    <div className={`nui-code-block ${className}`.trim()}>
+      {(title || copyable) && (
+        <div className="nui-code-head">
+          {title && <span className="nui-code-title">{title}</span>}
+          {copyable && (
+            <NuiButton variant="secondary" aria-label="Copy code" onClick={handleCopy}>
+              {copied ? "Copied" : "Copy"}
+            </NuiButton>
+          )}
+        </div>
+      )}
+      <pre className="nui-code-pre">{code}</pre>
+    </div>
   );
 }

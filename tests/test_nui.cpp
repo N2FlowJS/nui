@@ -241,6 +241,14 @@ int main() {
   CHECK(win_comp.find("draw_input_box") != std::string::npos);
   CHECK(web_js.find("createInput") != std::string::npos);
   CHECK(web_js.find("createField") != std::string::npos);
+  CHECK(css.find(".nui-code-block") != std::string::npos);
+  CHECK(css.find(".nui-code-head") != std::string::npos);
+  CHECK(css.find(".nui-code-title") != std::string::npos);
+  CHECK(css.find(".nui-code-pre") != std::string::npos);
+  CHECK(gtk_comp.find("make_code_block") != std::string::npos);
+  CHECK(gtk_comp.find("textview.nui-code-pre") != std::string::npos);
+  CHECK(win_comp.find("draw_code_block") != std::string::npos);
+  CHECK(web_js.find("createCodeBlock") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);
   CHECK(css.find(".nui-kv-item") != std::string::npos);
   CHECK(css.find(".nui-progress-track") != std::string::npos);

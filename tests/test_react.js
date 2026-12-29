@@ -34,6 +34,7 @@ const expectedExports = [
   "NuiEmptyState",
   "NuiField",
   "NuiInput",
+  "NuiCodeBlock",
   "NuiBarItem",
   "NuiDonutSegment",
   "NuiBarChart",
@@ -120,6 +121,10 @@ const requiredClasses = [
   ".nui-select",
   ".nui-textarea",
   ".nui-field-error",
+  ".nui-code-block",
+  ".nui-code-head",
+  ".nui-code-title",
+  ".nui-code-pre",
   ".nui-chart-card",
   ".nui-chart-title",
   ".nui-chart-empty",
@@ -185,5 +190,6 @@ assert.ok(chartsTsx.includes("const val = Number.isFinite(item.value)"), "NuiBar
 assert.ok(chartsTsx.includes('aria-label={typeof title === "string" ? title : "Donut chart"}'), "NuiDonutChart svg needs aria-label");
 assert.ok(chartsTsx.includes('aria-label={typeof title === "string" ? title : "Sparkline"}'), "NuiSparkline svg needs aria-label");
 assert.ok(chartsTsx.includes("clearTimeout(copyTimerRef.current)"), "NuiJsonViewer must clean up copy timeout");
+assert.ok(compTsx.includes("clearTimeout(copyTimerRef.current)"), "NuiCodeBlock must clean up copy timeout");
 
 console.log(`nui React components test passed (${expectedExports.length} exports, ${requiredClasses.length} CSS classes, a11y & zero-dep verified)`);

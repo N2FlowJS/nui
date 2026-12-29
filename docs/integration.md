@@ -56,6 +56,7 @@ nui::win32::draw_badge(hdc, badge_rc, L"RUNNING", theme.font_bold, theme.palette
 nui::win32::draw_badge_tone(hdc, nbadge_rc, L"STANDBY", theme.font_bold, theme.palette, NUI_TONE_NEUTRAL);
 nui::win32::draw_toast(hdc, toast_rc, L"Synced registry", theme, NUI_TONE_OK);
 nui::win32::draw_empty_state(hdc, empty_rc, L"No results", L"Try another query.", theme);
+nui::win32::draw_code_block(hdc, code_rc, L"SHA-256", L"e3b0c44298fc1c149afbf4c8996fb924", theme);
 theme.destroy();
 ```
 
@@ -74,6 +75,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createKvGrid({ host: "127.0.0.1", tls: true }));
   document.body.appendChild(NUI.createToast("Ready", "ok"));
   document.body.appendChild(NUI.createEmptyState("No records", "Insert vectors to start"));
+  document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
 </script>
 ```
 
@@ -98,6 +100,7 @@ import {
   NuiJsonTable,
   NuiJsonViewer,
   NuiEmptyState,
+  NuiCodeBlock,
 } from "nui/web/react";
 
 export function App() {

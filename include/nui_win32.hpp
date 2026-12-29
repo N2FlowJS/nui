@@ -405,6 +405,52 @@ inline void draw_input_box(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_code_block(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *code,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface_muted);
+  HBRUSH br_bd = CreateSolidBrush(p.border);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_mono ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_mono)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+
+  int body_top = rc.top;
+  if (title && title[0] != L'\0') {
+    int hdr_bot = (rc.top + 24 < rc.bottom) ? (rc.top + 24) : rc.bottom;
+    RECT h_rc = {rc.left + 1, rc.top + 1, rc.right - 1, hdr_bot};
+    HBRUSH br_hdr = CreateSolidBrush(p.surface);
+    FillRect(hdc, &h_rc, br_hdr);
+    DeleteObject(br_hdr);
+    RECT line_rc = {rc.left, hdr_bot - 1, rc.right, hdr_bot};
+    FillRect(hdc, &line_rc, br_bd);
+    if (theme.font_bold) SelectObject(hdc, theme.font_bold);
+    SetTextColor(hdc, p.text_muted);
+    RECT t_rc = {rc.left + 10, rc.top + 2, rc.right - 10, hdr_bot - 2};
+    DrawTextW(hdc, title, -1, &t_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    body_top = hdr_bot;
+  }
+
+  if (body_top + 6 < rc.bottom && code && code[0] != L'\0') {
+    if (theme.font_mono) SelectObject(hdc, theme.font_mono);
+    SetTextColor(hdc, p.text);
+    RECT c_rc = {rc.left + 10, body_top + 8, rc.right - 10, rc.bottom - 8};
+    DrawTextW(hdc, code, -1, &c_rc, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
+  }
+
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
