@@ -710,3 +710,60 @@ export function NuiToolbar({
     </div>
   );
 }
+
+export function NuiListItem({
+  title,
+  subtitle,
+  badge,
+  tone = "neutral",
+  selected = false,
+  onClick,
+  className = "",
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  badge?: React.ReactNode;
+  tone?: "ok" | "err" | "neutral";
+  selected?: boolean;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const cls = [
+    "nui-list-item",
+    onClick ? "nui-list-item-clickable" : "",
+    selected ? "nui-list-item-selected" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const body = (
+    <>
+      <div className="nui-list-item-main">
+        <div className="nui-list-item-title">{title}</div>
+        {subtitle != null && subtitle !== "" && (
+          <div className="nui-list-item-sub">{subtitle}</div>
+        )}
+      </div>
+      {badge != null && badge !== "" && (
+        <div className="nui-list-item-meta">
+          <NuiBadge tone={tone}>{badge}</NuiBadge>
+        </div>
+      )}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={cls}
+        aria-pressed={selected ? "true" : "false"}
+        onClick={onClick}
+      >
+        {body}
+      </button>
+    );
+  }
+  return <div className={cls}>{body}</div>;
+}

@@ -875,6 +875,70 @@ inline void draw_toolbar(
   }
 }
 
+inline void draw_list_item(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *subtitle,
+    const wchar_t *badge_text,
+    nui_tone_t badge_tone,
+    const Win32Theme &theme,
+    bool selected = false) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(selected ? p.surface_muted : p.surface);
+  HBRUSH br_bd = CreateSolidBrush(selected ? p.primary : p.border);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  if (selected && (rc.right - rc.left) > 8) {
+    RECT accent_rc = {rc.left, rc.top, rc.left + 3, rc.bottom};
+    HBRUSH br_acc = CreateSolidBrush(p.primary);
+    FillRect(hdc, &accent_rc, br_acc);
+    DeleteObject(br_acc);
+  }
+
+  HFONT f_bold = theme.font_bold ? theme.font_bold : theme.font_ui;
+  HFONT f_ui = theme.font_ui ? theme.font_ui : theme.font_bold;
+
+  int text_right = rc.right - 12;
+  if (badge_text && badge_text[0] != L'\0' && (rc.right - rc.left) > 160) {
+    const int bw = 104;
+    const int mid_y = (rc.top + rc.bottom) / 2;
+    RECT brc = {rc.right - 12 - bw, mid_y - 11, rc.right - 12, mid_y + 11};
+    draw_badge_tone(hdc, brc, badge_text, f_bold, p, badge_tone);
+    text_right = brc.left - 8;
+  }
+
+  const int text_left = rc.left + 12;
+  if (text_right <= text_left + 16) return;
+
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = f_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, f_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+
+  if (subtitle && subtitle[0] != L'\0' && (rc.bottom - rc.top) >= 34) {
+    const int mid_y = (rc.top + rc.bottom) / 2;
+    RECT trc = {text_left, rc.top + 4, text_right, mid_y + 1};
+    DrawTextW(hdc, title ? title : L"", -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    if (f_ui) SelectObject(hdc, f_ui);
+    SetTextColor(hdc, p.text_muted);
+    RECT src = {text_left, mid_y - 1, text_right, rc.bottom - 4};
+    DrawTextW(hdc, subtitle, -1, &src,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  } else {
+    RECT trc = {text_left, rc.top, text_right, rc.bottom};
+    DrawTextW(hdc, title ? title : L"", -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

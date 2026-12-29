@@ -939,6 +939,76 @@
   gap: 8px;
 }
 
+.nui-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nui-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--nui-surface);
+  border: 1px solid var(--nui-border);
+  border-radius: 6px;
+  text-align: left;
+  color: var(--nui-text);
+}
+
+.nui-list-item-clickable {
+  cursor: pointer;
+}
+
+.nui-list-item-clickable:hover {
+  background: var(--nui-surface-muted);
+}
+
+.nui-list-item-clickable:focus-visible {
+  outline: 2px solid var(--nui-primary);
+  outline-offset: 2px;
+}
+
+.nui-list-item-selected {
+  background: var(--nui-surface-muted);
+  border-color: var(--nui-primary);
+  box-shadow: inset 3px 0 0 var(--nui-primary);
+}
+
+.nui-list-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.nui-list-item-title {
+  font: 600 13px/1.35 var(--nui-font-sans);
+  color: var(--nui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nui-list-item-sub {
+  font: 400 12px/1.4 var(--nui-font-sans);
+  color: var(--nui-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nui-list-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 640px) {
   .nui-card {
     padding: 12px;
@@ -974,5 +1044,10 @@
     width: 18px;
     height: 18px;
     margin-top: 0;
+  }
+
+  .nui-list-item {
+    min-height: 44px;
+    padding: 10px;
   }
 }

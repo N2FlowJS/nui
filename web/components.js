@@ -649,6 +649,46 @@
     return bar;
   }
 
+  function createListItem(title, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var clickable = typeof o.onClick === "function";
+    var item = document.createElement(clickable ? "button" : "div");
+    var cls = "nui-list-item";
+    if (clickable) {
+      item.type = "button";
+      cls += " nui-list-item-clickable";
+      item.setAttribute("aria-pressed", o.selected === true ? "true" : "false");
+      item.onclick = o.onClick;
+    }
+    if (o.selected === true) {
+      cls += " nui-list-item-selected";
+    }
+    item.className = cls;
+
+    var main = document.createElement("div");
+    main.className = "nui-list-item-main";
+    var tEl = document.createElement("div");
+    tEl.className = "nui-list-item-title";
+    tEl.textContent = title == null ? "" : String(title);
+    main.appendChild(tEl);
+
+    if (o.subtitle != null && String(o.subtitle) !== "") {
+      var sEl = document.createElement("div");
+      sEl.className = "nui-list-item-sub";
+      sEl.textContent = String(o.subtitle);
+      main.appendChild(sEl);
+    }
+    item.appendChild(main);
+
+    if (o.badge != null && String(o.badge) !== "") {
+      var meta = document.createElement("div");
+      meta.className = "nui-list-item-meta";
+      meta.appendChild(createBadgeTone(o.badge, o.tone || "neutral"));
+      item.appendChild(meta);
+    }
+    return item;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -659,6 +699,7 @@
     createButton: createButton,
     createDivider: createDivider,
     createToolbar: createToolbar,
+    createListItem: createListItem,
     createToast: createToast,
     createAlert: createAlert,
     createEmptyState: createEmptyState,

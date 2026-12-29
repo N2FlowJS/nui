@@ -299,6 +299,7 @@ int main() {
   CHECK(win_comp.find("draw_table_row") != std::string::npos);
   CHECK(win_comp.find("draw_divider") != std::string::npos);
   CHECK(win_comp.find("draw_toolbar") != std::string::npos);
+  CHECK(win_comp.find("draw_list_item") != std::string::npos);
   CHECK(css.find(".nui-btn-secondary") != std::string::npos);
   CHECK(css.find(".nui-btn-danger") != std::string::npos);
   CHECK(css.find(".nui-btn:focus-visible") != std::string::npos);
@@ -311,14 +312,21 @@ int main() {
   CHECK(css.find(".nui-divider-label") != std::string::npos);
   CHECK(css.find(".nui-toolbar") != std::string::npos);
   CHECK(css.find(".nui-toolbar-group") != std::string::npos);
+  CHECK(css.find(".nui-list-item") != std::string::npos);
+  CHECK(css.find(".nui-list-item-selected") != std::string::npos);
+  CHECK(css.find(".nui-list-item-title") != std::string::npos);
+  CHECK(css.find(".nui-list-item-sub") != std::string::npos);
   CHECK(gtk_comp.find(".nui-table-wrap") != std::string::npos);
   CHECK(gtk_comp.find("window.nui-dark .nui-table-wrap") != std::string::npos);
   CHECK(gtk_comp.find(".nui-divider") != std::string::npos);
   CHECK(gtk_comp.find(".nui-toolbar") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-list-item") != std::string::npos);
   CHECK(gtk_comp.find("window.nui-dark .nui-divider") != std::string::npos);
   CHECK(gtk_comp.find("window.nui-dark .nui-toolbar") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-list-item") != std::string::npos);
   CHECK(gtk_comp.find("make_divider") != std::string::npos);
   CHECK(gtk_comp.find("make_toolbar") != std::string::npos);
+  CHECK(gtk_comp.find("make_list_item") != std::string::npos);
   CHECK(gtk_comp.find("make_table_row") != std::string::npos);
   CHECK(gtk_comp.find("make_table") != std::string::npos);
   CHECK(gtk_comp.find("button.nui-btn-danger") != std::string::npos);
@@ -329,6 +337,7 @@ int main() {
   CHECK(web_js.find("createTable") != std::string::npos);
   CHECK(web_js.find("createDivider") != std::string::npos);
   CHECK(web_js.find("createToolbar") != std::string::npos);
+  CHECK(web_js.find("createListItem") != std::string::npos);
   CHECK(web_js.find("createCheckbox") != std::string::npos);
   CHECK(web_js.find("createTextarea") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);

@@ -492,6 +492,34 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(tb.children[1].className, "nui-toolbar-group");
   assert.strictEqual(tb.children[0].children[0].textContent, "OK");
   assert.strictEqual(tb.children[1].children[0].textContent, "Refresh");
+
+  let itemClicked = false;
+  const liClick = NUI.createListItem("openai-gpt <primary>", {
+    subtitle: "https://api.openai.com/v1",
+    badge: "HEALTHY",
+    tone: "ok",
+    selected: true,
+    onClick() {
+      itemClicked = true;
+    },
+  });
+  assert.strictEqual(liClick.tagName, "BUTTON");
+  assert.strictEqual(liClick.type, "button");
+  assert.strictEqual(liClick.getAttribute("aria-pressed"), "true");
+  assert.ok(liClick.className.includes("nui-list-item-clickable"));
+  assert.ok(liClick.className.includes("nui-list-item-selected"));
+  assert.strictEqual(liClick.children[0].children[0].textContent, "openai-gpt <primary>");
+  assert.strictEqual(liClick.children[0].children[1].textContent, "https://api.openai.com/v1");
+  assert.strictEqual(liClick.children[1].children[0].textContent, "HEALTHY");
+  assert.strictEqual(liClick.children[1].children[0].className, "nui-badge-ok");
+  liClick.onclick();
+  assert.strictEqual(itemClicked, true);
+
+  const liStatic = NUI.createListItem("Static Row");
+  assert.strictEqual(liStatic.tagName, "DIV");
+  assert.strictEqual(liStatic.className, "nui-list-item");
+  assert.strictEqual(liStatic.children.length, 1);
+  assert.strictEqual(liStatic.children[0].children[0].textContent, "Static Row");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

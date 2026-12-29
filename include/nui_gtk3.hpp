@@ -119,6 +119,11 @@ inline const char *studio_css_stylesheet() {
       ".nui-divider { background: #d5dce6; min-height: 1px; }"
       ".nui-divider-text { color: #64748b; font-size: 10.5px; font-weight: 700; font-family: 'Consolas', monospace; }"
       ".nui-toolbar { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; padding: 6px 10px; }"
+      ".nui-list-item { background: #ffffff; border: 1px solid #d5dce6; border-radius: 6px; padding: 8px 12px; }"
+      ".nui-list-item:hover { background: #f8fafc; }"
+      ".nui-list-item-selected { background: #f8fafc; border-color: #0b3c78; border-left: 3px solid #0b3c78; }"
+      ".nui-list-item-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
+      ".nui-list-item-sub { color: #64748b; font-size: 11.5px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -179,7 +184,12 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-table-td { color: #e2e8f0; }"
       "window.nui-dark .nui-divider { background: #1e293b; }"
       "window.nui-dark .nui-divider-text { color: #94a3b8; }"
-      "window.nui-dark .nui-toolbar { background: #0f172a; border-color: #1e293b; }";
+      "window.nui-dark .nui-toolbar { background: #0f172a; border-color: #1e293b; }"
+      "window.nui-dark .nui-list-item { background: #111827; border-color: #1e293b; }"
+      "window.nui-dark .nui-list-item:hover { background: #0f172a; }"
+      "window.nui-dark .nui-list-item-selected { background: #0f172a; border-color: #0369a1; border-left-color: #0369a1; }"
+      "window.nui-dark .nui-list-item-title { color: #e2e8f0; }"
+      "window.nui-dark .nui-list-item-sub { color: #94a3b8; }";
   return CSS;
 }
 
@@ -756,6 +766,44 @@ inline GtkWidget *make_toolbar(GtkWidget *left_box = nullptr, GtkWidget *right_b
     gtk_box_pack_end(GTK_BOX(bar), right_box, FALSE, FALSE, 0);
   }
   return bar;
+}
+
+inline GtkWidget *make_list_item(
+    const char *title,
+    const char *subtitle = nullptr,
+    const char *badge_text = nullptr,
+    nui_tone_t badge_tone = NUI_TONE_NEUTRAL,
+    bool selected = false) {
+  GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+  GtkStyleContext *rctx = gtk_widget_get_style_context(row);
+  gtk_style_context_add_class(rctx, "nui-list-item");
+  if (selected) {
+    gtk_style_context_add_class(rctx, "nui-list-item-selected");
+  }
+
+  GtkWidget *main_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+  GtkWidget *tlbl = gtk_label_new(title ? title : "");
+  gtk_widget_set_halign(tlbl, GTK_ALIGN_START);
+  gtk_label_set_ellipsize(GTK_LABEL(tlbl), PANGO_ELLIPSIZE_END);
+  gtk_style_context_add_class(gtk_widget_get_style_context(tlbl), "nui-list-item-title");
+  gtk_box_pack_start(GTK_BOX(main_box), tlbl, FALSE, FALSE, 0);
+
+  if (subtitle && subtitle[0] != '\0') {
+    GtkWidget *slbl = gtk_label_new(subtitle);
+    gtk_widget_set_halign(slbl, GTK_ALIGN_START);
+    gtk_label_set_ellipsize(GTK_LABEL(slbl), PANGO_ELLIPSIZE_END);
+    gtk_style_context_add_class(gtk_widget_get_style_context(slbl), "nui-list-item-sub");
+    gtk_box_pack_start(GTK_BOX(main_box), slbl, FALSE, FALSE, 0);
+  }
+
+  gtk_box_pack_start(GTK_BOX(row), main_box, TRUE, TRUE, 0);
+
+  if (badge_text && badge_text[0] != '\0') {
+    GtkWidget *bdg = make_badge_tone(badge_text, badge_tone);
+    gtk_widget_set_valign(bdg, GTK_ALIGN_CENTER);
+    gtk_box_pack_end(GTK_BOX(row), bdg, FALSE, FALSE, 0);
+  }
+  return row;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {
