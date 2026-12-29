@@ -9,6 +9,7 @@
 #include <gtk/gtk.h>
 #include <unistd.h>
 
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -61,12 +62,20 @@ inline const char *studio_css_stylesheet() {
       ".nui-card-title { color: #0b3c78; font-size: 13px; font-weight: 700; margin-bottom: 4px; }"
       ".nui-kpi-label { color: #64748b; font-size: 11px; font-weight: 600; }"
       ".nui-kpi-value { color: #0b3c78; font-size: 20px; font-weight: 700; }"
+      ".nui-progress-head { color: #1e293b; font-size: 11px; font-weight: 600; }"
+      ".nui-progress-val { color: #64748b; font-size: 11px; font-family: 'Consolas', monospace; }"
+      "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
+      "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
       "window.nui-dark .nui-card-title { color: #7dd3fc; }"
       "window.nui-dark .nui-kpi-label { color: #94a3b8; }"
-      "window.nui-dark .nui-kpi-value { color: #e2e8f0; }";
+      "window.nui-dark .nui-kpi-value { color: #e2e8f0; }"
+      "window.nui-dark .nui-progress-head { color: #e2e8f0; }"
+      "window.nui-dark .nui-progress-val { color: #94a3b8; }"
+      "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
+      "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
   return CSS;
 }
 
@@ -106,6 +115,62 @@ inline GtkWidget *make_primary_button(const char *label) {
   GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
   gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn-primary");
   return btn;
+}
+
+inline GtkWidget *make_secondary_button(const char *label) {
+  GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
+  gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn");
+  return btn;
+}
+
+inline double clamp_percent(double percent) {
+  if (!(percent == percent)) return 0.0;
+  if (percent < 0.0) return 0.0;
+  if (percent > 100.0) return 100.0;
+  return percent;
+}
+
+inline void set_progress_bar(GtkWidget *bar, GtkWidget *val_label, double percent) {
+  double clamped = clamp_percent(percent);
+  if (bar) {
+    gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(bar), clamped / 100.0);
+  }
+  if (val_label) {
+    char pct_buf[16];
+    std::snprintf(pct_buf, sizeof(pct_buf), "%d%%", static_cast<int>(clamped + 0.5));
+    gtk_label_set_text(GTK_LABEL(val_label), pct_buf);
+  }
+}
+
+inline GtkWidget *make_progress_bar(
+    const char *label,
+    double percent,
+    GtkWidget **out_bar = nullptr,
+    GtkWidget **out_val_label = nullptr) {
+  GtkWidget *wrap = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+  GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *lbl = gtk_label_new(label ? label : "");
+  gtk_widget_set_halign(lbl, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-progress-head");
+
+  GtkWidget *val = gtk_label_new("0%");
+  gtk_widget_set_halign(val, GTK_ALIGN_END);
+  gtk_style_context_add_class(gtk_widget_get_style_context(val), "nui-progress-val");
+
+  gtk_box_pack_start(GTK_BOX(head), lbl, TRUE, TRUE, 0);
+  gtk_box_pack_end(GTK_BOX(head), val, FALSE, FALSE, 0);
+
+  GtkWidget *bar = gtk_progress_bar_new();
+  gtk_style_context_add_class(gtk_widget_get_style_context(bar), "nui-progress");
+  gtk_progress_bar_set_show_text(GTK_PROGRESS_BAR(bar), FALSE);
+  set_progress_bar(bar, val, percent);
+
+  gtk_box_pack_start(GTK_BOX(wrap), head, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(wrap), bar, FALSE, FALSE, 0);
+
+  if (out_bar) *out_bar = bar;
+  if (out_val_label) *out_val_label = val;
+  return wrap;
 }
 
 inline GtkWidget *make_header(const char *title, const char *subtitle, GtkWidget *right_box = nullptr) {

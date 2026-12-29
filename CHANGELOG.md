@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Cross-Platform KPI Card, Progress Bar, Header & Secondary Button Helpers (`include/nui_gtk3.hpp`, `include/nui_win32.hpp`, `web/components.js`, `docs/integration.md`, `tests/test_web.js`, `tests/test_nui.cpp`)**: Added `make_progress_bar()`, `set_progress_bar()`, `make_secondary_button()`, `clamp_percent()`, and Light/Dark `.nui-progress*` rules to `nui::gtk3`; added `draw_header()`, `draw_kpi_card()`, `draw_progress_bar()`, and `clamp_percent()` to `nui::win32`; added `NUI.createKpiCard()` and `NUI.createProgressBar()` (with `role="progressbar"`, `aria-valuenow`, clamping, and XSS-safe `textContent`) to `web/components.js`, with full CTest/GTK3/MinGW-w64 verification.
+
 ### Fixed
 - **Chart/Sparkline Edge-Case & Clipboard Timer Hardening (`web/react/charts.tsx`, `css/nui.css`, `tests/test_react.js`)**: Guarded non-finite `NuiBarChart` values (`NaN`/`Infinity` -> `0`) before percentage width and locale formatting, added `.nui-bar-row` layout rule to `css/nui.css`, rendered single-point `NuiSparkline` series as a flat horizontal metric line, added `role="img"` and `aria-label` attributes to `NuiDonutChart` and `NuiSparkline` SVGs, checked `navigator.clipboard.writeText` availability/Promise resolution and added unmount timer cleanup (`copyTimerRef`) in `NuiJsonViewer`, and expanded `nui_react_components` (`tests/test_react.js`) to verify all 26 React exports and 78 CSS classes in `css/nui.css`.
 

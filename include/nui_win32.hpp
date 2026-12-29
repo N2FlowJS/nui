@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cwchar>
 
 namespace nui::win32 {
 
@@ -133,6 +134,117 @@ inline void draw_badge(HDC hdc, const RECT &rc, const wchar_t *text, HFONT font,
   SetBkMode(hdc, old_bk);
   SetTextColor(hdc, old_tx);
   if (old_font) SelectObject(hdc, old_font);
+}
+
+inline double clamp_percent(double percent) {
+  if (!(percent == percent)) return 0.0;
+  if (percent < 0.0) return 0.0;
+  if (percent > 100.0) return 100.0;
+  return percent;
+}
+
+inline void draw_header(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *subtitle,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_surface = CreateSolidBrush(p.surface);
+  HBRUSH br_border = CreateSolidBrush(p.border);
+  FillRect(hdc, &rc, br_surface);
+  RECT sep = {rc.left, rc.bottom - 1, rc.right, rc.bottom};
+  FillRect(hdc, &sep, br_border);
+  DeleteObject(br_border);
+  DeleteObject(br_surface);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_title ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_title)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.accent_text);
+  RECT t_rc = {rc.left + 16, rc.top + 8, rc.right - 16, rc.top + 32};
+  DrawTextW(hdc, title ? title : L"", -1, &t_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  if (subtitle && subtitle[0] != L'\0') {
+    if (theme.font_mono) SelectObject(hdc, theme.font_mono);
+    SetTextColor(hdc, p.text_muted);
+    RECT s_rc = {rc.left + 16, rc.top + 32, rc.right - 16, rc.bottom - 6};
+    DrawTextW(hdc, subtitle, -1, &s_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+  }
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
+inline void draw_kpi_card(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    const wchar_t *value,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  draw_card(hdc, rc, p);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+  RECT l_rc = {rc.left + 12, rc.top + 8, rc.right - 10, rc.top + 26};
+  DrawTextW(hdc, label ? label : L"", -1, &l_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  if (theme.font_title) SelectObject(hdc, theme.font_title);
+  SetTextColor(hdc, theme.dark ? p.text : p.primary);
+  RECT v_rc = {rc.left + 12, rc.top + 26, rc.right - 10, rc.bottom - 8};
+  DrawTextW(hdc, value ? value : L"-", -1, &v_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
+inline void draw_progress_bar(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    double percent,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  double clamped = clamp_percent(percent);
+  int pct_int = static_cast<int>(clamped + 0.5);
+  wchar_t pct_buf[16];
+  std::swprintf(pct_buf, sizeof(pct_buf) / sizeof(pct_buf[0]), L"%d%%", pct_int);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+  RECT l_rc = {rc.left, rc.top, rc.right - 48, rc.top + 16};
+  DrawTextW(hdc, label ? label : L"", -1, &l_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  if (theme.font_mono) SelectObject(hdc, theme.font_mono);
+  SetTextColor(hdc, p.text_muted);
+  RECT p_rc = {rc.right - 48, rc.top, rc.right, rc.top + 16};
+  DrawTextW(hdc, pct_buf, -1, &p_rc, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+
+  int track_top = rc.top + 18;
+  int track_bottom = track_top + 8;
+  if (track_bottom > rc.bottom) track_bottom = rc.bottom;
+  if (track_bottom <= track_top) return;
+
+  RECT track = {rc.left, track_top, rc.right, track_bottom};
+  HBRUSH br_track = CreateSolidBrush(p.border);
+  FillRect(hdc, &track, br_track);
+  DeleteObject(br_track);
+
+  int total_w = track.right - track.left;
+  int fill_w = static_cast<int>((static_cast<double>(total_w) * clamped) / 100.0);
+  if (fill_w > 0) {
+    RECT fill = {track.left, track.top, track.left + fill_w, track.bottom};
+    HBRUSH br_fill = CreateSolidBrush(p.primary);
+    FillRect(hdc, &fill, br_fill);
+    DeleteObject(br_fill);
+  }
 }
 
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {

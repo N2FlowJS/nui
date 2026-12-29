@@ -28,6 +28,8 @@ GtkWidget *stripe = nui::gtk3::make_stripe();
 GtkWidget *badge  = nui::gtk3::make_badge("RUNNING", true);
 GtkWidget *header = nui::gtk3::make_header("nhub", "N2FlowJS Hub & Updater", badge);
 GtkWidget *kpi    = nui::gtk3::make_kpi_card("Managed Apps", "2");
+GtkWidget *prog   = nui::gtk3::make_progress_bar("Cache Hit Rate", 82.0);
+GtkWidget *btn    = nui::gtk3::make_secondary_button("Refresh");
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
 
@@ -41,6 +43,9 @@ theme.init("nhub");  // Loads Prompt TTF from disk if present, falls back to Seg
 theme.set_dark(is_dark);
 
 nui::draw_stripe(hdc, client_width, theme.palette);
+nui::win32::draw_header(hdc, header_rc, L"nhub", L"N2FlowJS Hub & Updater", theme);
+nui::win32::draw_kpi_card(hdc, kpi_rc, L"MANAGED APPS", L"2", theme);
+nui::win32::draw_progress_bar(hdc, prog_rc, L"Verify SHA-256", 82.0, theme);
 nui::win32::draw_card(hdc, card_rc, theme.palette);
 nui::win32::draw_badge(hdc, badge_rc, L"RUNNING", theme.font_bold, theme.palette, true);
 theme.destroy();
@@ -56,6 +61,8 @@ Vanilla JS:
 <script>
   NUI.initTheme();
   document.body.prepend(NUI.createStripe());
+  document.body.appendChild(NUI.createKpiCard("Vectors", 1024, "HNSW"));
+  document.body.appendChild(NUI.createProgressBar("Index Sync", 82));
 </script>
 ```
 

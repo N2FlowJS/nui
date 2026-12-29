@@ -32,10 +32,10 @@ jobs:
 
       - name: Verify GTK3 headers syntax
         run: |
-          printf '#include "nui_theme_gtk3.hpp"\n#include "nui_gtk3.hpp"\nint main() { return nui::gtk3::studio_css_stylesheet() != nullptr ? 0 : 1; }\n' \
+          printf '#include "nui_theme_gtk3.hpp"\n#include "nui_gtk3.hpp"\nint main() { (void)&nui::gtk3::make_progress_bar; (void)&nui::gtk3::set_progress_bar; (void)&nui::gtk3::make_secondary_button; return (nui::gtk3::studio_css_stylesheet() != nullptr && nui::gtk3::clamp_percent(150.0) == 100.0) ? 0 : 1; }\n' \
             | g++ -x c++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude $(pkg-config --cflags gtk+-3.0 | sed 's/-I/-isystem /g') -fsyntax-only -
 
       - name: Verify Win32 headers syntax (MinGW-w64)
         run: |
-          printf '#include "nui_theme_win32.hpp"\n#include "nui_win32.hpp"\nint main() { nui::win32::Win32Theme t; return t.dark ? 1 : 0; }\n' \
+          printf '#include "nui_theme_win32.hpp"\n#include "nui_win32.hpp"\nint main() { nui::win32::Win32Theme t; (void)&nui::win32::draw_header; (void)&nui::win32::draw_kpi_card; (void)&nui::win32::draw_progress_bar; return (!t.dark && nui::win32::clamp_percent(50.0) == 50.0) ? 0 : 1; }\n' \
             | x86_64-w64-mingw32-g++ -x c++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -fsyntax-only -

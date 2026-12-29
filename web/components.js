@@ -72,12 +72,78 @@
     return el;
   }
 
+  function clampPercent(percent) {
+    var num = Number(percent);
+    if (!isFinite(num)) return 0;
+    if (num < 0) return 0;
+    if (num > 100) return 100;
+    return Math.round(num);
+  }
+
+  function createKpiCard(label, value, subtitle) {
+    var el = document.createElement("section");
+    el.className = "nui-card";
+    var lbl = document.createElement("div");
+    lbl.className = "nui-kpi-label nui-text-muted";
+    lbl.textContent = label == null ? "" : String(label);
+    el.appendChild(lbl);
+
+    var val = document.createElement("div");
+    val.className = "nui-kpi-value";
+    val.textContent = value == null || value === "" ? "-" : String(value);
+    el.appendChild(val);
+
+    if (subtitle != null && String(subtitle) !== "") {
+      var sub = document.createElement("div");
+      sub.className = "nui-kpi-sub nui-text-muted";
+      sub.textContent = String(subtitle);
+      el.appendChild(sub);
+    }
+    return el;
+  }
+
+  function createProgressBar(label, percent) {
+    var clamped = clampPercent(percent);
+    var wrap = document.createElement("div");
+
+    var head = document.createElement("div");
+    head.className = "nui-progress-head";
+    var lbl = document.createElement("span");
+    lbl.textContent = label == null ? "" : String(label);
+    var val = document.createElement("span");
+    val.className = "nui-progress-val";
+    val.textContent = clamped + "%";
+    head.appendChild(lbl);
+    head.appendChild(val);
+
+    var track = document.createElement("div");
+    track.className = "nui-progress-track";
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", String(clamped));
+    if (label != null && String(label) !== "") {
+      track.setAttribute("aria-label", String(label));
+    }
+
+    var fill = document.createElement("div");
+    fill.className = "nui-progress-fill";
+    fill.style.width = clamped + "%";
+    track.appendChild(fill);
+
+    wrap.appendChild(head);
+    wrap.appendChild(track);
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
     toggleTheme: toggleTheme,
     createStripe: createStripe,
     createBadge: createBadge,
-    createCard: createCard
+    createCard: createCard,
+    createKpiCard: createKpiCard,
+    createProgressBar: createProgressBar
   };
 })(typeof window !== "undefined" ? window : globalThis);

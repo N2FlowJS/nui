@@ -179,15 +179,25 @@ int main() {
   CHECK(win_hdr.find("nui_tokens.h") != std::string::npos);
   CHECK(gtk_comp.find("make_header") != std::string::npos);
   CHECK(gtk_comp.find("make_kpi_card") != std::string::npos);
+  CHECK(gtk_comp.find("make_secondary_button") != std::string::npos);
+  CHECK(gtk_comp.find("make_progress_bar") != std::string::npos);
+  CHECK(gtk_comp.find("set_progress_bar") != std::string::npos);
   CHECK(gtk_comp.find("register_disk_fonts") != std::string::npos);
   CHECK(win_comp.find("struct Win32Theme") != std::string::npos);
+  CHECK(win_comp.find("draw_header") != std::string::npos);
   CHECK(win_comp.find("draw_card") != std::string::npos);
+  CHECK(win_comp.find("draw_kpi_card") != std::string::npos);
+  CHECK(win_comp.find("draw_progress_bar") != std::string::npos);
   CHECK(win_comp.find("draw_badge") != std::string::npos);
   CHECK(win_comp.find("copy_utf8_to_clipboard") != std::string::npos);
   CHECK(web_js.find("initTheme") != std::string::npos);
   CHECK(web_js.find("createStripe") != std::string::npos);
   CHECK(web_js.find("createBadge") != std::string::npos);
   CHECK(web_js.find("createCard") != std::string::npos);
+  CHECK(web_js.find("createKpiCard") != std::string::npos);
+  CHECK(web_js.find("createProgressBar") != std::string::npos);
+  CHECK(css.find(".nui-progress-track") != std::string::npos);
+  CHECK(css.find(".nui-progress-fill") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

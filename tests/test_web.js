@@ -126,6 +126,43 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(card.children[0].tagName, "H3");
   assert.strictEqual(card.children[0].textContent, "Metrics");
   assert.strictEqual(card.children[1], body);
+
+  const kpi = NUI.createKpiCard("Vectors", 1024, "active");
+  assert.strictEqual(kpi.className, "nui-card");
+  assert.strictEqual(kpi.children.length, 3);
+  assert.strictEqual(kpi.children[0].className, "nui-kpi-label nui-text-muted");
+  assert.strictEqual(kpi.children[0].textContent, "Vectors");
+  assert.strictEqual(kpi.children[1].className, "nui-kpi-value");
+  assert.strictEqual(kpi.children[1].textContent, "1024");
+  assert.strictEqual(kpi.children[2].className, "nui-kpi-sub nui-text-muted");
+  assert.strictEqual(kpi.children[2].textContent, "active");
+
+  const kpiEmpty = NUI.createKpiCard("Empty", null);
+  assert.strictEqual(kpiEmpty.children.length, 2);
+  assert.strictEqual(kpiEmpty.children[1].textContent, "-");
+
+  const pb = NUI.createProgressBar("Upload <x>", 74.6);
+  assert.strictEqual(pb.children.length, 2);
+  assert.strictEqual(pb.children[0].className, "nui-progress-head");
+  assert.strictEqual(pb.children[0].children[0].textContent, "Upload <x>");
+  assert.strictEqual(pb.children[0].children[1].className, "nui-progress-val");
+  assert.strictEqual(pb.children[0].children[1].textContent, "75%");
+  assert.strictEqual(pb.children[1].className, "nui-progress-track");
+  assert.strictEqual(pb.children[1].getAttribute("role"), "progressbar");
+  assert.strictEqual(pb.children[1].getAttribute("aria-valuenow"), "75");
+  assert.strictEqual(pb.children[1].children[0].style.width, "75%");
+
+  const pbLow = NUI.createProgressBar("Low", -15);
+  assert.strictEqual(pbLow.children[1].getAttribute("aria-valuenow"), "0");
+  assert.strictEqual(pbLow.children[1].children[0].style.width, "0%");
+
+  const pbHigh = NUI.createProgressBar("High", 250);
+  assert.strictEqual(pbHigh.children[1].getAttribute("aria-valuenow"), "100");
+  assert.strictEqual(pbHigh.children[1].children[0].style.width, "100%");
+
+  const pbNaN = NUI.createProgressBar("Invalid", Number.NaN);
+  assert.strictEqual(pbNaN.children[1].getAttribute("aria-valuenow"), "0");
+  assert.strictEqual(pbNaN.children[1].children[0].style.width, "0%");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */
