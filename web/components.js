@@ -218,6 +218,48 @@
     return box;
   }
 
+  function createInput(opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var input = document.createElement("input");
+    input.className = "nui-input";
+    input.type = o.type ? String(o.type) : "text";
+    if (o.placeholder != null && String(o.placeholder) !== "") {
+      input.setAttribute("placeholder", String(o.placeholder));
+    }
+    if (o.value != null) {
+      input.value = String(o.value);
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      input.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.disabled === true) {
+      input.disabled = true;
+    }
+    return input;
+  }
+
+  function createField(labelText, controlEl, errorText) {
+    var wrap = document.createElement("div");
+    wrap.className = "nui-field";
+    if (labelText != null && String(labelText) !== "") {
+      var lbl = document.createElement("label");
+      lbl.className = "nui-label";
+      lbl.textContent = String(labelText);
+      wrap.appendChild(lbl);
+    }
+    if (controlEl && typeof controlEl === "object") {
+      wrap.appendChild(controlEl);
+    }
+    if (errorText != null && String(errorText) !== "") {
+      var err = document.createElement("div");
+      err.className = "nui-field-error";
+      err.setAttribute("role", "alert");
+      err.textContent = String(errorText);
+      wrap.appendChild(err);
+    }
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -227,6 +269,8 @@
     createBadgeTone: createBadgeTone,
     createToast: createToast,
     createEmptyState: createEmptyState,
+    createInput: createInput,
+    createField: createField,
     createCard: createCard,
     createKpiCard: createKpiCard,
     createProgressBar: createProgressBar,

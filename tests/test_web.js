@@ -221,6 +221,29 @@ const src = fs.readFileSync(srcPath, "utf8");
   const empMin = NUI.createEmptyState("Empty");
   assert.strictEqual(empMin.children.length, 1);
   assert.strictEqual(empMin.children[0].textContent, "Empty");
+
+  const inp = NUI.createInput({
+    type: "text",
+    placeholder: "Enter host",
+    value: "127.0.0.1",
+    ariaLabel: "Gateway host",
+  });
+  assert.strictEqual(inp.tagName, "INPUT");
+  assert.strictEqual(inp.className, "nui-input");
+  assert.strictEqual(inp.type, "text");
+  assert.strictEqual(inp.getAttribute("placeholder"), "Enter host");
+  assert.strictEqual(inp.value, "127.0.0.1");
+  assert.strictEqual(inp.getAttribute("aria-label"), "Gateway host");
+
+  const fld = NUI.createField("Host <script>", inp, "Invalid host <x>");
+  assert.strictEqual(fld.className, "nui-field");
+  assert.strictEqual(fld.children.length, 3);
+  assert.strictEqual(fld.children[0].className, "nui-label");
+  assert.strictEqual(fld.children[0].textContent, "Host <script>");
+  assert.strictEqual(fld.children[1], inp);
+  assert.strictEqual(fld.children[2].className, "nui-field-error");
+  assert.strictEqual(fld.children[2].getAttribute("role"), "alert");
+  assert.strictEqual(fld.children[2].textContent, "Invalid host <x>");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

@@ -75,6 +75,10 @@ inline const char *studio_css_stylesheet() {
       ".nui-empty { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 18px 16px; }"
       ".nui-empty-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
       ".nui-empty-desc { color: #64748b; font-size: 12px; }"
+      ".nui-label { color: #64748b; font-size: 11px; font-weight: 700; }"
+      "entry.nui-input { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; }"
+      "entry.nui-input:focus { border-color: #0b3c78; }"
+      "combobox.nui-select button { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; }"
       "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
       "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
@@ -96,6 +100,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-empty { background: #0f172a; border-color: #334155; }"
       "window.nui-dark .nui-empty-title { color: #e2e8f0; }"
       "window.nui-dark .nui-empty-desc { color: #94a3b8; }"
+      "window.nui-dark .nui-label { color: #94a3b8; }"
+      "window.nui-dark entry.nui-input { background: #111827; color: #e2e8f0; border-color: #334155; }"
+      "window.nui-dark entry.nui-input:focus { border-color: #0369a1; }"
+      "window.nui-dark combobox.nui-select button { background: #111827; color: #e2e8f0; border-color: #334155; }"
       "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
       "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
   return CSS;
@@ -195,6 +203,32 @@ inline GtkWidget *make_secondary_button(const char *label) {
   GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
   gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn");
   return btn;
+}
+
+inline GtkWidget *make_input(const char *placeholder = nullptr, const char *initial_text = nullptr) {
+  GtkWidget *entry = gtk_entry_new();
+  gtk_style_context_add_class(gtk_widget_get_style_context(entry), "nui-input");
+  if (placeholder && placeholder[0] != '\0') {
+    gtk_entry_set_placeholder_text(GTK_ENTRY(entry), placeholder);
+  }
+  if (initial_text && initial_text[0] != '\0') {
+    gtk_entry_set_text(GTK_ENTRY(entry), initial_text);
+  }
+  return entry;
+}
+
+inline GtkWidget *make_field(const char *label_text, GtkWidget *input_widget) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+  if (label_text && label_text[0] != '\0') {
+    GtkWidget *lbl = gtk_label_new(label_text);
+    gtk_widget_set_halign(lbl, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-label");
+    gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
+  }
+  if (input_widget) {
+    gtk_box_pack_start(GTK_BOX(box), input_widget, FALSE, FALSE, 0);
+  }
+  return box;
 }
 
 inline double clamp_percent(double percent) {

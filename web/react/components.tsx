@@ -337,3 +337,61 @@ export function NuiEmptyState({
     </div>
   );
 }
+
+export function NuiField({
+  label,
+  htmlFor,
+  error,
+  children,
+  className = "",
+}: {
+  label?: React.ReactNode;
+  htmlFor?: string;
+  error?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`nui-field ${className}`.trim()}>
+      {label && (
+        <label className="nui-label" htmlFor={htmlFor}>
+          {label}
+        </label>
+      )}
+      {children}
+      {error && (
+        <div className="nui-field-error" role="alert">
+          {error}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function NuiInput({
+  label,
+  error,
+  id,
+  className = "",
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  label?: React.ReactNode;
+  error?: React.ReactNode;
+}) {
+  const input = (
+    <input
+      id={id}
+      className={`nui-input ${className}`.trim()}
+      aria-invalid={error ? "true" : undefined}
+      {...props}
+    />
+  );
+  if (!label && !error) {
+    return input;
+  }
+  return (
+    <NuiField label={label} htmlFor={id} error={error}>
+      {input}
+    </NuiField>
+  );
+}
