@@ -44,6 +44,8 @@ const char *cols[] = {"ID", "Status"};
 const char *row0[] = {"1", "ONLINE"};
 const char *const *trows[] = {row0};
 GtkWidget *tbl    = nui::gtk3::make_table(cols, 2, trows, 1, 0);
+GtkWidget *div    = nui::gtk3::make_divider("Diagnostics");
+GtkWidget *tbar   = nui::gtk3::make_toolbar(btn, del);
 const char *modes[] = {"BM25", "Vector", "Hybrid"};
 GtkWidget *mode   = nui::gtk3::make_select(modes, 3, 2);
 GtkWidget *exact  = nui::gtk3::make_checkbox("Exact Cache", true);
@@ -81,6 +83,8 @@ const wchar_t *tabs[] = {L"Overview", L"Apps"};
 nui::win32::draw_tab_strip(hdc, tabs_rc, tabs, 2, 0, theme);
 const wchar_t *tcols[] = {L"ID", L"STATUS"};
 nui::win32::draw_table_row(hdc, hdr_rc, tcols, 2, theme, true, false);
+nui::win32::draw_divider(hdc, div_rc, theme, L"DIAGNOSTICS");
+nui::win32::draw_toolbar(hdc, tb_rc, theme, L"ACTIONS");
 theme.destroy();
 ```
 
@@ -107,6 +111,8 @@ Vanilla JS:
   document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
   document.body.appendChild(NUI.createTabs([{ id: "overview", label: "Overview" }, { id: "apps", label: "Apps", badge: "2" }], { activeId: "overview" }));
   document.body.appendChild(NUI.createTable([{ key: "id", label: "ID" }, { key: "status", label: "Status" }], [{ id: "nbase", status: "ONLINE" }], { selectedIndex: 0 }));
+  document.body.appendChild(NUI.createDivider("Diagnostics"));
+  document.body.appendChild(NUI.createToolbar([NUI.createButton("Refresh")], [NUI.createButton("Save", { variant: "primary" })]));
 </script>
 ```
 
@@ -138,6 +144,8 @@ import {
   NuiCheckbox,
   NuiCodeBlock,
   NuiTable,
+  NuiDivider,
+  NuiToolbar,
 } from "nui/web/react";
 
 export function App() {

@@ -471,6 +471,27 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(emptyCell.className, "nui-table-empty");
   assert.strictEqual(emptyCell.getAttribute("colspan"), "2");
   assert.strictEqual(emptyCell.textContent, "Empty!");
+
+  const divPlain = NUI.createDivider();
+  assert.strictEqual(divPlain.tagName, "HR");
+  assert.strictEqual(divPlain.className, "nui-divider");
+
+  const divLbl = NUI.createDivider("Metrics <v1>");
+  assert.strictEqual(divLbl.tagName, "DIV");
+  assert.strictEqual(divLbl.className, "nui-divider-label");
+  assert.strictEqual(divLbl.getAttribute("role"), "separator");
+  assert.strictEqual(divLbl.children[0].textContent, "Metrics <v1>");
+
+  const tb = NUI.createToolbar(
+    [NUI.createBadge("OK", true)],
+    [NUI.createButton("Refresh", { variant: "secondary" })]
+  );
+  assert.strictEqual(tb.className, "nui-toolbar");
+  assert.strictEqual(tb.children.length, 2);
+  assert.strictEqual(tb.children[0].className, "nui-toolbar-group");
+  assert.strictEqual(tb.children[1].className, "nui-toolbar-group");
+  assert.strictEqual(tb.children[0].children[0].textContent, "OK");
+  assert.strictEqual(tb.children[1].children[0].textContent, "Refresh");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

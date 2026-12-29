@@ -607,6 +607,48 @@
     return wrap;
   }
 
+  function createDivider(label) {
+    if (label == null || String(label) === "") {
+      var hr = document.createElement("hr");
+      hr.className = "nui-divider";
+      return hr;
+    }
+    var box = document.createElement("div");
+    box.className = "nui-divider-label";
+    box.setAttribute("role", "separator");
+    var span = document.createElement("span");
+    span.textContent = String(label);
+    box.appendChild(span);
+    return box;
+  }
+
+  function appendGroupNodes(group, nodes) {
+    if (!nodes) return;
+    if (Array.isArray(nodes)) {
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i]) group.appendChild(nodes[i]);
+      }
+    } else {
+      group.appendChild(nodes);
+    }
+  }
+
+  function createToolbar(leftNodes, rightNodes) {
+    var bar = document.createElement("div");
+    bar.className = "nui-toolbar";
+    var left = document.createElement("div");
+    left.className = "nui-toolbar-group";
+    appendGroupNodes(left, leftNodes);
+    bar.appendChild(left);
+    if (rightNodes) {
+      var right = document.createElement("div");
+      right.className = "nui-toolbar-group";
+      appendGroupNodes(right, rightNodes);
+      bar.appendChild(right);
+    }
+    return bar;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -615,6 +657,8 @@
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
     createButton: createButton,
+    createDivider: createDivider,
+    createToolbar: createToolbar,
     createToast: createToast,
     createAlert: createAlert,
     createEmptyState: createEmptyState,

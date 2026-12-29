@@ -32,6 +32,8 @@ export {
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,
+  NuiDivider,
+  NuiToolbar,
 } from "./components";
 
 export {

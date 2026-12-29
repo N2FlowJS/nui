@@ -116,6 +116,9 @@ inline const char *studio_css_stylesheet() {
       ".nui-table-row-selected { background: #f8fafc; }"
       ".nui-table-th { color: #64748b; font-size: 10.5px; font-weight: 700; font-family: 'Consolas', monospace; }"
       ".nui-table-td { color: #1e293b; font-size: 12px; }"
+      ".nui-divider { background: #d5dce6; min-height: 1px; }"
+      ".nui-divider-text { color: #64748b; font-size: 10.5px; font-weight: 700; font-family: 'Consolas', monospace; }"
+      ".nui-toolbar { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; padding: 6px 10px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -173,7 +176,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-table-row { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-table-row-selected { background: #0f172a; }"
       "window.nui-dark .nui-table-th { color: #94a3b8; }"
-      "window.nui-dark .nui-table-td { color: #e2e8f0; }";
+      "window.nui-dark .nui-table-td { color: #e2e8f0; }"
+      "window.nui-dark .nui-divider { background: #1e293b; }"
+      "window.nui-dark .nui-divider-text { color: #94a3b8; }"
+      "window.nui-dark .nui-toolbar { background: #0f172a; border-color: #1e293b; }";
   return CSS;
 }
 
@@ -717,6 +723,39 @@ inline GtkWidget *make_table(
     }
   }
   return wrap;
+}
+
+inline GtkWidget *make_divider(const char *label = nullptr) {
+  if (!label || label[0] == '\0') {
+    GtkWidget *sep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
+    gtk_style_context_add_class(gtk_widget_get_style_context(sep), "nui-divider");
+    return sep;
+  }
+  GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *lsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
+  gtk_widget_set_valign(lsep, GTK_ALIGN_CENTER);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lsep), "nui-divider");
+  GtkWidget *lbl = gtk_label_new(label);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-divider-text");
+  GtkWidget *rsep = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
+  gtk_widget_set_valign(rsep, GTK_ALIGN_CENTER);
+  gtk_style_context_add_class(gtk_widget_get_style_context(rsep), "nui-divider");
+  gtk_box_pack_start(GTK_BOX(row), lsep, TRUE, TRUE, 0);
+  gtk_box_pack_start(GTK_BOX(row), lbl, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(row), rsep, TRUE, TRUE, 0);
+  return row;
+}
+
+inline GtkWidget *make_toolbar(GtkWidget *left_box = nullptr, GtkWidget *right_box = nullptr) {
+  GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  gtk_style_context_add_class(gtk_widget_get_style_context(bar), "nui-toolbar");
+  if (left_box) {
+    gtk_box_pack_start(GTK_BOX(bar), left_box, TRUE, TRUE, 0);
+  }
+  if (right_box) {
+    gtk_box_pack_end(GTK_BOX(bar), right_box, FALSE, FALSE, 0);
+  }
+  return bar;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

@@ -894,6 +894,51 @@
   padding: 16px 10px;
 }
 
+.nui-divider {
+  height: 1px;
+  border: 0;
+  background: var(--nui-border);
+  margin: 12px 0;
+}
+
+.nui-divider-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: var(--nui-text-muted);
+  font: 700 10.5px/1.2 var(--nui-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nui-divider-label::before,
+.nui-divider-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--nui-border);
+}
+
+.nui-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--nui-surface-muted);
+  border: 1px solid var(--nui-border);
+  border-radius: 6px;
+}
+
+.nui-toolbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 640px) {
   .nui-card {
     padding: 12px;

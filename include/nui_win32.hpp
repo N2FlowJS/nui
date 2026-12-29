@@ -815,6 +815,66 @@ inline void draw_table_row(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_divider(
+    HDC hdc,
+    const RECT &rc,
+    const Win32Theme &theme,
+    const wchar_t *label = nullptr) {
+  const Palette &p = theme.palette;
+  int mid_y = (rc.top + rc.bottom) / 2;
+  HBRUSH br_line = CreateSolidBrush(p.border);
+  RECT line_rc = {rc.left, mid_y, rc.right, mid_y + 1};
+  FillRect(hdc, &line_rc, br_line);
+  DeleteObject(br_line);
+
+  if (label && label[0] != L'\0' && (rc.right - rc.left) > 64) {
+    int old_bk = SetBkMode(hdc, OPAQUE);
+    COLORREF old_bg = SetBkColor(hdc, p.bg);
+    HFONT font = theme.font_mono ? theme.font_mono : theme.font_ui;
+    HFONT old_font = font ? reinterpret_cast<HFONT>(SelectObject(hdc, font)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+    SIZE sz = {0, 0};
+    GetTextExtentPoint32W(hdc, label, static_cast<int>(std::wcslen(label)), &sz);
+    int pad = 8;
+    int lw = sz.cx + (pad * 2);
+    int cx = (rc.left + rc.right) / 2;
+    RECT lbl_rc = {cx - (lw / 2), rc.top, cx + (lw / 2), rc.bottom};
+    if (lbl_rc.left < rc.left) lbl_rc.left = rc.left;
+    if (lbl_rc.right > rc.right) lbl_rc.right = rc.right;
+    DrawTextW(hdc, label, -1, &lbl_rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SetBkColor(hdc, old_bg);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
+inline void draw_toolbar(
+    HDC hdc,
+    const RECT &rc,
+    const Win32Theme &theme,
+    const wchar_t *title = nullptr) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface_muted);
+  HBRUSH br_bd = CreateSolidBrush(p.border);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  if (title && title[0] != L'\0' && (rc.right - rc.left) > 24) {
+    int old_bk = SetBkMode(hdc, TRANSPARENT);
+    HFONT font = theme.font_bold ? theme.font_bold : theme.font_ui;
+    HFONT old_font = font ? reinterpret_cast<HFONT>(SelectObject(hdc, font)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+    RECT trc = {rc.left + 12, rc.top, rc.right - 12, rc.bottom};
+    DrawTextW(hdc, title, -1, &trc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

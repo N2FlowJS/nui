@@ -674,3 +674,39 @@ export function NuiTable({
     </div>
   );
 }
+
+export function NuiDivider({
+  label,
+  className = "",
+}: {
+  label?: React.ReactNode;
+  className?: string;
+}) {
+  if (label == null || label === "") {
+    return <hr className={`nui-divider ${className}`.trim()} />;
+  }
+  return (
+    <div className={`nui-divider-label ${className}`.trim()} role="separator">
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export function NuiToolbar({
+  left,
+  right,
+  children,
+  className = "",
+}: {
+  left?: React.ReactNode;
+  right?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`nui-toolbar ${className}`.trim()}>
+      <div className="nui-toolbar-group">{left ?? children}</div>
+      {right != null && <div className="nui-toolbar-group">{right}</div>}
+    </div>
+  );
+}
