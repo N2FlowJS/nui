@@ -206,6 +206,21 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(tNeu.className, "nui-toast nui-toast-neutral");
   assert.strictEqual(tNeu.getAttribute("role"), "status");
   assert.strictEqual(tNeu.textContent, "");
+
+  const actBtn = NUI.createBadgeTone("Retry", "neutral");
+  const emp = NUI.createEmptyState("No collections <script>", "Create one first", actBtn);
+  assert.strictEqual(emp.className, "nui-empty");
+  assert.strictEqual(emp.children.length, 3);
+  assert.strictEqual(emp.children[0].className, "nui-empty-title");
+  assert.strictEqual(emp.children[0].textContent, "No collections <script>");
+  assert.strictEqual(emp.children[1].className, "nui-empty-desc");
+  assert.strictEqual(emp.children[1].textContent, "Create one first");
+  assert.strictEqual(emp.children[2].className, "nui-empty-actions");
+  assert.strictEqual(emp.children[2].children[0], actBtn);
+
+  const empMin = NUI.createEmptyState("Empty");
+  assert.strictEqual(empMin.children.length, 1);
+  assert.strictEqual(empMin.children[0].textContent, "Empty");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

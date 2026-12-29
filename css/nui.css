@@ -583,6 +583,38 @@
   border-top: 1px solid var(--nui-border);
 }
 
+.nui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  border: 1px dashed var(--nui-border-strong);
+  border-radius: 6px;
+  background: var(--nui-surface-muted);
+  padding: 20px 16px;
+}
+
+.nui-empty-title {
+  color: var(--nui-text);
+  font: 700 13px/1.3 var(--nui-font-sans);
+}
+
+.nui-empty-desc {
+  color: var(--nui-text-muted);
+  font: 400 12px/1.4 var(--nui-font-sans);
+  max-width: 460px;
+}
+
+.nui-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 @media (max-width: 640px) {
   .nui-card {
     padding: 12px;

@@ -317,3 +317,23 @@ export function NuiToast({
     </div>
   );
 }
+
+export function NuiEmptyState({
+  title,
+  description,
+  action,
+  className = "",
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`nui-empty ${className}`.trim()}>
+      <div className="nui-empty-title">{title}</div>
+      {description && <div className="nui-empty-desc">{description}</div>}
+      {action && <div className="nui-empty-actions">{action}</div>}
+    </div>
+  );
+}

@@ -55,6 +55,7 @@ nui::win32::draw_card(hdc, card_rc, theme.palette);
 nui::win32::draw_badge(hdc, badge_rc, L"RUNNING", theme.font_bold, theme.palette, true);
 nui::win32::draw_badge_tone(hdc, nbadge_rc, L"STANDBY", theme.font_bold, theme.palette, NUI_TONE_NEUTRAL);
 nui::win32::draw_toast(hdc, toast_rc, L"Synced registry", theme, NUI_TONE_OK);
+nui::win32::draw_empty_state(hdc, empty_rc, L"No results", L"Try another query.", theme);
 theme.destroy();
 ```
 
@@ -72,6 +73,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createProgressBar("Index Sync", 82));
   document.body.appendChild(NUI.createKvGrid({ host: "127.0.0.1", tls: true }));
   document.body.appendChild(NUI.createToast("Ready", "ok"));
+  document.body.appendChild(NUI.createEmptyState("No records", "Insert vectors to start"));
 </script>
 ```
 
@@ -95,6 +97,7 @@ import {
   NuiKeyValueGrid,
   NuiJsonTable,
   NuiJsonViewer,
+  NuiEmptyState,
 } from "nui/web/react";
 
 export function App() {

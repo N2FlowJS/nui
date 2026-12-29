@@ -72,6 +72,9 @@ inline const char *studio_css_stylesheet() {
       ".nui-toast-ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }"
       ".nui-toast-err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }"
       ".nui-toast-neutral { background: #f8fafc; border-color: #cbd5e1; color: #64748b; }"
+      ".nui-empty { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 18px 16px; }"
+      ".nui-empty-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
+      ".nui-empty-desc { color: #64748b; font-size: 12px; }"
       "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
       "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
@@ -90,6 +93,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-toast-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
       "window.nui-dark .nui-toast-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
       "window.nui-dark .nui-toast-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-empty { background: #0f172a; border-color: #334155; }"
+      "window.nui-dark .nui-empty-title { color: #e2e8f0; }"
+      "window.nui-dark .nui-empty-desc { color: #94a3b8; }"
       "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
       "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
   return CSS;
@@ -149,6 +155,33 @@ inline GtkWidget *make_toast(const char *text, nui_tone_t tone = NUI_TONE_NEUTRA
   gtk_widget_set_halign(lbl, GTK_ALIGN_START);
   gtk_label_set_line_wrap(GTK_LABEL(lbl), TRUE);
   gtk_box_pack_start(GTK_BOX(box), lbl, TRUE, TRUE, 0);
+  return box;
+}
+
+inline GtkWidget *make_empty_state(
+    const char *title,
+    const char *description = nullptr,
+    GtkWidget *action_widget = nullptr) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+  gtk_style_context_add_class(gtk_widget_get_style_context(box), "nui-empty");
+
+  GtkWidget *t = gtk_label_new(title ? title : "");
+  gtk_widget_set_halign(t, GTK_ALIGN_CENTER);
+  gtk_style_context_add_class(gtk_widget_get_style_context(t), "nui-empty-title");
+  gtk_box_pack_start(GTK_BOX(box), t, FALSE, FALSE, 0);
+
+  if (description && description[0] != '\0') {
+    GtkWidget *d = gtk_label_new(description);
+    gtk_widget_set_halign(d, GTK_ALIGN_CENTER);
+    gtk_label_set_justify(GTK_LABEL(d), GTK_JUSTIFY_CENTER);
+    gtk_label_set_line_wrap(GTK_LABEL(d), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(d), "nui-empty-desc");
+    gtk_box_pack_start(GTK_BOX(box), d, FALSE, FALSE, 0);
+  }
+  if (action_widget) {
+    gtk_widget_set_halign(action_widget, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(box), action_widget, FALSE, FALSE, 4);
+  }
   return box;
 }
 

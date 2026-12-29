@@ -193,6 +193,31 @@
     return el;
   }
 
+  function createEmptyState(title, description, actionEl) {
+    var box = document.createElement("div");
+    box.className = "nui-empty";
+
+    var t = document.createElement("div");
+    t.className = "nui-empty-title";
+    t.textContent = title == null ? "" : String(title);
+    box.appendChild(t);
+
+    if (description != null && String(description) !== "") {
+      var d = document.createElement("div");
+      d.className = "nui-empty-desc";
+      d.textContent = String(description);
+      box.appendChild(d);
+    }
+
+    if (actionEl && typeof actionEl === "object") {
+      var acts = document.createElement("div");
+      acts.className = "nui-empty-actions";
+      acts.appendChild(actionEl);
+      box.appendChild(acts);
+    }
+    return box;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -201,6 +226,7 @@
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
     createToast: createToast,
+    createEmptyState: createEmptyState,
     createCard: createCard,
     createKpiCard: createKpiCard,
     createProgressBar: createProgressBar,

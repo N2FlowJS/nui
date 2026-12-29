@@ -20,6 +20,7 @@ export {
   NuiTabs,
   NuiModal,
   NuiToast,
+  NuiEmptyState,
 } from "./components";
 
 export {

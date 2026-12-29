@@ -322,6 +322,50 @@ inline void draw_kv_item(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_empty_state(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *description,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface_muted);
+  FillRect(hdc, &rc, br_fill);
+  DeleteObject(br_fill);
+
+  HPEN pen = CreatePen(PS_DASH, 1, p.border_strong);
+  HGDIOBJ old_pen = SelectObject(hdc, pen);
+  HGDIOBJ old_br = SelectObject(hdc, GetStockObject(NULL_BRUSH));
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  Rectangle(hdc, rc.left, rc.top, rc.right, rc.bottom);
+  SelectObject(hdc, old_br);
+  SelectObject(hdc, old_pen);
+  DeleteObject(pen);
+
+  int h = rc.bottom - rc.top;
+  int mid_y = rc.top + (h / 2);
+  bool has_desc = (description && description[0] != L'\0');
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+  RECT t_rc = {
+      rc.left + 16,
+      has_desc ? (mid_y - 22) : (mid_y - 11),
+      rc.right - 16,
+      has_desc ? (mid_y - 2) : (mid_y + 11)};
+  DrawTextW(hdc, title ? title : L"", -1, &t_rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+  if (has_desc) {
+    if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+    SetTextColor(hdc, p.text_muted);
+    RECT d_rc = {rc.left + 16, mid_y + 2, rc.right - 16, rc.bottom - 10};
+    DrawTextW(hdc, description, -1, &d_rc, DT_CENTER | DT_TOP | DT_WORDBREAK);
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
