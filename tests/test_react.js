@@ -208,6 +208,12 @@ const requiredClasses = [
   ".nui-pagination",
   ".nui-pagination-info",
   ".nui-pagination-actions",
+  ".nui-modal-backdrop",
+  ".nui-modal",
+  ".nui-modal-danger",
+  ".nui-modal-head",
+  ".nui-modal-body",
+  ".nui-modal-foot",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -226,6 +232,8 @@ assert.ok(compTsx.includes('type = "button"'), "NuiButton should default to type
 assert.ok(compTsx.includes("aria-label={`Switch to ${nextLabel} theme`}"), "NuiThemeToggle needs aria-label");
 assert.ok(compTsx.includes('role="tablist"') && compTsx.includes('role="tab"'), "NuiTabs needs tablist/tab roles");
 assert.ok(compTsx.includes('role="dialog"') && compTsx.includes('aria-modal="true"'), "NuiModal needs dialog role");
+assert.ok(compTsx.includes(".nui-modal-foot") || compTsx.includes("nui-modal-foot"), "NuiModal should render footer slot when provided");
+assert.ok(compTsx.includes("nui-modal-danger"), "NuiModal should support danger accent styling");
 assert.ok(compTsx.includes('"Escape"'), "NuiModal should close on Escape key");
 assert.ok(compTsx.includes('role={tone === "err" ? "alert" : "status"}'), "NuiToast needs alert/status role");
 assert.ok(compTsx.includes('aria-invalid={error ? "true" : undefined}'), "NuiInput/NuiTextarea should set aria-invalid on error");

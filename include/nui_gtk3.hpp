@@ -126,6 +126,11 @@ inline const char *studio_css_stylesheet() {
       ".nui-list-item-sub { color: #64748b; font-size: 11.5px; }"
       ".nui-pagination { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; padding: 6px 10px; }"
       ".nui-pagination-info { color: #64748b; font-size: 11.5px; font-family: 'Consolas', monospace; }"
+      ".nui-modal { background: #ffffff; border: 1px solid #d5dce6; border-left: 4px solid #0b3c78; border-radius: 6px; }"
+      ".nui-modal-danger { border-left-color: #b91c1c; }"
+      ".nui-modal-head { background: #f8fafc; border-bottom: 1px solid #d5dce6; padding: 10px 14px; }"
+      ".nui-modal-body { padding: 14px; }"
+      ".nui-modal-foot { background: #f8fafc; border-top: 1px solid #d5dce6; padding: 10px 14px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -193,7 +198,11 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-list-item-title { color: #e2e8f0; }"
       "window.nui-dark .nui-list-item-sub { color: #94a3b8; }"
       "window.nui-dark .nui-pagination { background: #0f172a; border-color: #1e293b; }"
-      "window.nui-dark .nui-pagination-info { color: #94a3b8; }";
+      "window.nui-dark .nui-pagination-info { color: #94a3b8; }"
+      "window.nui-dark .nui-modal { background: #111827; border-color: #1e293b; border-left-color: #0369a1; }"
+      "window.nui-dark .nui-modal-danger { border-left-color: #dc2626; }"
+      "window.nui-dark .nui-modal-head { background: #0f172a; border-bottom-color: #1e293b; }"
+      "window.nui-dark .nui-modal-foot { background: #0f172a; border-top-color: #1e293b; }";
   return CSS;
 }
 
@@ -834,6 +843,73 @@ inline GtkWidget *make_pagination(
   if (out_prev_btn) *out_prev_btn = prev;
   if (out_next_btn) *out_next_btn = next;
   return bar;
+}
+
+inline GtkWidget *make_modal_panel(
+    const char *title,
+    GtkWidget *body,
+    GtkWidget *footer = nullptr,
+    bool danger = false) {
+  GtkWidget *card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(card);
+  gtk_style_context_add_class(ctx, "nui-modal");
+  if (danger) gtk_style_context_add_class(ctx, "nui-modal-danger");
+
+  GtkWidget *head = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  gtk_style_context_add_class(gtk_widget_get_style_context(head), "nui-modal-head");
+  GtkWidget *tlbl = gtk_label_new(title ? title : "");
+  gtk_widget_set_halign(tlbl, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(tlbl), "nui-card-title");
+  gtk_box_pack_start(GTK_BOX(head), tlbl, TRUE, TRUE, 0);
+  gtk_box_pack_start(GTK_BOX(card), head, FALSE, FALSE, 0);
+
+  if (body) {
+    GtkWidget *bwrap = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_style_context_add_class(gtk_widget_get_style_context(bwrap), "nui-modal-body");
+    gtk_box_pack_start(GTK_BOX(bwrap), body, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(card), bwrap, TRUE, TRUE, 0);
+  }
+
+  if (footer) {
+    GtkWidget *fwrap = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_style_context_add_class(gtk_widget_get_style_context(fwrap), "nui-modal-foot");
+    gtk_box_pack_end(GTK_BOX(fwrap), footer, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(card), fwrap, FALSE, FALSE, 0);
+  }
+  return card;
+}
+
+inline bool confirm_dialog(
+    GtkWindow *parent,
+    const char *title,
+    const char *message,
+    const char *confirm_label = "Confirm",
+    bool danger = false) {
+  GtkWidget *dlg = gtk_dialog_new();
+  gtk_window_set_title(GTK_WINDOW(dlg), (title && title[0] != '\0') ? title : "Confirm");
+  if (parent) gtk_window_set_transient_for(GTK_WINDOW(dlg), parent);
+  gtk_window_set_modal(GTK_WINDOW(dlg), TRUE);
+  gtk_window_set_destroy_with_parent(GTK_WINDOW(dlg), TRUE);
+
+  GtkWidget *cancel_btn = make_button("Cancel", NUI_BTN_SECONDARY);
+  GtkWidget *ok_btn = make_button(
+      (confirm_label && confirm_label[0] != '\0') ? confirm_label : "Confirm",
+      danger ? NUI_BTN_DANGER : NUI_BTN_PRIMARY);
+  gtk_dialog_add_action_widget(GTK_DIALOG(dlg), cancel_btn, GTK_RESPONSE_CANCEL);
+  gtk_dialog_add_action_widget(GTK_DIALOG(dlg), ok_btn, GTK_RESPONSE_ACCEPT);
+  gtk_dialog_set_default_response(GTK_DIALOG(dlg), danger ? GTK_RESPONSE_CANCEL : GTK_RESPONSE_ACCEPT);
+
+  GtkWidget *area = gtk_dialog_get_content_area(GTK_DIALOG(dlg));
+  gtk_container_set_border_width(GTK_CONTAINER(area), 12);
+  GtkWidget *msg_box = make_alert(
+      (title && title[0] != '\0') ? title : "Confirm",
+      message ? message : "",
+      danger ? NUI_TONE_ERR : NUI_TONE_NEUTRAL);
+  gtk_box_pack_start(GTK_BOX(area), msg_box, TRUE, TRUE, 0);
+  gtk_widget_show_all(dlg);
+  const gint resp = gtk_dialog_run(GTK_DIALOG(dlg));
+  gtk_widget_destroy(dlg);
+  return resp == GTK_RESPONSE_ACCEPT;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

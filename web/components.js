@@ -720,6 +720,70 @@
     return nav;
   }
 
+  function createModal(title, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var backdrop = document.createElement("div");
+    backdrop.className = "nui-modal-backdrop";
+    backdrop.setAttribute("role", "presentation");
+
+    var dialog = document.createElement("div");
+    dialog.className = o.danger === true ? "nui-modal nui-modal-danger" : "nui-modal";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      dialog.setAttribute("aria-label", String(o.ariaLabel));
+    }
+
+    var onClose = typeof o.onClose === "function" ? o.onClose : null;
+    backdrop.onclick = function (e) {
+      if (e && e.target === backdrop && onClose) {
+        onClose();
+      }
+    };
+
+    var head = document.createElement("div");
+    head.className = "nui-modal-head";
+    if (title != null && String(title) !== "") {
+      var ttl = document.createElement("h2");
+      ttl.className = "nui-card-title";
+      ttl.textContent = String(title);
+      head.appendChild(ttl);
+    }
+    var closeBtn = createButton("\u00D7", {
+      variant: "secondary",
+      ariaLabel: o.closeLabel != null ? String(o.closeLabel) : "Close",
+      onClick: onClose
+    });
+    head.appendChild(closeBtn);
+    dialog.appendChild(head);
+
+    var body = document.createElement("div");
+    body.className = "nui-modal-body";
+    var bodyVal = o.body !== undefined ? o.body : o.content;
+    if (bodyVal != null) {
+      if (Array.isArray(bodyVal)) {
+        appendGroupNodes(body, bodyVal);
+      } else if (typeof bodyVal === "object" && bodyVal.nodeType) {
+        body.appendChild(bodyVal);
+      } else {
+        var p = document.createElement("div");
+        p.textContent = String(bodyVal);
+        body.appendChild(p);
+      }
+    }
+    dialog.appendChild(body);
+
+    if (o.footer != null) {
+      var foot = document.createElement("div");
+      foot.className = "nui-modal-foot";
+      appendGroupNodes(foot, o.footer);
+      dialog.appendChild(foot);
+    }
+
+    backdrop.appendChild(dialog);
+    return backdrop;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -732,6 +796,7 @@
     createToolbar: createToolbar,
     createListItem: createListItem,
     createPagination: createPagination,
+    createModal: createModal,
     createToast: createToast,
     createAlert: createAlert,
     createEmptyState: createEmptyState,

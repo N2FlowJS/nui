@@ -239,12 +239,16 @@ export function NuiModal({
   title,
   onClose,
   children,
+  footer,
+  danger = false,
   className = "",
 }: {
   open: boolean;
   title?: React.ReactNode;
   onClose: () => void;
   children: React.ReactNode;
+  footer?: React.ReactNode;
+  danger?: boolean;
   className?: string;
 }) {
   useEffect(() => {
@@ -264,6 +268,8 @@ export function NuiModal({
     return null;
   }
 
+  const cls = ["nui-modal", danger ? "nui-modal-danger" : "", className].filter(Boolean).join(" ");
+
   return (
     <div
       className="nui-modal-backdrop"
@@ -275,7 +281,7 @@ export function NuiModal({
       }}
     >
       <div
-        className={`nui-modal ${className}`.trim()}
+        className={cls}
         role="dialog"
         aria-modal="true"
       >
@@ -286,6 +292,7 @@ export function NuiModal({
           </NuiButton>
         </div>
         <div className="nui-modal-body">{children}</div>
+        {footer != null && <div className="nui-modal-foot">{footer}</div>}
       </div>
     </div>
   );

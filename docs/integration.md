@@ -51,6 +51,7 @@ GtkWidget *mode   = nui::gtk3::make_select(modes, 3, 2);
 GtkWidget *exact  = nui::gtk3::make_checkbox("Exact Cache", true);
 GtkWidget *prompt_tv = nullptr;
 GtkWidget *prompt = nui::gtk3::make_field("Prompt", nui::gtk3::make_textarea("{\n  \"query\": \"nbase\"\n}", true, 84, &prompt_tv));
+bool ok = nui::gtk3::confirm_dialog(GTK_WINDOW(window), "Reset Cache", "Purge exact & semantic cache entries?", "Purge", true);
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
 
@@ -85,6 +86,8 @@ const wchar_t *tcols[] = {L"ID", L"STATUS"};
 nui::win32::draw_table_row(hdc, hdr_rc, tcols, 2, theme, true, false);
 nui::win32::draw_divider(hdc, div_rc, theme, L"DIAGNOSTICS");
 nui::win32::draw_toolbar(hdc, tb_rc, theme, L"ACTIONS");
+nui::win32::draw_modal_panel(hdc, modal_rc, L"Reset Cache", L"Purge all cached records?", theme, true);
+bool ok = nui::win32::confirm_dialog(hwnd, L"Reset Cache", L"Purge all cached records?", true);
 theme.destroy();
 ```
 
@@ -113,6 +116,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createTable([{ key: "id", label: "ID" }, { key: "status", label: "Status" }], [{ id: "nbase", status: "ONLINE" }], { selectedIndex: 0 }));
   document.body.appendChild(NUI.createDivider("Diagnostics"));
   document.body.appendChild(NUI.createToolbar([NUI.createButton("Refresh")], [NUI.createButton("Save", { variant: "primary" })]));
+  document.body.appendChild(NUI.createModal("Reset Cache", { body: "Purge entries?", danger: true, footer: [NUI.createButton("Cancel"), NUI.createButton("Purge", { variant: "danger" })] }));
 </script>
 ```
 
@@ -128,8 +132,9 @@ import {
   NuiKpiCard,
   NuiBadge,
   NuiButton,
-  NuiProgressBar,
-  NuiThemeToggle,
+  NuiTabs,
+  NuiModal,
+  NuiToast,
   NuiBarChart,
   NuiDonutChart,
   NuiSparkline,

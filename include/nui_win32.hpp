@@ -966,6 +966,73 @@ inline void draw_pagination(
   }
 }
 
+inline void draw_modal_panel(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *body,
+    const Win32Theme &theme,
+    bool danger = false) {
+  const Palette &p = theme.palette;
+  draw_card(hdc, rc, p);
+
+  const int w = rc.right - rc.left;
+  const int h = rc.bottom - rc.top;
+  if (w > 4 && h > 4) {
+    RECT accent_bar = {rc.left + 1, rc.top + 1, rc.left + 5, rc.bottom - 1};
+    HBRUSH br_acc = CreateSolidBrush(danger ? p.err_border : p.primary);
+    FillRect(hdc, &accent_bar, br_acc);
+    DeleteObject(br_acc);
+  }
+
+  const int head_h = (h >= 84) ? 32 : (h / 2);
+  if (head_h > 4 && w > 8) {
+    RECT head_rc = {rc.left + 5, rc.top + 1, rc.right - 1, rc.top + head_h};
+    HBRUSH br_hd = CreateSolidBrush(p.surface_muted);
+    FillRect(hdc, &head_rc, br_hd);
+    DeleteObject(br_hd);
+
+    RECT div_rc = {rc.left + 5, rc.top + head_h, rc.right - 1, rc.top + head_h + 1};
+    HBRUSH br_div = CreateSolidBrush(p.border);
+    FillRect(hdc, &div_rc, br_div);
+    DeleteObject(br_div);
+
+    if (title && title[0] != L'\0') {
+      const int old_bk = SetBkMode(hdc, TRANSPARENT);
+      HFONT f_head = theme.font_bold ? theme.font_bold : theme.font_ui;
+      HFONT old_font = f_head ? reinterpret_cast<HFONT>(SelectObject(hdc, f_head)) : nullptr;
+      COLORREF old_tx = SetTextColor(hdc, danger ? p.err_text : p.text);
+      RECT trc = {rc.left + 14, rc.top + 2, rc.right - 12, rc.top + head_h};
+      DrawTextW(hdc, title, -1, &trc,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+      SetBkMode(hdc, old_bk);
+      SetTextColor(hdc, old_tx);
+      if (old_font) SelectObject(hdc, old_font);
+    }
+  }
+
+  if (body && body[0] != L'\0' && (rc.bottom - rc.top) > head_h + 14 && w > 24) {
+    const int old_bk = SetBkMode(hdc, TRANSPARENT);
+    HFONT old_font = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, p.text);
+    RECT brc = {rc.left + 14, rc.top + head_h + 8, rc.right - 14, rc.bottom - 10};
+    DrawTextW(hdc, body, -1, &brc, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
+inline bool confirm_dialog(
+    HWND parent,
+    const wchar_t *title,
+    const wchar_t *message,
+    bool danger = false) {
+  const UINT flags = static_cast<UINT>(
+      MB_OKCANCEL | (danger ? (MB_ICONWARNING | MB_DEFBUTTON2) : MB_ICONQUESTION));
+  return MessageBoxW(parent, message ? message : L"", title ? title : L"Confirm", flags) == IDOK;
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

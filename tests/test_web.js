@@ -549,6 +549,43 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(pgEnd.children[0].textContent, "Showing <1-20>");
   assert.strictEqual(pgEnd.children[1].children[0].disabled, true);
   assert.strictEqual(pgEnd.children[1].children[1].disabled, true);
+
+  let modalClosed = 0;
+  const confirmBtn = NUI.createButton("Purge", { variant: "danger" });
+  const modal = NUI.createModal("Delete <Index>", {
+    body: "Cannot <undo>",
+    danger: true,
+    closeLabel: "Dismiss",
+    footer: [confirmBtn],
+    onClose() {
+      modalClosed += 1;
+    },
+  });
+  assert.strictEqual(modal.className, "nui-modal-backdrop");
+  assert.strictEqual(modal.getAttribute("role"), "presentation");
+  const dlg = modal.children[0];
+  assert.strictEqual(dlg.className, "nui-modal nui-modal-danger");
+  assert.strictEqual(dlg.getAttribute("role"), "dialog");
+  assert.strictEqual(dlg.getAttribute("aria-modal"), "true");
+  assert.strictEqual(dlg.children[0].className, "nui-modal-head");
+  assert.strictEqual(dlg.children[0].children[0].textContent, "Delete <Index>");
+  const closeBtn = dlg.children[0].children[1];
+  assert.strictEqual(closeBtn.getAttribute("aria-label"), "Dismiss");
+  closeBtn.onclick();
+  assert.strictEqual(modalClosed, 1);
+  modal.onclick({ target: modal });
+  assert.strictEqual(modalClosed, 2);
+  modal.onclick({ target: dlg });
+  assert.strictEqual(modalClosed, 2);
+  assert.strictEqual(dlg.children[1].className, "nui-modal-body");
+  assert.strictEqual(dlg.children[1].children[0].textContent, "Cannot <undo>");
+  assert.strictEqual(dlg.children[2].className, "nui-modal-foot");
+  assert.strictEqual(dlg.children[2].children[0], confirmBtn);
+
+  const modalMin = NUI.createModal(null);
+  assert.strictEqual(modalMin.children[0].className, "nui-modal");
+  assert.strictEqual(modalMin.children[0].children.length, 2);
+  assert.strictEqual(modalMin.children[0].children[0].children.length, 1);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */
