@@ -37,6 +37,7 @@ const expectedExports = [
   "NuiInput",
   "NuiSelectOption",
   "NuiSelect",
+  "NuiCheckbox",
   "NuiCodeBlock",
   "NuiBarItem",
   "NuiDonutSegment",
@@ -130,6 +131,11 @@ const requiredClasses = [
   ".nui-label",
   ".nui-input",
   ".nui-select",
+  ".nui-check",
+  ".nui-check-input",
+  ".nui-check-body",
+  ".nui-check-label",
+  ".nui-check-desc",
   ".nui-textarea",
   ".nui-field-error",
   ".nui-code-block",
@@ -194,6 +200,7 @@ assert.ok(compTsx.includes('role="dialog"') && compTsx.includes('aria-modal="tru
 assert.ok(compTsx.includes('"Escape"'), "NuiModal should close on Escape key");
 assert.ok(compTsx.includes('role={tone === "err" ? "alert" : "status"}'), "NuiToast needs alert/status role");
 assert.ok(compTsx.includes('aria-invalid={error ? "true" : undefined}'), "NuiInput should set aria-invalid on error");
+assert.ok(compTsx.includes('type="checkbox"'), "NuiCheckbox must render native checkbox input");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
 assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");

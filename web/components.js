@@ -424,6 +424,51 @@
     return nav;
   }
 
+  function createCheckbox(label, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var wrap = document.createElement("label");
+    wrap.className = "nui-check";
+
+    var inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.className = "nui-check-input";
+    if (o.id != null && String(o.id) !== "") {
+      inp.id = String(o.id);
+    }
+    if (o.name != null && String(o.name) !== "") {
+      inp.name = String(o.name);
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      inp.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    inp.checked = o.checked === true;
+    if (o.disabled === true) {
+      inp.disabled = true;
+    }
+    if (typeof o.onChange === "function") {
+      inp.onchange = function () {
+        o.onChange(Boolean(inp.checked));
+      };
+    }
+    wrap.appendChild(inp);
+
+    var body = document.createElement("span");
+    body.className = "nui-check-body";
+    var lbl = document.createElement("span");
+    lbl.className = "nui-check-label";
+    lbl.textContent = label == null ? "" : String(label);
+    body.appendChild(lbl);
+
+    if (o.description != null && String(o.description) !== "") {
+      var desc = document.createElement("span");
+      desc.className = "nui-check-desc";
+      desc.textContent = String(o.description);
+      body.appendChild(desc);
+    }
+    wrap.appendChild(body);
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -437,6 +482,7 @@
     createInput: createInput,
     createField: createField,
     createSelect: createSelect,
+    createCheckbox: createCheckbox,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createCard: createCard,

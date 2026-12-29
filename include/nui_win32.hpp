@@ -626,6 +626,49 @@ inline void draw_tab_strip(
   }
 }
 
+inline void draw_checkbox(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    bool checked,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  int h = rc.bottom - rc.top;
+  int box_sz = (h >= 18) ? 15 : ((h > 4) ? (h - 2) : 12);
+  int top = rc.top + ((h - box_sz) / 2);
+  RECT box = {rc.left, top, rc.left + box_sz, top + box_sz};
+
+  HBRUSH br_fill = CreateSolidBrush(checked ? p.primary : p.surface);
+  HBRUSH br_bd = CreateSolidBrush(checked ? p.primary : p.border_strong);
+  FillRect(hdc, &box, br_fill);
+  FrameRect(hdc, &box, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  if (checked && box_sz >= 10) {
+    HPEN pen = CreatePen(PS_SOLID, 2, p.primary_text);
+    HGDIOBJ old_pen = SelectObject(hdc, pen);
+    int mx = box.left + (box_sz / 4);
+    int my = box.top + (box_sz / 2);
+    MoveToEx(hdc, mx, my, nullptr);
+    LineTo(hdc, box.left + (box_sz * 44) / 100, box.bottom - (box_sz / 4));
+    LineTo(hdc, box.right - (box_sz / 5), box.top + (box_sz / 4));
+    SelectObject(hdc, old_pen);
+    DeleteObject(pen);
+  }
+
+  if (label && label[0] != L'\0' && box.right + 8 < rc.right) {
+    int old_bk = SetBkMode(hdc, TRANSPARENT);
+    HFONT old_font = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, p.text);
+    RECT lbl_rc = {box.right + 8, rc.top, rc.right, rc.bottom};
+    DrawTextW(hdc, label, -1, &lbl_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

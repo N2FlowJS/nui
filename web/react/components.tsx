@@ -538,3 +538,26 @@ export function NuiCodeBlock({
     </div>
   );
 }
+
+export function NuiCheckbox({
+  label,
+  description,
+  id,
+  className = "",
+  ...props
+}: {
+  label: React.ReactNode;
+  description?: React.ReactNode;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className={`nui-check ${className}`.trim()} htmlFor={id}>
+      <input id={id} type="checkbox" className="nui-check-input" {...props} />
+      <span className="nui-check-body">
+        <span className="nui-check-label">{label}</span>
+        {description != null && description !== "" && (
+          <span className="nui-check-desc">{description}</span>
+        )}
+      </span>
+    </label>
+  );
+}

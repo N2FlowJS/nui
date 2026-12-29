@@ -41,6 +41,7 @@ GtkWidget *tabbar = nui::gtk3::make_tabs(tabs, 2, 0, &tab_btns);
 nui::gtk3::set_active_tab(tab_btns.data(), tab_btns.size(), 1);
 const char *modes[] = {"BM25", "Vector", "Hybrid"};
 GtkWidget *mode   = nui::gtk3::make_select(modes, 3, 2);
+GtkWidget *exact  = nui::gtk3::make_checkbox("Exact Cache", true);
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
 
@@ -65,6 +66,7 @@ nui::win32::draw_toast(hdc, toast_rc, L"Synced registry", theme, NUI_TONE_OK);
 nui::win32::draw_alert(hdc, alert_rc, L"Index Synced", L"HNSW checkpoint verified.", theme, NUI_TONE_OK);
 nui::win32::draw_empty_state(hdc, empty_rc, L"No results", L"Try another query.", theme);
 nui::win32::draw_select_box(hdc, sel_rc, L"MODE", L"Hybrid (RRF)", theme);
+nui::win32::draw_checkbox(hdc, chk_rc, L"Exact Cache", true, theme);
 nui::win32::draw_code_block(hdc, code_rc, L"SHA-256", L"e3b0c44298fc1c149afbf4c8996fb924", theme);
 const wchar_t *tabs[] = {L"Overview", L"Apps"};
 nui::win32::draw_tab_strip(hdc, tabs_rc, tabs, 2, 0, theme);
@@ -88,6 +90,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createAlert("Index Synced", "HNSW checkpoint verified.", "ok"));
   document.body.appendChild(NUI.createEmptyState("No records", "Insert vectors to start"));
   document.body.appendChild(NUI.createSelect(["bm25", "hybrid"], { value: "hybrid", ariaLabel: "Mode" }));
+  document.body.appendChild(NUI.createCheckbox("Exact Cache", { checked: true, description: "Fast lookup" }));
   document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
   document.body.appendChild(NUI.createTabs([{ id: "overview", label: "Overview" }, { id: "apps", label: "Apps", badge: "2" }], { activeId: "overview" }));
 </script>
@@ -116,6 +119,7 @@ import {
   NuiAlert,
   NuiEmptyState,
   NuiSelect,
+  NuiCheckbox,
   NuiCodeBlock,
 } from "nui/web/react";
 

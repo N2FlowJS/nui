@@ -101,6 +101,9 @@ inline const char *studio_css_stylesheet() {
       ".nui-tab-active:hover { background: #0b3c78; }"
       ".nui-tab-active label { color: #ffffff; }"
       ".nui-tab-badge { font-family: 'Consolas', monospace; font-size: 10px; font-weight: 700; opacity: 0.9; }"
+      "checkbutton.nui-check { color: #1e293b; font-size: 12px; font-weight: 600; }"
+      "checkbutton.nui-check check { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 3px; min-width: 15px; min-height: 15px; }"
+      "checkbutton.nui-check check:checked { background: #0b3c78; border-color: #0b3c78; color: #ffffff; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -144,7 +147,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-tab label { color: #e2e8f0; }"
       "window.nui-dark .nui-tab-active { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
       "window.nui-dark .nui-tab-active:hover { background: #0369a1; }"
-      "window.nui-dark .nui-tab-active label { color: #ffffff; }";
+      "window.nui-dark .nui-tab-active label { color: #ffffff; }"
+      "window.nui-dark checkbutton.nui-check { color: #e2e8f0; }"
+      "window.nui-dark checkbutton.nui-check check { background: #111827; border-color: #334155; }"
+      "window.nui-dark checkbutton.nui-check check:checked { background: #0369a1; border-color: #0369a1; color: #ffffff; }";
   return CSS;
 }
 
@@ -385,6 +391,13 @@ inline GtkWidget *make_select(
     }
   }
   return combo;
+}
+
+inline GtkWidget *make_checkbox(const char *label, bool checked = false) {
+  GtkWidget *chk = gtk_check_button_new_with_label(label ? label : "");
+  gtk_style_context_add_class(gtk_widget_get_style_context(chk), "nui-check");
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(chk), checked ? TRUE : FALSE);
+  return chk;
 }
 
 inline GtkWidget *make_code_block(

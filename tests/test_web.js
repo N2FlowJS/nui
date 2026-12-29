@@ -339,6 +339,40 @@ const src = fs.readFileSync(srcPath, "utf8");
   const emptyTabs = NUI.createTabs(null);
   assert.strictEqual(emptyTabs.className, "nui-tabs");
   assert.strictEqual(emptyTabs.children.length, 0);
+
+  let checkedState = null;
+  const chk = NUI.createCheckbox("Semantic Cache", {
+    id: "chk-sem",
+    name: "semantic",
+    checked: true,
+    description: "Use <vector> similarity",
+    ariaLabel: "Toggle semantic cache",
+    onChange(next) {
+      checkedState = next;
+    },
+  });
+  assert.strictEqual(chk.tagName, "LABEL");
+  assert.strictEqual(chk.className, "nui-check");
+  assert.strictEqual(chk.children[0].tagName, "INPUT");
+  assert.strictEqual(chk.children[0].type, "checkbox");
+  assert.strictEqual(chk.children[0].className, "nui-check-input");
+  assert.strictEqual(chk.children[0].id, "chk-sem");
+  assert.strictEqual(chk.children[0].name, "semantic");
+  assert.strictEqual(chk.children[0].checked, true);
+  assert.strictEqual(chk.children[0].getAttribute("aria-label"), "Toggle semantic cache");
+  assert.strictEqual(chk.children[1].className, "nui-check-body");
+  assert.strictEqual(chk.children[1].children[0].className, "nui-check-label");
+  assert.strictEqual(chk.children[1].children[0].textContent, "Semantic Cache");
+  assert.strictEqual(chk.children[1].children[1].className, "nui-check-desc");
+  assert.strictEqual(chk.children[1].children[1].textContent, "Use <vector> similarity");
+  chk.children[0].checked = false;
+  chk.children[0].onchange();
+  assert.strictEqual(checkedState, false);
+
+  const chkMin = NUI.createCheckbox(null);
+  assert.strictEqual(chkMin.children[0].checked, false);
+  assert.strictEqual(chkMin.children[1].children.length, 1);
+  assert.strictEqual(chkMin.children[1].children[0].textContent, "");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

@@ -280,6 +280,15 @@ int main() {
   CHECK(win_comp.find("draw_tab_item") != std::string::npos);
   CHECK(win_comp.find("draw_tab_strip") != std::string::npos);
   CHECK(web_js.find("createTabs") != std::string::npos);
+  CHECK(css.find(".nui-check") != std::string::npos);
+  CHECK(css.find(".nui-check-input") != std::string::npos);
+  CHECK(css.find(".nui-check-body") != std::string::npos);
+  CHECK(css.find(".nui-check-label") != std::string::npos);
+  CHECK(css.find(".nui-check-desc") != std::string::npos);
+  CHECK(gtk_comp.find("checkbutton.nui-check") != std::string::npos);
+  CHECK(gtk_comp.find("make_checkbox") != std::string::npos);
+  CHECK(win_comp.find("draw_checkbox") != std::string::npos);
+  CHECK(web_js.find("createCheckbox") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);
   CHECK(css.find(".nui-kv-item") != std::string::npos);
   CHECK(css.find(".nui-progress-track") != std::string::npos);

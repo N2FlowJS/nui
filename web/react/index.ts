@@ -26,6 +26,7 @@ export {
   NuiInput,
   type NuiSelectOption,
   NuiSelect,
+  NuiCheckbox,
   NuiCodeBlock,
 } from "./components";
 
