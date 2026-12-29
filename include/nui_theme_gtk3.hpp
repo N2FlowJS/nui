@@ -2,6 +2,8 @@
 #define NUI_THEME_GTK3_HPP
 
 #ifndef _WIN32
+#include "nui_tokens.h"
+
 #include <gtk/gtk.h>
 
 namespace nui {
@@ -54,10 +56,11 @@ inline void set_dark_mode(GtkWidget *window, bool dark) {
   }
 }
 
-inline void open_url_safe(const char *url) {
-  if (url && url[0]) {
-    (void)gtk_show_uri_on_window(nullptr, url, GDK_CURRENT_TIME, nullptr);
+inline bool open_url_safe(const char *url) {
+  if (!nui_is_safe_http_url(url)) {
+    return false;
   }
+  return gtk_show_uri_on_window(nullptr, url, GDK_CURRENT_TIME, nullptr) != FALSE;
 }
 
 }  // namespace nui

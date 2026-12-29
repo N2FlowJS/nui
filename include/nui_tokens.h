@@ -1,6 +1,8 @@
 #ifndef NUI_TOKENS_H
 #define NUI_TOKENS_H
 
+#include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -86,6 +88,34 @@ static inline nui_palette_rgb_t nui_palette_dark(void) {
       {252, 165, 165}, /* err_text      #fca5a5 */
   };
   return p;
+}
+
+static inline bool nui_is_safe_http_url(const char *url) {
+  if (!url) return false;
+  size_t off = 0U;
+  if (url[0] == 'h' && url[1] == 't' && url[2] == 't' && url[3] == 'p') {
+    if (url[4] == ':' && url[5] == '/' && url[6] == '/') {
+      off = 7U;
+    } else if (url[4] == 's' && url[5] == ':' && url[6] == '/' && url[7] == '/') {
+      off = 8U;
+    } else {
+      return false;
+    }
+  } else {
+    return false;
+  }
+  if (url[off] == '\0' || url[off] == '/' || url[off] == '?' || url[off] == '#') {
+    return false;
+  }
+  for (size_t i = 0U; url[i] != '\0'; i++) {
+    unsigned char ch = (unsigned char)url[i];
+    if (i >= 2048U || ch <= 0x20U || ch >= 0x7fU ||
+        ch == '"' || ch == '\'' || ch == '`' ||
+        ch == '<' || ch == '>' || ch == '\\') {
+      return false;
+    }
+  }
+  return true;
 }
 
 #ifdef __cplusplus

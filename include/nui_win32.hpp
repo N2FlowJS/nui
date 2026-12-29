@@ -27,27 +27,28 @@ inline bool load_disk_font(const char *app_name, const char *filename) {
     char *slash = std::strrchr(exe_path, '\\');
     if (slash) {
       *slash = '\0';
+      int n = 0;
       if (app_name && app_name[0] != '\0') {
-        std::snprintf(cand, sizeof(cand), "%s\\..\\share\\%s\\fonts\\%s", exe_path, app_name, filename);
-        if (try_add_disk_font(cand)) return true;
-        std::snprintf(cand, sizeof(cand), "%s\\..\\share\\%s\\studio\\fonts\\%s", exe_path, app_name, filename);
-        if (try_add_disk_font(cand)) return true;
+        n = std::snprintf(cand, sizeof(cand), "%s\\..\\share\\%s\\fonts\\%s", exe_path, app_name, filename);
+        if (n > 0 && static_cast<size_t>(n) < sizeof(cand) && try_add_disk_font(cand)) return true;
+        n = std::snprintf(cand, sizeof(cand), "%s\\..\\share\\%s\\studio\\fonts\\%s", exe_path, app_name, filename);
+        if (n > 0 && static_cast<size_t>(n) < sizeof(cand) && try_add_disk_font(cand)) return true;
       }
-      std::snprintf(cand, sizeof(cand), "%s\\fonts\\%s", exe_path, filename);
-      if (try_add_disk_font(cand)) return true;
-      std::snprintf(cand, sizeof(cand), "%s\\studio\\fonts\\%s", exe_path, filename);
-      if (try_add_disk_font(cand)) return true;
+      n = std::snprintf(cand, sizeof(cand), "%s\\fonts\\%s", exe_path, filename);
+      if (n > 0 && static_cast<size_t>(n) < sizeof(cand) && try_add_disk_font(cand)) return true;
+      n = std::snprintf(cand, sizeof(cand), "%s\\studio\\fonts\\%s", exe_path, filename);
+      if (n > 0 && static_cast<size_t>(n) < sizeof(cand) && try_add_disk_font(cand)) return true;
     }
   }
   if (app_name && app_name[0] != '\0') {
     const char *local_app = std::getenv("LOCALAPPDATA");
     if (local_app && local_app[0] != '\0') {
-      std::snprintf(cand, sizeof(cand), "%s\\%s\\share\\%s\\fonts\\%s", local_app, app_name, app_name, filename);
-      if (try_add_disk_font(cand)) return true;
+      int n = std::snprintf(cand, sizeof(cand), "%s\\%s\\share\\%s\\fonts\\%s", local_app, app_name, app_name, filename);
+      if (n > 0 && static_cast<size_t>(n) < sizeof(cand) && try_add_disk_font(cand)) return true;
     }
   }
-  std::snprintf(cand, sizeof(cand), "assets\\fonts\\%s", filename);
-  return try_add_disk_font(cand);
+  int n = std::snprintf(cand, sizeof(cand), "assets\\fonts\\%s", filename);
+  return n > 0 && static_cast<size_t>(n) < sizeof(cand) && try_add_disk_font(cand);
 }
 
 struct Win32Theme {
@@ -73,6 +74,7 @@ struct Win32Theme {
   }
 
   void init(const char *app_name = nullptr) {
+    destroy();
     bool has_reg = load_disk_font(app_name, "Prompt-Regular.ttf");
     bool has_bold = load_disk_font(app_name, "Prompt-Bold.ttf");
     const wchar_t *ui_face = (has_reg || has_bold) ? L"Prompt" : L"Segoe UI";
@@ -272,8 +274,7 @@ inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
 }
 
 inline bool open_url_safe(const char *url) {
-  if (!url) return false;
-  if (std::strncmp(url, "https://", 8) != 0 && std::strncmp(url, "http://", 7) != 0) {
+  if (!nui_is_safe_http_url(url)) {
     return false;
   }
   return reinterpret_cast<INT_PTR>(ShellExecuteA(nullptr, "open", url, nullptr, nullptr, SW_SHOWNORMAL)) > 32;

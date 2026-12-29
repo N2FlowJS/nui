@@ -232,8 +232,8 @@ inline void set_dark_mode(GtkWidget *window, bool dark) {
   ::nui::set_dark_mode(window, dark);
 }
 
-inline void open_url_safe(const char *url) {
-  ::nui::open_url_safe(url);
+inline bool open_url_safe(const char *url) {
+  return ::nui::open_url_safe(url);
 }
 
 }  // namespace nui::gtk3

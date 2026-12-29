@@ -26,6 +26,24 @@ int main(void) {
     fprintf(stderr, "Stripe red mismatch between Light and Dark\n");
     return 1;
   }
+  if (!nui_is_safe_http_url("http://127.0.0.1:8080/health") ||
+      !nui_is_safe_http_url("https://github.com/N2FlowJS/nbase/releases/latest") ||
+      !nui_is_safe_http_url("http://[::1]:1307/#collections")) {
+    fprintf(stderr, "Expected valid HTTP/HTTPS URLs to pass\n");
+    return 1;
+  }
+  if (nui_is_safe_http_url(NULL) ||
+      nui_is_safe_http_url("") ||
+      nui_is_safe_http_url("file:///etc/passwd") ||
+      nui_is_safe_http_url("javascript:alert(1)") ||
+      nui_is_safe_http_url("https://") ||
+      nui_is_safe_http_url("https:///path") ||
+      nui_is_safe_http_url("https://example.com/a b") ||
+      nui_is_safe_http_url("https://example.com/\nX") ||
+      nui_is_safe_http_url("https://example.com/\"quote\"")) {
+    fprintf(stderr, "Expected unsafe URLs to be rejected\n");
+    return 1;
+  }
   printf("nui C11 tokens test passed\n");
   return 0;
 }

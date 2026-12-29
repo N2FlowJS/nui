@@ -190,6 +190,13 @@ int main() {
   CHECK(win_comp.find("draw_progress_bar") != std::string::npos);
   CHECK(win_comp.find("draw_badge") != std::string::npos);
   CHECK(win_comp.find("copy_utf8_to_clipboard") != std::string::npos);
+  CHECK(gtk_hdr.find("nui_is_safe_http_url") != std::string::npos);
+  CHECK(win_comp.find("nui_is_safe_http_url") != std::string::npos);
+  CHECK(nui_is_safe_http_url("http://127.0.0.1:8787/#traces"));
+  CHECK(nui_is_safe_http_url("https://github.com/N2FlowJS/nui"));
+  CHECK(!nui_is_safe_http_url("file:///tmp/x"));
+  CHECK(!nui_is_safe_http_url("javascript:alert(1)"));
+  CHECK(!nui_is_safe_http_url("https://example.com/a\nb"));
   CHECK(web_js.find("initTheme") != std::string::npos);
   CHECK(web_js.find("createStripe") != std::string::npos);
   CHECK(web_js.find("createBadge") != std::string::npos);
