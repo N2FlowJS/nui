@@ -238,6 +238,37 @@
     return input;
   }
 
+  function createTextarea(opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var ta = document.createElement("textarea");
+    ta.className = "nui-textarea";
+    if (o.id != null && String(o.id) !== "") {
+      ta.id = String(o.id);
+    }
+    if (o.name != null && String(o.name) !== "") {
+      ta.name = String(o.name);
+    }
+    if (o.placeholder != null && String(o.placeholder) !== "") {
+      ta.setAttribute("placeholder", String(o.placeholder));
+    }
+    if (o.value != null) {
+      ta.value = String(o.value);
+    }
+    if (typeof o.rows === "number" && isFinite(o.rows) && o.rows > 0) {
+      ta.setAttribute("rows", String(Math.floor(o.rows)));
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      ta.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.readOnly === true) {
+      ta.readOnly = true;
+    }
+    if (o.disabled === true) {
+      ta.disabled = true;
+    }
+    return ta;
+  }
+
   function createField(labelText, controlEl, errorText) {
     var wrap = document.createElement("div");
     wrap.className = "nui-field";
@@ -480,6 +511,7 @@
     createAlert: createAlert,
     createEmptyState: createEmptyState,
     createInput: createInput,
+    createTextarea: createTextarea,
     createField: createField,
     createSelect: createSelect,
     createCheckbox: createCheckbox,

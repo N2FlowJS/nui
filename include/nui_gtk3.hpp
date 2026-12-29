@@ -87,6 +87,8 @@ inline const char *studio_css_stylesheet() {
       "entry.nui-input { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; }"
       "entry.nui-input:focus { border-color: #0b3c78; }"
       "combobox.nui-select button { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; }"
+      "scrolledwindow.nui-textarea-wrap { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; }"
+      "textview.nui-textarea, textview.nui-textarea text { background: #ffffff; color: #1e293b; font-size: 12px; }"
       ".nui-code-block { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; }"
       ".nui-code-head { background: #ffffff; border-bottom: 1px solid #d5dce6; padding: 6px 10px; }"
       ".nui-code-title { color: #64748b; font-size: 11px; font-weight: 700; font-family: 'Consolas', monospace; }"
@@ -135,6 +137,8 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark entry.nui-input { background: #111827; color: #e2e8f0; border-color: #334155; }"
       "window.nui-dark entry.nui-input:focus { border-color: #0369a1; }"
       "window.nui-dark combobox.nui-select button { background: #111827; color: #e2e8f0; border-color: #334155; }"
+      "window.nui-dark scrolledwindow.nui-textarea-wrap { background: #111827; border-color: #334155; }"
+      "window.nui-dark textview.nui-textarea, window.nui-dark textview.nui-textarea text { background: #111827; color: #e2e8f0; }"
       "window.nui-dark .nui-code-block { background: #0f172a; border-color: #1e293b; }"
       "window.nui-dark .nui-code-head { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-code-title { color: #94a3b8; }"
@@ -398,6 +402,49 @@ inline GtkWidget *make_checkbox(const char *label, bool checked = false) {
   gtk_style_context_add_class(gtk_widget_get_style_context(chk), "nui-check");
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(chk), checked ? TRUE : FALSE);
   return chk;
+}
+
+inline GtkWidget *make_textarea(
+    const char *initial_text = nullptr,
+    bool monospace = true,
+    int min_height = 84,
+    GtkWidget **out_text_view = nullptr) {
+  GtkWidget *scroll = gtk_scrolled_window_new(nullptr, nullptr);
+  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+  gtk_widget_set_size_request(scroll, -1, min_height > 0 ? min_height : 84);
+  gtk_style_context_add_class(gtk_widget_get_style_context(scroll), "nui-textarea-wrap");
+
+  GtkWidget *tv = gtk_text_view_new();
+  gtk_text_view_set_editable(GTK_TEXT_VIEW(tv), TRUE);
+  gtk_text_view_set_monospace(GTK_TEXT_VIEW(tv), monospace ? TRUE : FALSE);
+  gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(tv), GTK_WRAP_WORD_CHAR);
+  gtk_text_view_set_left_margin(GTK_TEXT_VIEW(tv), 8);
+  gtk_text_view_set_right_margin(GTK_TEXT_VIEW(tv), 8);
+  gtk_text_view_set_top_margin(GTK_TEXT_VIEW(tv), 6);
+  gtk_text_view_set_bottom_margin(GTK_TEXT_VIEW(tv), 6);
+  gtk_style_context_add_class(gtk_widget_get_style_context(tv), "nui-textarea");
+  if (initial_text && initial_text[0] != '\0') {
+    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv)), initial_text, -1);
+  }
+  gtk_container_add(GTK_CONTAINER(scroll), tv);
+  if (out_text_view) {
+    *out_text_view = tv;
+  }
+  return scroll;
+}
+
+inline std::string get_textarea_text(GtkWidget *text_view) {
+  if (!text_view || !GTK_IS_TEXT_VIEW(text_view)) return "";
+  GtkTextBuffer *buf = gtk_text_view_get_buffer(GTK_TEXT_VIEW(text_view));
+  if (!buf) return "";
+  GtkTextIter start;
+  GtkTextIter end;
+  gtk_text_buffer_get_bounds(buf, &start, &end);
+  gchar *raw = gtk_text_buffer_get_text(buf, &start, &end, FALSE);
+  if (!raw) return "";
+  std::string out(raw);
+  g_free(raw);
+  return out;
 }
 
 inline GtkWidget *make_code_block(

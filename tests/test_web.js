@@ -373,6 +373,32 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(chkMin.children[0].checked, false);
   assert.strictEqual(chkMin.children[1].children.length, 1);
   assert.strictEqual(chkMin.children[1].children[0].textContent, "");
+
+  const ta = NUI.createTextarea({
+    id: "ta-prompt",
+    name: "prompt",
+    placeholder: "Enter prompt...",
+    value: "SELECT <x>",
+    rows: 5.9,
+    ariaLabel: "Prompt editor",
+    readOnly: true,
+    disabled: true,
+  });
+  assert.strictEqual(ta.tagName, "TEXTAREA");
+  assert.strictEqual(ta.className, "nui-textarea");
+  assert.strictEqual(ta.id, "ta-prompt");
+  assert.strictEqual(ta.name, "prompt");
+  assert.strictEqual(ta.getAttribute("placeholder"), "Enter prompt...");
+  assert.strictEqual(ta.value, "SELECT <x>");
+  assert.strictEqual(ta.getAttribute("rows"), "5");
+  assert.strictEqual(ta.getAttribute("aria-label"), "Prompt editor");
+  assert.strictEqual(ta.readOnly, true);
+  assert.strictEqual(ta.disabled, true);
+
+  const taMin = NUI.createTextarea(null);
+  assert.strictEqual(taMin.tagName, "TEXTAREA");
+  assert.strictEqual(taMin.className, "nui-textarea");
+  assert.strictEqual(taMin.getAttribute("rows"), null);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

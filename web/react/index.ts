@@ -24,6 +24,7 @@ export {
   NuiEmptyState,
   NuiField,
   NuiInput,
+  NuiTextarea,
   type NuiSelectOption,
   NuiSelect,
   NuiCheckbox,

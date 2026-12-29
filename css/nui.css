@@ -828,6 +828,11 @@
     padding: 8px 12px;
   }
 
+  .nui-textarea {
+    min-height: 88px;
+    padding: 8px 12px;
+  }
+
   .nui-check {
     min-height: 40px;
     align-items: center;

@@ -405,6 +405,49 @@ inline void draw_input_box(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_textarea_box(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    const wchar_t *value,
+    const Win32Theme &theme,
+    bool focused = false,
+    bool monospace = true) {
+  const Palette &p = theme.palette;
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+
+  int box_top = rc.top;
+  if (label && label[0] != L'\0') {
+    RECT l_rc = {rc.left, rc.top, rc.right, rc.top + 16};
+    DrawTextW(hdc, label, -1, &l_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    box_top = rc.top + 18;
+  }
+
+  RECT box_rc = {rc.left, box_top, rc.right, rc.bottom};
+  if (box_rc.bottom > box_rc.top) {
+    HBRUSH br_bg = CreateSolidBrush(p.surface);
+    HBRUSH br_bd = CreateSolidBrush(focused ? p.primary : p.border_strong);
+    FillRect(hdc, &box_rc, br_bg);
+    FrameRect(hdc, &box_rc, br_bd);
+    DeleteObject(br_bd);
+    DeleteObject(br_bg);
+
+    HFONT body_font = monospace ? theme.font_mono : theme.font_ui;
+    if (body_font) SelectObject(hdc, body_font);
+    SetTextColor(hdc, (value && value[0] != L'\0') ? p.text : p.text_muted);
+    if (box_rc.right - box_rc.left > 16 && box_rc.bottom - box_rc.top > 12) {
+      RECT v_rc = {box_rc.left + 8, box_rc.top + 6, box_rc.right - 8, box_rc.bottom - 6};
+      DrawTextW(hdc, value ? value : L"", -1, &v_rc, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
+    }
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline void draw_select_box(
     HDC hdc,
     const RECT &rc,

@@ -431,6 +431,34 @@ export function NuiInput({
   );
 }
 
+export function NuiTextarea({
+  label,
+  error,
+  id,
+  className = "",
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label?: React.ReactNode;
+  error?: React.ReactNode;
+}) {
+  const textarea = (
+    <textarea
+      id={id}
+      className={`nui-textarea ${className}`.trim()}
+      aria-invalid={error ? "true" : undefined}
+      {...props}
+    />
+  );
+  if (!label && !error) {
+    return textarea;
+  }
+  return (
+    <NuiField label={label} htmlFor={id} error={error}>
+      {textarea}
+    </NuiField>
+  );
+}
+
 export type NuiSelectOption =
   | string
   | {

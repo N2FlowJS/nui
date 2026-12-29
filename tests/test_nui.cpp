@@ -287,8 +287,16 @@ int main() {
   CHECK(css.find(".nui-check-desc") != std::string::npos);
   CHECK(gtk_comp.find("checkbutton.nui-check") != std::string::npos);
   CHECK(gtk_comp.find("make_checkbox") != std::string::npos);
+  CHECK(gtk_comp.find("scrolledwindow.nui-textarea-wrap") != std::string::npos);
+  CHECK(gtk_comp.find("textview.nui-textarea") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark scrolledwindow.nui-textarea-wrap") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark textview.nui-textarea") != std::string::npos);
+  CHECK(gtk_comp.find("make_textarea") != std::string::npos);
+  CHECK(gtk_comp.find("get_textarea_text") != std::string::npos);
   CHECK(win_comp.find("draw_checkbox") != std::string::npos);
+  CHECK(win_comp.find("draw_textarea_box") != std::string::npos);
   CHECK(web_js.find("createCheckbox") != std::string::npos);
+  CHECK(web_js.find("createTextarea") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);
   CHECK(css.find(".nui-kv-item") != std::string::npos);
   CHECK(css.find(".nui-progress-track") != std::string::npos);
