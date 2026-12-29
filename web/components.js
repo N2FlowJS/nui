@@ -689,6 +689,37 @@
     return item;
   }
 
+  function createPagination(opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var nav = document.createElement("nav");
+    nav.className = "nui-pagination";
+    nav.setAttribute("aria-label", o.ariaLabel != null ? String(o.ariaLabel) : "Pagination");
+
+    var pageNum = typeof o.page === "number" && isFinite(o.page) ? Math.max(1, Math.floor(o.page)) : 1;
+    var totalPages = typeof o.totalPages === "number" && isFinite(o.totalPages) ? Math.max(1, Math.floor(o.totalPages)) : 1;
+    var info = document.createElement("span");
+    info.className = "nui-pagination-info";
+    info.textContent = o.info != null ? String(o.info) : ("Page " + pageNum + " of " + totalPages);
+    nav.appendChild(info);
+
+    var canPrev = typeof o.hasPrev === "boolean" ? o.hasPrev : pageNum > 1;
+    var canNext = typeof o.hasNext === "boolean" ? o.hasNext : pageNum < totalPages;
+    var actions = document.createElement("div");
+    actions.className = "nui-pagination-actions";
+    actions.appendChild(createButton(o.prevLabel != null ? String(o.prevLabel) : "Prev", {
+      variant: "secondary",
+      disabled: !canPrev,
+      onClick: typeof o.onPrev === "function" ? o.onPrev : null
+    }));
+    actions.appendChild(createButton(o.nextLabel != null ? String(o.nextLabel) : "Next", {
+      variant: "secondary",
+      disabled: !canNext,
+      onClick: typeof o.onNext === "function" ? o.onNext : null
+    }));
+    nav.appendChild(actions);
+    return nav;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -700,6 +731,7 @@
     createDivider: createDivider,
     createToolbar: createToolbar,
     createListItem: createListItem,
+    createPagination: createPagination,
     createToast: createToast,
     createAlert: createAlert,
     createEmptyState: createEmptyState,

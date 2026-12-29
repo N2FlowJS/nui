@@ -124,6 +124,8 @@ inline const char *studio_css_stylesheet() {
       ".nui-list-item-selected { background: #f8fafc; border-color: #0b3c78; border-left: 3px solid #0b3c78; }"
       ".nui-list-item-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
       ".nui-list-item-sub { color: #64748b; font-size: 11.5px; }"
+      ".nui-pagination { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; padding: 6px 10px; }"
+      ".nui-pagination-info { color: #64748b; font-size: 11.5px; font-family: 'Consolas', monospace; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -189,7 +191,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-list-item:hover { background: #0f172a; }"
       "window.nui-dark .nui-list-item-selected { background: #0f172a; border-color: #0369a1; border-left-color: #0369a1; }"
       "window.nui-dark .nui-list-item-title { color: #e2e8f0; }"
-      "window.nui-dark .nui-list-item-sub { color: #94a3b8; }";
+      "window.nui-dark .nui-list-item-sub { color: #94a3b8; }"
+      "window.nui-dark .nui-pagination { background: #0f172a; border-color: #1e293b; }"
+      "window.nui-dark .nui-pagination-info { color: #94a3b8; }";
   return CSS;
 }
 
@@ -804,6 +808,32 @@ inline GtkWidget *make_list_item(
     gtk_box_pack_end(GTK_BOX(row), bdg, FALSE, FALSE, 0);
   }
   return row;
+}
+
+inline GtkWidget *make_pagination(
+    const char *info_text,
+    bool can_prev,
+    bool can_next,
+    GtkWidget **out_prev_btn = nullptr,
+    GtkWidget **out_next_btn = nullptr) {
+  GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  gtk_style_context_add_class(gtk_widget_get_style_context(bar), "nui-pagination");
+
+  GtkWidget *info = gtk_label_new(info_text ? info_text : "");
+  gtk_widget_set_halign(info, GTK_ALIGN_START);
+  gtk_style_context_add_class(gtk_widget_get_style_context(info), "nui-pagination-info");
+  gtk_box_pack_start(GTK_BOX(bar), info, TRUE, TRUE, 0);
+
+  GtkWidget *prev = make_button("Prev", NUI_BTN_SECONDARY);
+  gtk_widget_set_sensitive(prev, can_prev ? TRUE : FALSE);
+  GtkWidget *next = make_button("Next", NUI_BTN_SECONDARY);
+  gtk_widget_set_sensitive(next, can_next ? TRUE : FALSE);
+  gtk_box_pack_end(GTK_BOX(bar), next, FALSE, FALSE, 0);
+  gtk_box_pack_end(GTK_BOX(bar), prev, FALSE, FALSE, 0);
+
+  if (out_prev_btn) *out_prev_btn = prev;
+  if (out_next_btn) *out_next_btn = next;
+  return bar;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

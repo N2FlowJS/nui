@@ -520,6 +520,35 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(liStatic.className, "nui-list-item");
   assert.strictEqual(liStatic.children.length, 1);
   assert.strictEqual(liStatic.children[0].children[0].textContent, "Static Row");
+
+  let pagedDir = "";
+  const pg = NUI.createPagination({
+    page: 2,
+    totalPages: 5,
+    onPrev() {
+      pagedDir = "prev";
+    },
+    onNext() {
+      pagedDir = "next";
+    },
+  });
+  assert.strictEqual(pg.tagName, "NAV");
+  assert.strictEqual(pg.className, "nui-pagination");
+  assert.strictEqual(pg.getAttribute("aria-label"), "Pagination");
+  assert.strictEqual(pg.children[0].className, "nui-pagination-info");
+  assert.strictEqual(pg.children[0].textContent, "Page 2 of 5");
+  const pgBtns = pg.children[1].children;
+  assert.strictEqual(pgBtns[0].disabled, undefined);
+  assert.strictEqual(pgBtns[1].disabled, undefined);
+  pgBtns[0].onclick();
+  assert.strictEqual(pagedDir, "prev");
+  pgBtns[1].onclick();
+  assert.strictEqual(pagedDir, "next");
+
+  const pgEnd = NUI.createPagination({ info: "Showing <1-20>", page: 1, totalPages: 1 });
+  assert.strictEqual(pgEnd.children[0].textContent, "Showing <1-20>");
+  assert.strictEqual(pgEnd.children[1].children[0].disabled, true);
+  assert.strictEqual(pgEnd.children[1].children[1].disabled, true);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

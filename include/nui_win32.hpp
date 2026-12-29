@@ -939,6 +939,33 @@ inline void draw_list_item(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_pagination(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *info_text,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface_muted);
+  HBRUSH br_bd = CreateSolidBrush(p.border);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  if (info_text && info_text[0] != L'\0' && (rc.right - rc.left) > 32) {
+    const int old_bk = SetBkMode(hdc, TRANSPARENT);
+    HFONT font = theme.font_mono ? theme.font_mono : theme.font_ui;
+    HFONT old_font = font ? reinterpret_cast<HFONT>(SelectObject(hdc, font)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+    RECT trc = {rc.left + 12, rc.top, rc.right - 12, rc.bottom};
+    DrawTextW(hdc, info_text, -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

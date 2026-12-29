@@ -767,3 +767,48 @@ export function NuiListItem({
   }
   return <div className={cls}>{body}</div>;
 }
+
+export function NuiPagination({
+  info,
+  page = 1,
+  totalPages = 1,
+  hasPrev,
+  hasNext,
+  prevLabel = "Prev",
+  nextLabel = "Next",
+  onPrev,
+  onNext,
+  className = "",
+}: {
+  info?: React.ReactNode;
+  page?: number;
+  totalPages?: number;
+  hasPrev?: boolean;
+  hasNext?: boolean;
+  prevLabel?: React.ReactNode;
+  nextLabel?: React.ReactNode;
+  onPrev?: () => void;
+  onNext?: () => void;
+  className?: string;
+}) {
+  const safePage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+  const safeTotal = Number.isFinite(totalPages) ? Math.max(1, Math.floor(totalPages)) : 1;
+  const canPrev = typeof hasPrev === "boolean" ? hasPrev : safePage > 1;
+  const canNext = typeof hasNext === "boolean" ? hasNext : safePage < safeTotal;
+
+  return (
+    <nav className={`nui-pagination ${className}`.trim()} aria-label="Pagination">
+      <span className="nui-pagination-info">
+        {info ?? `Page ${safePage} of ${safeTotal}`}
+      </span>
+      <div className="nui-pagination-actions">
+        <NuiButton variant="secondary" disabled={!canPrev} onClick={onPrev}>
+          {prevLabel}
+        </NuiButton>
+        <NuiButton variant="secondary" disabled={!canNext} onClick={onNext}>
+          {nextLabel}
+        </NuiButton>
+      </div>
+    </nav>
+  );
+}

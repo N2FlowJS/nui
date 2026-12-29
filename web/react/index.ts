@@ -35,6 +35,7 @@ export {
   NuiDivider,
   NuiToolbar,
   NuiListItem,
+  NuiPagination,
 } from "./components";
 
 export {

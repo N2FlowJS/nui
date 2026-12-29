@@ -147,6 +147,7 @@ import {
   NuiDivider,
   NuiToolbar,
   NuiListItem,
+  NuiPagination,
 } from "nui/web/react";
 
 export function App() {
