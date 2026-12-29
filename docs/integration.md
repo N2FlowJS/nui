@@ -32,7 +32,8 @@ GtkWidget *alert  = nui::gtk3::make_alert("Index Synced", "HNSW checkpoint verif
 GtkWidget *header = nui::gtk3::make_header("nhub", "N2FlowJS Hub & Updater", badge);
 GtkWidget *kpi    = nui::gtk3::make_kpi_card("Managed Apps", "2");
 GtkWidget *prog   = nui::gtk3::make_progress_bar("Cache Hit Rate", 82.0);
-GtkWidget *btn    = nui::gtk3::make_secondary_button("Refresh");
+GtkWidget *btn    = nui::gtk3::make_button("Refresh", NUI_BTN_SECONDARY);
+GtkWidget *del    = nui::gtk3::make_danger_button("Reset");
 nui::gtk3::KvEntry kv_rows[] = {{"HOST", "127.0.0.1"}, {"PORT", "1307"}};
 GtkWidget *kv     = nui::gtk3::make_kv_grid(kv_rows, 2, 2);
 const char *tabs[] = {"Overview", "Collections"};
@@ -69,6 +70,7 @@ nui::win32::draw_alert(hdc, alert_rc, L"Index Synced", L"HNSW checkpoint verifie
 nui::win32::draw_empty_state(hdc, empty_rc, L"No results", L"Try another query.", theme);
 nui::win32::draw_select_box(hdc, sel_rc, L"MODE", L"Hybrid (RRF)", theme);
 nui::win32::draw_checkbox(hdc, chk_rc, L"Exact Cache", true, theme);
+nui::win32::draw_button(hdc, btn_rc, L"Save", NUI_BTN_PRIMARY, theme);
 nui::win32::draw_textarea_box(hdc, ta_rc, L"PAYLOAD", L"{\"query\":\"nbase\"}", theme);
 nui::win32::draw_code_block(hdc, code_rc, L"SHA-256", L"e3b0c44298fc1c149afbf4c8996fb924", theme);
 const wchar_t *tabs[] = {L"Overview", L"Apps"};
@@ -94,6 +96,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createEmptyState("No records", "Insert vectors to start"));
   document.body.appendChild(NUI.createSelect(["bm25", "hybrid"], { value: "hybrid", ariaLabel: "Mode" }));
   document.body.appendChild(NUI.createCheckbox("Exact Cache", { checked: true, description: "Fast lookup" }));
+  document.body.appendChild(NUI.createButton("Delete Index", { variant: "danger" }));
   document.body.appendChild(NUI.createField("Payload", NUI.createTextarea({ rows: 4, value: '{"nbase":1307}', ariaLabel: "Payload" })));
   document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
   document.body.appendChild(NUI.createTabs([{ id: "overview", label: "Overview" }, { id: "apps", label: "Apps", badge: "2" }], { activeId: "overview" }));

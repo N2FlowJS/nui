@@ -712,6 +712,54 @@ inline void draw_checkbox(
   }
 }
 
+inline void draw_button(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    nui_button_variant_t variant,
+    const Win32Theme &theme,
+    bool disabled = false) {
+  const Palette &p = theme.palette;
+  COLORREF bg = p.surface;
+  COLORREF bd = p.border_strong;
+  COLORREF tx = p.text;
+  bool bold = false;
+
+  if (variant == NUI_BTN_PRIMARY) {
+    bg = disabled ? p.surface_muted : p.primary;
+    bd = disabled ? p.border_strong : p.primary;
+    tx = disabled ? p.text_muted : p.primary_text;
+    bold = true;
+  } else if (variant == NUI_BTN_DANGER) {
+    bg = disabled ? p.surface_muted : p.err_bg;
+    bd = disabled ? p.border_strong : p.err_border;
+    tx = disabled ? p.text_muted : p.err_text;
+    bold = true;
+  } else if (disabled) {
+    bg = p.surface_muted;
+    bd = p.border;
+    tx = p.text_muted;
+  }
+
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HBRUSH br_bd = CreateSolidBrush(bd);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT pref_font = bold ? theme.font_bold : theme.font_ui;
+  HFONT old_font = pref_font ? reinterpret_cast<HFONT>(SelectObject(hdc, pref_font)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, tx);
+  RECT inner = {rc.left + 8, rc.top, rc.right - 8, rc.bottom};
+  DrawTextW(hdc, label ? label : L"", -1, &inner,
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

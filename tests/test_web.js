@@ -399,6 +399,38 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(taMin.tagName, "TEXTAREA");
   assert.strictEqual(taMin.className, "nui-textarea");
   assert.strictEqual(taMin.getAttribute("rows"), null);
+
+  let btnClicks = 0;
+  const btnPrimary = NUI.createButton("Save <b>Now</b>", {
+    variant: "primary",
+    id: "btn-save",
+    ariaLabel: "Save settings",
+    onClick() {
+      btnClicks += 1;
+    },
+  });
+  assert.strictEqual(btnPrimary.tagName, "BUTTON");
+  assert.strictEqual(btnPrimary.type, "button");
+  assert.strictEqual(btnPrimary.className, "nui-btn nui-btn-primary");
+  assert.strictEqual(btnPrimary.textContent, "Save <b>Now</b>");
+  assert.strictEqual(btnPrimary.id, "btn-save");
+  assert.strictEqual(btnPrimary.getAttribute("aria-label"), "Save settings");
+  btnPrimary.onclick();
+  assert.strictEqual(btnClicks, 1);
+
+  const btnDanger = NUI.createButton("Purge", {
+    variant: "danger",
+    type: "submit",
+    disabled: true,
+  });
+  assert.strictEqual(btnDanger.className, "nui-btn nui-btn-danger");
+  assert.strictEqual(btnDanger.type, "submit");
+  assert.strictEqual(btnDanger.disabled, true);
+
+  const btnSec = NUI.createButton(null);
+  assert.strictEqual(btnSec.className, "nui-btn nui-btn-secondary");
+  assert.strictEqual(btnSec.type, "button");
+  assert.strictEqual(btnSec.textContent, "");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

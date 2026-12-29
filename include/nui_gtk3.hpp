@@ -84,6 +84,10 @@ inline const char *studio_css_stylesheet() {
       ".nui-empty-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
       ".nui-empty-desc { color: #64748b; font-size: 12px; }"
       ".nui-label { color: #64748b; font-size: 11px; font-weight: 700; }"
+      "button.nui-btn { background: #ffffff; background-image: none; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 12px; font-size: 12px; font-weight: 600; }"
+      "button.nui-btn-primary { background: #0b3c78; background-image: none; color: #ffffff; border: 1px solid #0b3c78; border-radius: 4px; padding: 5px 12px; font-size: 12px; font-weight: 700; }"
+      "button.nui-btn-danger { background: #fef2f2; background-image: none; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 4px; padding: 5px 12px; font-size: 12px; font-weight: 700; }"
+      "button.nui-btn:disabled, button.nui-btn-primary:disabled, button.nui-btn-danger:disabled { opacity: 0.55; }"
       "entry.nui-input { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; }"
       "entry.nui-input:focus { border-color: #0b3c78; }"
       "combobox.nui-select button { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 4px; }"
@@ -134,6 +138,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-empty-title { color: #e2e8f0; }"
       "window.nui-dark .nui-empty-desc { color: #94a3b8; }"
       "window.nui-dark .nui-label { color: #94a3b8; }"
+      "window.nui-dark button.nui-btn { background: #111827; color: #e2e8f0; border-color: #334155; }"
+      "window.nui-dark button.nui-btn-primary { background: #0369a1; color: #ffffff; border-color: #0369a1; }"
+      "window.nui-dark button.nui-btn-danger { background: #450a0a; color: #fca5a5; border-color: #dc2626; }"
       "window.nui-dark entry.nui-input { background: #111827; color: #e2e8f0; border-color: #334155; }"
       "window.nui-dark entry.nui-input:focus { border-color: #0369a1; }"
       "window.nui-dark combobox.nui-select button { background: #111827; color: #e2e8f0; border-color: #334155; }"
@@ -287,6 +294,28 @@ inline GtkWidget *make_secondary_button(const char *label) {
   GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
   gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn");
   return btn;
+}
+
+inline GtkWidget *make_danger_button(const char *label) {
+  GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
+  GtkStyleContext *ctx = gtk_widget_get_style_context(btn);
+  gtk_style_context_add_class(ctx, "nui-btn");
+  gtk_style_context_add_class(ctx, "nui-btn-danger");
+  return btn;
+}
+
+inline GtkWidget *make_button(
+    const char *label,
+    nui_button_variant_t variant = NUI_BTN_SECONDARY) {
+  if (variant == NUI_BTN_PRIMARY) {
+    GtkWidget *btn = make_primary_button(label);
+    gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn");
+    return btn;
+  }
+  if (variant == NUI_BTN_DANGER) {
+    return make_danger_button(label);
+  }
+  return make_secondary_button(label);
 }
 
 inline GtkWidget *make_tab_button(

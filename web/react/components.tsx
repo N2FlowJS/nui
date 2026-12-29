@@ -119,18 +119,23 @@ export function NuiBadge({
   return <span className={`${toneClass} ${className}`.trim()}>{children}</span>;
 }
 
+export type NuiButtonVariant = "primary" | "secondary" | "danger";
+
 export function NuiButton({
   variant = "secondary",
   type = "button",
   className = "",
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary";
+  variant?: NuiButtonVariant;
 }) {
-  const cls =
+  const variantCls =
     variant === "primary"
-      ? `nui-btn nui-btn-primary ${className}`.trim()
-      : `nui-btn ${className}`.trim();
+      ? "nui-btn nui-btn-primary"
+      : variant === "danger"
+        ? "nui-btn nui-btn-danger"
+        : "nui-btn nui-btn-secondary";
+  const cls = `${variantCls} ${className}`.trim();
   return <button type={type} className={cls} {...props} />;
 }
 

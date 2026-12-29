@@ -48,6 +48,10 @@ int main(void) {
     fprintf(stderr, "Unexpected nui_tone_t enum values\n");
     return 1;
   }
+  if (NUI_BTN_SECONDARY != 0 || NUI_BTN_PRIMARY != 1 || NUI_BTN_DANGER != 2) {
+    fprintf(stderr, "Unexpected nui_button_variant_t enum values\n");
+    return 1;
+  }
   printf("nui C11 tokens test passed\n");
   return 0;
 }

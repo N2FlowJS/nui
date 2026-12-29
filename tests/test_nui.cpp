@@ -295,6 +295,16 @@ int main() {
   CHECK(gtk_comp.find("get_textarea_text") != std::string::npos);
   CHECK(win_comp.find("draw_checkbox") != std::string::npos);
   CHECK(win_comp.find("draw_textarea_box") != std::string::npos);
+  CHECK(win_comp.find("draw_button") != std::string::npos);
+  CHECK(css.find(".nui-btn-secondary") != std::string::npos);
+  CHECK(css.find(".nui-btn-danger") != std::string::npos);
+  CHECK(css.find(".nui-btn:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-btn:disabled") != std::string::npos);
+  CHECK(gtk_comp.find("button.nui-btn-danger") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark button.nui-btn-danger") != std::string::npos);
+  CHECK(gtk_comp.find("make_danger_button") != std::string::npos);
+  CHECK(gtk_comp.find("make_button") != std::string::npos);
+  CHECK(web_js.find("createButton") != std::string::npos);
   CHECK(web_js.find("createCheckbox") != std::string::npos);
   CHECK(web_js.find("createTextarea") != std::string::npos);
   CHECK(css.find(".nui-kv-grid") != std::string::npos);

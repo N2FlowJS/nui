@@ -500,6 +500,34 @@
     return wrap;
   }
 
+  function createButton(label, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var btn = document.createElement("button");
+    var t = o.type === "submit" || o.type === "reset" ? o.type : "button";
+    btn.type = t;
+    if (o.variant === "primary") {
+      btn.className = "nui-btn nui-btn-primary";
+    } else if (o.variant === "danger") {
+      btn.className = "nui-btn nui-btn-danger";
+    } else {
+      btn.className = "nui-btn nui-btn-secondary";
+    }
+    btn.textContent = label == null ? "" : String(label);
+    if (o.id != null && String(o.id) !== "") {
+      btn.id = String(o.id);
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      btn.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.disabled === true) {
+      btn.disabled = true;
+    }
+    if (typeof o.onClick === "function") {
+      btn.onclick = o.onClick;
+    }
+    return btn;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -507,6 +535,7 @@
     createStripe: createStripe,
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
+    createButton: createButton,
     createToast: createToast,
     createAlert: createAlert,
     createEmptyState: createEmptyState,

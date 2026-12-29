@@ -13,6 +13,7 @@ export {
   NuiCard,
   NuiKpiCard,
   NuiBadge,
+  type NuiButtonVariant,
   NuiButton,
   NuiProgressBar,
   NuiThemeToggle,

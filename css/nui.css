@@ -60,6 +60,7 @@
 .nui-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   background: var(--nui-surface);
   color: var(--nui-text);
@@ -67,13 +68,36 @@
   border-radius: 4px;
   padding: 6px 12px;
   font: 600 12px/1.2 var(--nui-font-sans);
+  text-decoration: none;
   cursor: pointer;
+}
+
+.nui-btn:focus-visible {
+  outline: 2px solid var(--nui-primary);
+  outline-offset: 2px;
+}
+
+.nui-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nui-btn-secondary {
+  background: var(--nui-surface);
+  color: var(--nui-text);
+  border-color: var(--nui-border-strong);
 }
 
 .nui-btn-primary {
   background: var(--nui-primary);
   color: var(--nui-primary-text);
   border-color: var(--nui-primary);
+}
+
+.nui-btn-danger {
+  background: var(--nui-err-bg);
+  color: var(--nui-err-text);
+  border-color: var(--nui-err-border);
 }
 
 .nui-badge-ok {

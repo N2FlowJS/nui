@@ -21,6 +21,12 @@ typedef enum nui_tone {
   NUI_TONE_NEUTRAL = 2
 } nui_tone_t;
 
+typedef enum nui_button_variant {
+  NUI_BTN_SECONDARY = 0,
+  NUI_BTN_PRIMARY = 1,
+  NUI_BTN_DANGER = 2
+} nui_button_variant_t;
+
 typedef struct nui_rgb {
   uint8_t r;
   uint8_t g;
