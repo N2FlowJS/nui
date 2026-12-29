@@ -868,3 +868,65 @@ export function NuiSearchInput({
     </NuiField>
   );
 }
+
+export interface NuiChipItem {
+  id: string;
+  label: React.ReactNode;
+  count?: React.ReactNode;
+  disabled?: boolean;
+}
+
+export function NuiChip({
+  active = false,
+  count,
+  type = "button",
+  className = "",
+  children,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  active?: boolean;
+  count?: React.ReactNode;
+}) {
+  const cls = ["nui-chip", active ? "nui-chip-active" : "", className].filter(Boolean).join(" ");
+  return (
+    <button
+      type={type}
+      className={cls}
+      aria-pressed={active ? "true" : "false"}
+      {...props}
+    >
+      <span>{children}</span>
+      {count != null && count !== "" && <span className="nui-chip-count">{count}</span>}
+    </button>
+  );
+}
+
+export function NuiChipGroup({
+  items,
+  activeId,
+  onChange,
+  ariaLabel = "Filters",
+  className = "",
+}: {
+  items: NuiChipItem[];
+  activeId: string;
+  onChange: (id: string) => void;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`nui-chip-group ${className}`.trim()} role="group" aria-label={ariaLabel}>
+      {items.map((item) => (
+        <NuiChip
+          key={item.id}
+          active={item.id === activeId}
+          count={item.count}
+          disabled={item.disabled}
+          onClick={() => onChange(item.id)}
+        >
+          {item.label}
+        </NuiChip>
+      ))}
+    </div>
+  );
+}

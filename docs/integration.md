@@ -53,6 +53,10 @@ GtkWidget *exact  = nui::gtk3::make_checkbox("Exact Cache", true);
 GtkWidget *prompt_tv = nullptr;
 GtkWidget *prompt = nui::gtk3::make_field("Prompt", nui::gtk3::make_textarea("{\n  \"query\": \"nbase\"\n}", true, 84, &prompt_tv));
 GtkWidget *search = nui::gtk3::make_search_input("Filter records...");
+const char *chips[] = {"All", "HNSW", "BM25"};
+std::vector<GtkWidget *> chip_btns;
+GtkWidget *cgrp   = nui::gtk3::make_chip_group(chips, 3, 0, &chip_btns);
+nui::gtk3::set_active_chip(chip_btns.data(), chip_btns.size(), 1);
 bool ok = nui::gtk3::confirm_dialog(GTK_WINDOW(window), "Reset Cache", "Purge exact & semantic cache entries?", "Purge", true);
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
@@ -91,6 +95,7 @@ nui::win32::draw_divider(hdc, div_rc, theme, L"DIAGNOSTICS");
 nui::win32::draw_toolbar(hdc, tb_rc, theme, L"ACTIONS");
 nui::win32::draw_modal_panel(hdc, modal_rc, L"Reset Cache", L"Purge all cached records?", theme, true);
 nui::win32::draw_search_box(hdc, search_rc, L"Filter records...", L"cosine", theme);
+nui::win32::draw_chip(hdc, chip_rc, L"HNSW", true, theme, L"12");
 bool ok = nui::win32::confirm_dialog(hwnd, L"Reset Cache", L"Purge all cached records?", true);
 theme.destroy();
 ```
@@ -122,6 +127,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createToolbar([NUI.createButton("Refresh")], [NUI.createButton("Save", { variant: "primary" })]));
   document.body.appendChild(NUI.createModal("Reset Cache", { body: "Purge entries?", danger: true, footer: [NUI.createButton("Cancel"), NUI.createButton("Purge", { variant: "danger" })] }));
   document.body.appendChild(NUI.createSearchInput({ placeholder: "Filter apps...", ariaLabel: "Search" }));
+  document.body.appendChild(NUI.createChipGroup([{ id: "all", label: "All", count: 3 }, { id: "hnsw", label: "HNSW" }], { activeId: "all" }));
 </script>
 ```
 
@@ -159,6 +165,8 @@ import {
   NuiListItem,
   NuiPagination,
   NuiSearchInput,
+  NuiChip,
+  NuiChipGroup,
 } from "nui/web/react";
 
 export function App() {
@@ -189,7 +197,7 @@ export function App() {
 
 Use `nui_palette_light()` / `nui_palette_dark()` anywhere you need exact RGB parity with `tokens/colors.json`.
 
-## 6. Verified WCAG 2.1 AA Contrast (14/14 Pairs >= 4.5:1)
+## 6. Verified WCAG 2.1 AA Contrast (16/16 Pairs >= 4.5:1)
 
 All foreground/background token pairs verified by `nui_tokens_parity`:
 
@@ -201,4 +209,5 @@ All foreground/background token pairs verified by `nui_tokens_parity`:
 | `primary_text` / `primary` | 10.87:1 | 5.93:1 | 4.5:1 |
 | `accent_text` / `surface` | 10.87:1 | 10.64:1 | 4.5:1 |
 | `ok_text` / `ok_bg` | 5.21:1 | 6.38:1 | 4.5:1 |
+| `warn_text` / `warn_bg` | 6.84:1 | 10.39:1 | 4.5:1 |
 | `err_text` / `err_bg` | 5.91:1 | 8.51:1 | 4.5:1 |

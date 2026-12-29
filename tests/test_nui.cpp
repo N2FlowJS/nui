@@ -365,6 +365,17 @@ int main() {
   CHECK(css.find(".nui-kv-item") != std::string::npos);
   CHECK(css.find(".nui-progress-track") != std::string::npos);
   CHECK(css.find(".nui-progress-fill") != std::string::npos);
+  CHECK(css.find(".nui-chip-group") != std::string::npos);
+  CHECK(css.find(".nui-chip") != std::string::npos);
+  CHECK(css.find(".nui-chip-active") != std::string::npos);
+  CHECK(css.find(".nui-chip-count") != std::string::npos);
+  CHECK(gtk_comp.find("button.nui-chip") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark button.nui-chip") != std::string::npos);
+  CHECK(gtk_comp.find("make_chip") != std::string::npos);
+  CHECK(gtk_comp.find("make_chip_group") != std::string::npos);
+  CHECK(win_comp.find("draw_chip") != std::string::npos);
+  CHECK(web_js.find("createChip") != std::string::npos);
+  CHECK(web_js.find("createChipGroup") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

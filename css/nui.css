@@ -1137,6 +1137,57 @@
   gap: 6px;
 }
 
+.nui-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--nui-surface);
+  color: var(--nui-text);
+  border: 1px solid var(--nui-border-strong);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: 600 12px/1.2 var(--nui-font-sans);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.nui-chip:hover:not(:disabled) {
+  background: var(--nui-surface-muted);
+}
+
+.nui-chip:focus-visible {
+  outline: 2px solid var(--nui-primary);
+  outline-offset: 2px;
+}
+
+.nui-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nui-chip-active {
+  background: var(--nui-primary);
+  border-color: var(--nui-primary);
+  color: var(--nui-primary-text);
+  font-weight: 700;
+}
+
+.nui-chip-active:hover:not(:disabled) {
+  background: var(--nui-primary);
+}
+
+.nui-chip-count {
+  font: 700 10.5px/1 var(--nui-font-mono);
+  opacity: 0.85;
+}
+
 @media (max-width: 640px) {
   .nui-card {
     padding: 12px;
@@ -1194,5 +1245,10 @@
   .nui-search-clear {
     min-width: 32px;
     min-height: 32px;
+  }
+
+  .nui-chip {
+    min-height: 36px;
+    padding: 6px 12px;
   }
 }

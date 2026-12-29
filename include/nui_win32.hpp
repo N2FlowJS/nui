@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cwchar>
+#include <string>
 
 namespace nui::win32 {
 
@@ -1117,6 +1118,51 @@ inline void draw_search_box(
     DrawTextW(hdc, L"\x00D7", -1, &crc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
   }
 
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
+inline void draw_chip(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    bool active,
+    const Win32Theme &theme,
+    const wchar_t *count_text = nullptr,
+    bool disabled = false) {
+  const Palette &p = theme.palette;
+  COLORREF bg = disabled ? p.surface_muted : (active ? p.primary : p.surface);
+  COLORREF bd = disabled ? p.border : (active ? p.primary : p.border_strong);
+  COLORREF tx = disabled ? p.text_muted : (active ? p.primary_text : p.text);
+
+  const int h = rc.bottom - rc.top;
+  const int rad = (h > 4) ? ((h < 22) ? h : 22) : 4;
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HPEN pen_bd = CreatePen(PS_SOLID, 1, bd);
+  HGDIOBJ old_br = SelectObject(hdc, br_fill);
+  HGDIOBJ old_pen = SelectObject(hdc, pen_bd);
+  RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, rad, rad);
+  SelectObject(hdc, old_pen);
+  SelectObject(hdc, old_br);
+  DeleteObject(pen_bd);
+  DeleteObject(br_fill);
+
+  std::wstring txt = label ? label : L"";
+  if (count_text && count_text[0] != L'\0') {
+    txt += L" (";
+    txt += count_text;
+    txt += L")";
+  }
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT pick_font = (active && theme.font_bold) ? theme.font_bold : theme.font_ui;
+  HFONT old_font = pick_font ? reinterpret_cast<HFONT>(SelectObject(hdc, pick_font)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, tx);
+  RECT inner = {rc.left + 8, rc.top + 1, rc.right - 8, rc.bottom - 1};
+  if (inner.right > inner.left) {
+    DrawTextW(hdc, txt.c_str(), -1, &inner,
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
   SetBkMode(hdc, old_bk);
   SetTextColor(hdc, old_tx);
   if (old_font) SelectObject(hdc, old_font);

@@ -645,6 +645,52 @@ const src = fs.readFileSync(srcPath, "utf8");
   const wAlert = NUI.createAlert("WAL Uncheckpointed", "Run checkpoint soon.", "warn");
   assert.strictEqual(wAlert.className, "nui-alert nui-alert-warn");
   assert.strictEqual(wAlert.getAttribute("role"), "status");
+
+  let chipClicks = 0;
+  const chip = NUI.createChip("BM25 <tag>", {
+    active: true,
+    count: 12,
+    id: "chip-bm25",
+    ariaLabel: "Filter BM25",
+    onClick() {
+      chipClicks += 1;
+    },
+  });
+  assert.strictEqual(chip.tagName, "BUTTON");
+  assert.strictEqual(chip.type, "button");
+  assert.strictEqual(chip.className, "nui-chip nui-chip-active");
+  assert.strictEqual(chip.getAttribute("aria-pressed"), "true");
+  assert.strictEqual(chip.children[0].textContent, "BM25 <tag>");
+  assert.strictEqual(chip.children[1].className, "nui-chip-count");
+  assert.strictEqual(chip.children[1].textContent, "12");
+  chip.onclick();
+  assert.strictEqual(chipClicks, 1);
+
+  const chipGroupSel = [];
+  const cg = NUI.createChipGroup(
+    [
+      { id: "all", label: "All", count: 4 },
+      { id: "running", label: "Running", count: 2 },
+    ],
+    {
+      activeId: "all",
+      ariaLabel: "App filter",
+      onChange(id, idx) {
+        chipGroupSel.push(`${id}:${idx}`);
+      },
+    }
+  );
+  assert.strictEqual(cg.className, "nui-chip-group");
+  assert.strictEqual(cg.getAttribute("role"), "group");
+  assert.strictEqual(cg.children.length, 2);
+  assert.strictEqual(cg.children[0].getAttribute("aria-pressed"), "true");
+  assert.strictEqual(cg.children[1].getAttribute("aria-pressed"), "false");
+  cg.children[1].onclick();
+  assert.strictEqual(cg.children[0].className, "nui-chip");
+  assert.strictEqual(cg.children[0].getAttribute("aria-pressed"), "false");
+  assert.strictEqual(cg.children[1].className, "nui-chip nui-chip-active");
+  assert.strictEqual(cg.children[1].getAttribute("aria-pressed"), "true");
+  assert.deepStrictEqual(chipGroupSel, ["running:1"]);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

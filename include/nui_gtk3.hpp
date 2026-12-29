@@ -129,6 +129,12 @@ inline const char *studio_css_stylesheet() {
       ".nui-list-item-selected { background: #f8fafc; border-color: #0b3c78; border-left: 3px solid #0b3c78; }"
       ".nui-list-item-title { color: #1e293b; font-size: 13px; font-weight: 700; }"
       ".nui-list-item-sub { color: #64748b; font-size: 11.5px; }"
+      ".nui-chip-group { padding: 2px 0; }"
+      "button.nui-chip { background: #ffffff; background-image: none; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; }"
+      "button.nui-chip:hover { background: #f8fafc; }"
+      "button.nui-chip-active { background: #0b3c78; background-image: none; color: #ffffff; border-color: #0b3c78; font-weight: 700; }"
+      "button.nui-chip-active:hover { background: #0b3c78; }"
+      "button.nui-chip-active label { color: #ffffff; }"
       ".nui-pagination { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; padding: 6px 10px; }"
       ".nui-pagination-info { color: #64748b; font-size: 11.5px; font-family: 'Consolas', monospace; }"
       ".nui-modal { background: #ffffff; border: 1px solid #d5dce6; border-left: 4px solid #0b3c78; border-radius: 6px; }"
@@ -190,6 +196,11 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-tab-active { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
       "window.nui-dark .nui-tab-active:hover { background: #0369a1; }"
       "window.nui-dark .nui-tab-active label { color: #ffffff; }"
+      "window.nui-dark button.nui-chip { background: #111827; color: #e2e8f0; border-color: #334155; }"
+      "window.nui-dark button.nui-chip:hover { background: #1e293b; }"
+      "window.nui-dark button.nui-chip-active { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
+      "window.nui-dark button.nui-chip-active:hover { background: #0369a1; }"
+      "window.nui-dark button.nui-chip-active label { color: #ffffff; }"
       "window.nui-dark checkbutton.nui-check { color: #e2e8f0; }"
       "window.nui-dark checkbutton.nui-check check { background: #111827; border-color: #334155; }"
       "window.nui-dark checkbutton.nui-check check:checked { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
@@ -948,6 +959,56 @@ inline bool confirm_dialog(
   const gint resp = gtk_dialog_run(GTK_DIALOG(dlg));
   gtk_widget_destroy(dlg);
   return resp == GTK_RESPONSE_ACCEPT;
+}
+
+inline GtkWidget *make_chip(
+    const char *label,
+    bool active = false,
+    const char *count_text = nullptr) {
+  std::string text = (label && label[0] != '\0') ? label : "";
+  if (count_text && count_text[0] != '\0') {
+    text += "  (";
+    text += count_text;
+    text += ")";
+  }
+  GtkWidget *btn = gtk_button_new_with_label(text.c_str());
+  GtkStyleContext *ctx = gtk_widget_get_style_context(btn);
+  gtk_style_context_add_class(ctx, "nui-chip");
+  if (active) gtk_style_context_add_class(ctx, "nui-chip-active");
+  return btn;
+}
+
+inline void set_chip_active(GtkWidget *chip, bool active) {
+  if (!chip) return;
+  GtkStyleContext *ctx = gtk_widget_get_style_context(chip);
+  if (active) {
+    gtk_style_context_add_class(ctx, "nui-chip-active");
+  } else {
+    gtk_style_context_remove_class(ctx, "nui-chip-active");
+  }
+}
+
+inline void set_active_chip(GtkWidget *const *chips, size_t count, size_t active_idx) {
+  if (!chips) return;
+  for (size_t i = 0U; i < count; i++) {
+    set_chip_active(chips[i], i == active_idx);
+  }
+}
+
+inline GtkWidget *make_chip_group(
+    const char *const *labels,
+    size_t count,
+    size_t active_idx = 0U,
+    std::vector<GtkWidget *> *out_chips = nullptr) {
+  GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_style_context_add_class(gtk_widget_get_style_context(bar), "nui-chip-group");
+  if (out_chips) out_chips->clear();
+  for (size_t i = 0U; i < count; i++) {
+    GtkWidget *chip = make_chip((labels && labels[i]) ? labels[i] : "", i == active_idx);
+    gtk_box_pack_start(GTK_BOX(bar), chip, FALSE, FALSE, 0);
+    if (out_chips) out_chips->push_back(chip);
+  }
+  return bar;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

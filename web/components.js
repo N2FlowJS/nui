@@ -850,6 +850,77 @@
     return backdrop;
   }
 
+  function createChip(label, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var active = o.active === true;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = active ? "nui-chip nui-chip-active" : "nui-chip";
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    if (o.id != null && String(o.id) !== "") {
+      btn.id = String(o.id);
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      btn.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.disabled === true) {
+      btn.disabled = true;
+    }
+    var textEl = document.createElement("span");
+    textEl.textContent = label == null ? "" : String(label);
+    btn.appendChild(textEl);
+    if (o.count != null && String(o.count) !== "") {
+      var cntEl = document.createElement("span");
+      cntEl.className = "nui-chip-count";
+      cntEl.textContent = String(o.count);
+      btn.appendChild(cntEl);
+    }
+    if (typeof o.onClick === "function") {
+      btn.onclick = o.onClick;
+    }
+    return btn;
+  }
+
+  function createChipGroup(items, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var list = Array.isArray(items) ? items : [];
+    var activeId = o.activeId != null ? String(o.activeId) : (list[0] && list[0].id != null ? String(list[0].id) : "");
+
+    var group = document.createElement("div");
+    group.className = "nui-chip-group";
+    group.setAttribute("role", "group");
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      group.setAttribute("aria-label", String(o.ariaLabel));
+    }
+
+    var chipEls = [];
+    for (var i = 0; i < list.length; i++) {
+      (function (item, idx) {
+        var isObj = item && typeof item === "object";
+        var id = isObj && item.id != null ? String(item.id) : String(idx);
+        var lbl = isObj && item.label != null ? String(item.label) : String(item == null ? "" : item);
+        var chip = createChip(lbl, {
+          active: id === activeId,
+          count: isObj ? item.count : undefined,
+          disabled: isObj && item.disabled === true,
+          onClick: function () {
+            for (var j = 0; j < chipEls.length; j++) {
+              var on = j === idx;
+              chipEls[j].className = on ? "nui-chip nui-chip-active" : "nui-chip";
+              chipEls[j].setAttribute("aria-pressed", on ? "true" : "false");
+            }
+            if (typeof o.onChange === "function") {
+              o.onChange(id, idx, item);
+            }
+          }
+        });
+        chipEls.push(chip);
+        group.appendChild(chip);
+      })(list[i], i);
+    }
+    return group;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -858,6 +929,8 @@
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
     createButton: createButton,
+    createChip: createChip,
+    createChipGroup: createChipGroup,
     createDivider: createDivider,
     createToolbar: createToolbar,
     createListItem: createListItem,

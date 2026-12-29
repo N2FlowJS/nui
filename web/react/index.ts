@@ -38,6 +38,9 @@ export {
   NuiListItem,
   NuiPagination,
   NuiSearchInput,
+  type NuiChipItem,
+  NuiChip,
+  NuiChipGroup,
 } from "./components";
 
 export {
