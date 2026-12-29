@@ -93,6 +93,14 @@ inline const char *studio_css_stylesheet() {
       "textview.nui-code-pre, textview.nui-code-pre text { background: #f8fafc; color: #1e293b; font-family: 'Consolas', monospace; font-size: 12px; }"
       "progressbar.nui-progress trough { background: #d5dce6; border: none; border-radius: 4px; min-height: 8px; }"
       "progressbar.nui-progress progress { background: #0b3c78; border: none; border-radius: 4px; min-height: 8px; }"
+      ".nui-tabs { background: #ffffff; border-bottom: 1px solid #d5dce6; padding: 6px 20px; }"
+      ".nui-tab { background: #ffffff; background-image: none; border: 1px solid #d5dce6; border-radius: 4px; color: #1e293b; padding: 5px 14px; font-size: 12px; font-weight: 600; }"
+      ".nui-tab:hover { background: #f8fafc; }"
+      ".nui-tab label { color: #1e293b; }"
+      ".nui-tab-active { background: #0b3c78; background-image: none; border: 1px solid #0b3c78; color: #ffffff; font-weight: 700; }"
+      ".nui-tab-active:hover { background: #0b3c78; }"
+      ".nui-tab-active label { color: #ffffff; }"
+      ".nui-tab-badge { font-family: 'Consolas', monospace; font-size: 10px; font-weight: 700; opacity: 0.9; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -129,7 +137,14 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-code-title { color: #94a3b8; }"
       "window.nui-dark textview.nui-code-pre, window.nui-dark textview.nui-code-pre text { background: #0f172a; color: #e2e8f0; }"
       "window.nui-dark progressbar.nui-progress trough { background: #1e293b; }"
-      "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }";
+      "window.nui-dark progressbar.nui-progress progress { background: #0369a1; }"
+      "window.nui-dark .nui-tabs { background: #111827; border-bottom-color: #1e293b; }"
+      "window.nui-dark .nui-tab { background: #0f172a; border-color: #1e293b; color: #e2e8f0; }"
+      "window.nui-dark .nui-tab:hover { background: #1e293b; }"
+      "window.nui-dark .nui-tab label { color: #e2e8f0; }"
+      "window.nui-dark .nui-tab-active { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
+      "window.nui-dark .nui-tab-active:hover { background: #0369a1; }"
+      "window.nui-dark .nui-tab-active label { color: #ffffff; }";
   return CSS;
 }
 
@@ -262,6 +277,68 @@ inline GtkWidget *make_secondary_button(const char *label) {
   GtkWidget *btn = gtk_button_new_with_label(label ? label : "");
   gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn");
   return btn;
+}
+
+inline GtkWidget *make_tab_button(
+    const char *label,
+    bool active = false,
+    const char *badge = nullptr) {
+  GtkWidget *btn = nullptr;
+  if (badge && badge[0] != '\0') {
+    btn = gtk_button_new();
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    GtkWidget *lbl = gtk_label_new(label ? label : "");
+    GtkWidget *bdg = gtk_label_new(badge);
+    gtk_style_context_add_class(gtk_widget_get_style_context(bdg), "nui-tab-badge");
+    gtk_box_pack_start(GTK_BOX(row), lbl, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), bdg, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(btn), row);
+  } else {
+    btn = gtk_button_new_with_label(label ? label : "");
+  }
+  GtkStyleContext *ctx = gtk_widget_get_style_context(btn);
+  gtk_style_context_add_class(ctx, "nui-tab");
+  if (active) {
+    gtk_style_context_add_class(ctx, "nui-tab-active");
+  }
+  return btn;
+}
+
+inline GtkWidget *make_tabs(
+    const char *const *labels,
+    size_t count,
+    int active_index = 0,
+    std::vector<GtkWidget *> *out_buttons = nullptr) {
+  GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_style_context_add_class(gtk_widget_get_style_context(bar), "nui-tabs");
+  if (out_buttons) {
+    out_buttons->clear();
+  }
+  if (!labels) {
+    return bar;
+  }
+  for (size_t i = 0U; i < count; i++) {
+    bool is_active = (static_cast<int>(i) == active_index);
+    GtkWidget *btn = make_tab_button(labels[i] ? labels[i] : "", is_active);
+    gtk_box_pack_start(GTK_BOX(bar), btn, FALSE, FALSE, 0);
+    if (out_buttons) {
+      out_buttons->push_back(btn);
+    }
+  }
+  return bar;
+}
+
+inline void set_active_tab(GtkWidget *const *buttons, size_t count, int active_index) {
+  if (!buttons) return;
+  for (size_t i = 0U; i < count; i++) {
+    if (!buttons[i]) continue;
+    GtkStyleContext *ctx = gtk_widget_get_style_context(buttons[i]);
+    if (static_cast<int>(i) == active_index) {
+      gtk_style_context_add_class(ctx, "nui-tab-active");
+    } else {
+      gtk_style_context_remove_class(ctx, "nui-tab-active");
+    }
+  }
 }
 
 inline GtkWidget *make_input(const char *placeholder = nullptr, const char *initial_text = nullptr) {

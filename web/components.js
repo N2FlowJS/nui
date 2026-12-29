@@ -355,6 +355,75 @@
     return box;
   }
 
+  function createTabs(items, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var nav = document.createElement("nav");
+    nav.className = "nui-tabs";
+    nav.setAttribute("role", "tablist");
+    nav.setAttribute("aria-label", o.ariaLabel != null && String(o.ariaLabel) !== "" ? String(o.ariaLabel) : "Sections");
+
+    var list = Array.isArray(items) ? items : [];
+    var activeId = o.activeId != null ? String(o.activeId) : null;
+    var buttons = [];
+    var ids = [];
+
+    function selectIndex(idx) {
+      for (var j = 0; j < buttons.length; j++) {
+        var isActive = j === idx;
+        buttons[j].className = isActive ? "nui-tab nui-tab-active" : "nui-tab";
+        buttons[j].setAttribute("aria-selected", isActive ? "true" : "false");
+      }
+      if (typeof o.onChange === "function" && idx >= 0 && idx < ids.length) {
+        o.onChange(ids[idx], idx);
+      }
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var id = "";
+      var label = "";
+      var badge = null;
+      if (item && typeof item === "object") {
+        id = item.id != null ? String(item.id) : String(item.label != null ? item.label : i);
+        label = item.label != null ? String(item.label) : id;
+        badge = item.badge != null && String(item.badge) !== "" ? String(item.badge) : null;
+      } else {
+        id = item == null ? String(i) : String(item);
+        label = item == null ? "" : String(item);
+      }
+      var isInitialActive = activeId != null ? id === activeId : i === 0;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = isInitialActive ? "nui-tab nui-tab-active" : "nui-tab";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", isInitialActive ? "true" : "false");
+      btn.setAttribute("data-tab-id", id);
+
+      var lblSpan = document.createElement("span");
+      lblSpan.textContent = label;
+      btn.appendChild(lblSpan);
+
+      if (badge != null) {
+        var badgeSpan = document.createElement("span");
+        badgeSpan.className = "nui-tab-badge";
+        badgeSpan.textContent = badge;
+        btn.appendChild(badgeSpan);
+      }
+
+      (function (index) {
+        btn.onclick = function () {
+          selectIndex(index);
+        };
+      })(i);
+
+      buttons.push(btn);
+      ids.push(id);
+      nav.appendChild(btn);
+    }
+
+    return nav;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -369,6 +438,7 @@
     createField: createField,
     createSelect: createSelect,
     createCodeBlock: createCodeBlock,
+    createTabs: createTabs,
     createCard: createCard,
     createKpiCard: createKpiCard,
     createProgressBar: createProgressBar,

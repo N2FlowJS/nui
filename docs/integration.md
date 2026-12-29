@@ -35,6 +35,10 @@ GtkWidget *prog   = nui::gtk3::make_progress_bar("Cache Hit Rate", 82.0);
 GtkWidget *btn    = nui::gtk3::make_secondary_button("Refresh");
 nui::gtk3::KvEntry kv_rows[] = {{"HOST", "127.0.0.1"}, {"PORT", "1307"}};
 GtkWidget *kv     = nui::gtk3::make_kv_grid(kv_rows, 2, 2);
+const char *tabs[] = {"Overview", "Collections"};
+std::vector<GtkWidget *> tab_btns;
+GtkWidget *tabbar = nui::gtk3::make_tabs(tabs, 2, 0, &tab_btns);
+nui::gtk3::set_active_tab(tab_btns.data(), tab_btns.size(), 1);
 const char *modes[] = {"BM25", "Vector", "Hybrid"};
 GtkWidget *mode   = nui::gtk3::make_select(modes, 3, 2);
 nui::gtk3::set_dark_mode(window, is_dark);
@@ -62,6 +66,8 @@ nui::win32::draw_alert(hdc, alert_rc, L"Index Synced", L"HNSW checkpoint verifie
 nui::win32::draw_empty_state(hdc, empty_rc, L"No results", L"Try another query.", theme);
 nui::win32::draw_select_box(hdc, sel_rc, L"MODE", L"Hybrid (RRF)", theme);
 nui::win32::draw_code_block(hdc, code_rc, L"SHA-256", L"e3b0c44298fc1c149afbf4c8996fb924", theme);
+const wchar_t *tabs[] = {L"Overview", L"Apps"};
+nui::win32::draw_tab_strip(hdc, tabs_rc, tabs, 2, 0, theme);
 theme.destroy();
 ```
 
@@ -83,6 +89,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createEmptyState("No records", "Insert vectors to start"));
   document.body.appendChild(NUI.createSelect(["bm25", "hybrid"], { value: "hybrid", ariaLabel: "Mode" }));
   document.body.appendChild(NUI.createCodeBlock("mcp.json", '{"nbase":1307}'));
+  document.body.appendChild(NUI.createTabs([{ id: "overview", label: "Overview" }, { id: "apps", label: "Apps", badge: "2" }], { activeId: "overview" }));
 </script>
 ```
 

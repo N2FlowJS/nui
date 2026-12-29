@@ -238,6 +238,11 @@
   cursor: pointer;
 }
 
+.nui-tab:focus-visible {
+  outline: 2px solid var(--nui-primary);
+  outline-offset: 1px;
+}
+
 .nui-tab-active {
   background: var(--nui-primary);
   border-color: var(--nui-primary);
@@ -767,6 +772,11 @@
   .nui-btn {
     min-height: 40px;
     padding: 8px 14px;
+  }
+
+  .nui-tab {
+    min-height: 36px;
+    padding: 7px 12px;
   }
 
   .nui-input,

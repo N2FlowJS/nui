@@ -300,6 +300,45 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(alertFallback.children.length, 1);
   assert.strictEqual(alertFallback.children[0].children.length, 1);
   assert.strictEqual(alertFallback.children[0].children[0].textContent, "Idle");
+
+  let changedTo = null;
+  const tabs = NUI.createTabs(
+    [
+      "overview",
+      { id: "vectors", label: "Vectors <script>", badge: "42" },
+    ],
+    {
+      activeId: "vectors",
+      ariaLabel: "Studio Sections",
+      onChange(id, idx) {
+        changedTo = `${id}:${idx}`;
+      },
+    }
+  );
+  assert.strictEqual(tabs.tagName, "NAV");
+  assert.strictEqual(tabs.className, "nui-tabs");
+  assert.strictEqual(tabs.getAttribute("role"), "tablist");
+  assert.strictEqual(tabs.getAttribute("aria-label"), "Studio Sections");
+  assert.strictEqual(tabs.children.length, 2);
+  assert.strictEqual(tabs.children[0].className, "nui-tab");
+  assert.strictEqual(tabs.children[0].getAttribute("aria-selected"), "false");
+  assert.strictEqual(tabs.children[0].children[0].textContent, "overview");
+  assert.strictEqual(tabs.children[1].className, "nui-tab nui-tab-active");
+  assert.strictEqual(tabs.children[1].getAttribute("aria-selected"), "true");
+  assert.strictEqual(tabs.children[1].children[0].textContent, "Vectors <script>");
+  assert.strictEqual(tabs.children[1].children[1].className, "nui-tab-badge");
+  assert.strictEqual(tabs.children[1].children[1].textContent, "42");
+
+  tabs.children[0].onclick();
+  assert.strictEqual(changedTo, "overview:0");
+  assert.strictEqual(tabs.children[0].className, "nui-tab nui-tab-active");
+  assert.strictEqual(tabs.children[0].getAttribute("aria-selected"), "true");
+  assert.strictEqual(tabs.children[1].className, "nui-tab");
+  assert.strictEqual(tabs.children[1].getAttribute("aria-selected"), "false");
+
+  const emptyTabs = NUI.createTabs(null);
+  assert.strictEqual(emptyTabs.className, "nui-tabs");
+  assert.strictEqual(emptyTabs.children.length, 0);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

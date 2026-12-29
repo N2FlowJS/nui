@@ -542,6 +542,90 @@ inline void draw_alert(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_tab_item(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    bool active,
+    const Win32Theme &theme,
+    const wchar_t *badge = nullptr) {
+  const Palette &p = theme.palette;
+  COLORREF bg = active ? p.primary : p.surface_muted;
+  COLORREF bd = active ? p.primary : p.border;
+  COLORREF tx = active ? p.primary_text : p.text;
+
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HBRUSH br_bd = CreateSolidBrush(bd);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT pref_font = active ? theme.font_bold : theme.font_ui;
+  HFONT old_font = pref_font ? reinterpret_cast<HFONT>(SelectObject(hdc, pref_font)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, tx);
+
+  int w = rc.right - rc.left;
+  if (badge && badge[0] != L'\0' && w > 64) {
+    int badge_w = 34;
+    RECT l_rc = {rc.left + 8, rc.top, rc.right - badge_w - 4, rc.bottom};
+    DrawTextW(hdc, label ? label : L"", -1, &l_rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    if (theme.font_mono) SelectObject(hdc, theme.font_mono);
+    if (!active) SetTextColor(hdc, p.text_muted);
+    RECT b_rc = {rc.right - badge_w - 4, rc.top, rc.right - 6, rc.bottom};
+    DrawTextW(hdc, badge, -1, &b_rc, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+  } else {
+    RECT inner = {rc.left + 6, rc.top, rc.right - 6, rc.bottom};
+    DrawTextW(hdc, label ? label : L"", -1, &inner, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
+inline void draw_tab_strip(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *const *labels,
+    size_t count,
+    int active_index,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  HBRUSH br_fill = CreateSolidBrush(p.surface);
+  FillRect(hdc, &rc, br_fill);
+  DeleteObject(br_fill);
+
+  if (rc.bottom > rc.top) {
+    HBRUSH br_bd = CreateSolidBrush(p.border);
+    RECT line = {rc.left, rc.bottom - 1, rc.right, rc.bottom};
+    FillRect(hdc, &line, br_bd);
+    DeleteObject(br_bd);
+  }
+  if (!labels || count == 0U) return;
+
+  int pad_x = 12;
+  int pad_y = 6;
+  int gap = 6;
+  int avail_w = (rc.right - rc.left) - (pad_x * 2) - (static_cast<int>(count > 1U ? count - 1U : 0U) * gap);
+  int avail_h = (rc.bottom - rc.top) - (pad_y * 2);
+  if (avail_w <= 0 || avail_h <= 0) return;
+
+  int tab_w = avail_w / static_cast<int>(count);
+  if (tab_w > 160) tab_w = 160;
+  if (tab_w < 24) tab_w = 24;
+
+  for (size_t i = 0U; i < count; i++) {
+    int x0 = rc.left + pad_x + static_cast<int>(i) * (tab_w + gap);
+    int x1 = x0 + tab_w;
+    if (x0 >= rc.right - pad_x) break;
+    if (x1 > rc.right - pad_x) x1 = rc.right - pad_x;
+    RECT item_rc = {x0, rc.top + pad_y, x1, rc.bottom - pad_y};
+    draw_tab_item(hdc, item_rc, labels[i] ? labels[i] : L"", static_cast<int>(i) == active_index, theme);
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
