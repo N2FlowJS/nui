@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
 ### Added
 - **Cross-Platform Accordion / Collapsible Section Primitives**:
   - `css/nui.css`: Added `.nui-accordion`, `.nui-accordion-btn` (with `:focus-visible` outline and `40px` mobile touch target), `.nui-accordion-title`, `.nui-accordion-meta`, `.nui-accordion-chevron`, and `.nui-accordion-panel` rules.
