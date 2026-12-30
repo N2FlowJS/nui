@@ -1164,6 +1164,71 @@
     return nav;
   }
 
+  function normalizeStepState(state) {
+    if (state === "done" || state === "active" || state === "pending") {
+      return state;
+    }
+    return "pending";
+  }
+
+  function createStepper(items, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var list = Array.isArray(items) ? items : [];
+    var ol = document.createElement("ol");
+    ol.className = "nui-stepper";
+    ol.setAttribute(
+      "aria-label",
+      o.ariaLabel != null && String(o.ariaLabel) !== "" ? String(o.ariaLabel) : "Progress"
+    );
+
+    var hasActiveIndex = typeof o.activeIndex === "number" && isFinite(o.activeIndex);
+    var activeIdx = hasActiveIndex ? Math.floor(o.activeIndex) : -1;
+    var prevDone = false;
+
+    for (var i = 0; i < list.length; i++) {
+      var raw = list[i];
+      var item = raw && typeof raw === "object" ? raw : { label: raw };
+      var st;
+      if (item.state != null) {
+        st = normalizeStepState(item.state);
+      } else if (hasActiveIndex) {
+        st = i < activeIdx ? "done" : (i === activeIdx ? "active" : "pending");
+      } else {
+        st = "pending";
+      }
+
+      if (i > 0) {
+        var conn = document.createElement("li");
+        conn.className = prevDone
+          ? "nui-stepper-connector nui-stepper-connector-done"
+          : "nui-stepper-connector";
+        conn.setAttribute("aria-hidden", "true");
+        ol.appendChild(conn);
+      }
+
+      var li = document.createElement("li");
+      li.className = "nui-stepper-item nui-stepper-" + st;
+      if (st === "active") {
+        li.setAttribute("aria-current", "step");
+      }
+
+      var dot = document.createElement("span");
+      dot.className = "nui-stepper-dot";
+      dot.setAttribute("aria-hidden", "true");
+      dot.textContent = st === "done" ? "\u2713" : String(i + 1);
+      li.appendChild(dot);
+
+      var lbl = document.createElement("span");
+      lbl.className = "nui-stepper-label";
+      lbl.textContent = item.label == null ? "" : String(item.label);
+      li.appendChild(lbl);
+
+      ol.appendChild(li);
+      prevDone = st === "done";
+    }
+    return ol;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1193,6 +1258,7 @@
     createAccordion: createAccordion,
     createSkeleton: createSkeleton,
     createBreadcrumbs: createBreadcrumbs,
+    createStepper: createStepper,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

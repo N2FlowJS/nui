@@ -48,6 +48,9 @@ const expectedExports = [
   "NuiSkeleton",
   "NuiBreadcrumbItem",
   "NuiBreadcrumbs",
+  "NuiStepState",
+  "NuiStepperItem",
+  "NuiStepper",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -269,6 +272,15 @@ const requiredClasses = [
   ".nui-breadcrumbs-sep",
   ".nui-breadcrumbs-link",
   ".nui-breadcrumbs-current",
+  ".nui-stepper",
+  ".nui-stepper-item",
+  ".nui-stepper-dot",
+  ".nui-stepper-label",
+  ".nui-stepper-done",
+  ".nui-stepper-active",
+  ".nui-stepper-pending",
+  ".nui-stepper-connector",
+  ".nui-stepper-connector-done",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -302,6 +314,14 @@ assert.ok(compTsx.includes("nui-status-dot") && compTsx.includes("aria-hidden"),
 assert.ok(compTsx.includes("aria-expanded") && compTsx.includes("nui-accordion-panel"), "NuiAccordion needs aria-expanded & panel class");
 assert.ok(compTsx.includes('aria-busy="true"') && compTsx.includes("nui-skeleton-card"), "NuiSkeleton needs aria-busy & card class");
 assert.ok(compTsx.includes('aria-current="page"') && compTsx.includes("isSafeBreadcrumbHref"), "NuiBreadcrumbs needs aria-current & safe href check");
+assert.ok(
+  compTsx.includes("normalizeStepState") &&
+    compTsx.includes('aria-current={st === "active" ? "step" : undefined}') &&
+    compTsx.includes("nui-stepper-connector-done") &&
+    compTsx.includes("Array.isArray(items)") &&
+    compTsx.includes("Number.isFinite(activeIndex)"),
+  "NuiStepper needs state normalization, aria-current='step', connector-done, and empty/invalid guards"
+);
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
 assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");

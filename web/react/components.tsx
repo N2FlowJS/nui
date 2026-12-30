@@ -1189,3 +1189,81 @@ export function NuiBreadcrumbs({
     </nav>
   );
 }
+
+export type NuiStepState = "pending" | "active" | "done";
+
+export interface NuiStepperItem {
+  id?: string;
+  label: React.ReactNode;
+  state?: NuiStepState;
+}
+
+function normalizeStepState(state?: string): NuiStepState {
+  if (state === "done" || state === "active" || state === "pending") {
+    return state;
+  }
+  return "pending";
+}
+
+export function NuiStepper({
+  items,
+  activeIndex,
+  ariaLabel = "Progress",
+  className = "",
+}: {
+  items: NuiStepperItem[];
+  activeIndex?: number;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const safeItems = Array.isArray(items) ? items : [];
+  const hasActiveIdx = typeof activeIndex === "number" && Number.isFinite(activeIndex);
+  const resolvedActiveIdx = hasActiveIdx ? Math.floor(activeIndex) : -1;
+
+  const resolvedStates: NuiStepState[] = safeItems.map((item, idx) => {
+    if (item && item.state !== undefined) {
+      return normalizeStepState(item.state);
+    }
+    if (hasActiveIdx) {
+      if (idx < resolvedActiveIdx) return "done";
+      if (idx === resolvedActiveIdx) return "active";
+      return "pending";
+    }
+    return "pending";
+  });
+
+  return (
+    <ol
+      className={`nui-stepper ${className}`.trim()}
+      aria-label={ariaLabel !== "" ? ariaLabel : "Progress"}
+    >
+      {safeItems.map((item, idx) => {
+        const st = resolvedStates[idx];
+        const prevDone = idx > 0 && resolvedStates[idx - 1] === "done";
+        return (
+          <React.Fragment key={item?.id ?? `${idx}`}>
+            {idx > 0 && (
+              <li
+                className={
+                  prevDone
+                    ? "nui-stepper-connector nui-stepper-connector-done"
+                    : "nui-stepper-connector"
+                }
+                aria-hidden="true"
+              />
+            )}
+            <li
+              className={`nui-stepper-item nui-stepper-${st}`}
+              aria-current={st === "active" ? "step" : undefined}
+            >
+              <span className="nui-stepper-dot" aria-hidden="true">
+                {st === "done" ? "\u2713" : idx + 1}
+              </span>
+              <span className="nui-stepper-label">{item?.label ?? ""}</span>
+            </li>
+          </React.Fragment>
+        );
+      })}
+    </ol>
+  );
+}

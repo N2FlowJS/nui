@@ -11,7 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Cross-Platform Stepper / Multi-Step Progress Primitives**:
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-stepper*` CSS rules (`dot`, `label`, `done`, `active`, `pending`, `connector`, `connector-done`), `nui::gtk3::StepState`, `nui::gtk3::StepperItem`, and `nui::gtk3::make_stepper()`.
   - `include/nui_win32.hpp`: Added `nui::win32::StepState` and `nui::win32::draw_stepper()` GDI renderer using `theme.palette` with done checkmarks, active/pending step circles, and connecting lines.
-  - `tests/test_nui.cpp` & `.github/workflows/ci.yml`: Added Light/Dark CSS class, struct/enum, GTK3, and Win32 header checks for Stepper primitives.
+  - `css/nui.css`: Added Light/Dark `.nui-stepper`, `.nui-stepper-item`, `.nui-stepper-dot`, `.nui-stepper-label`, `.nui-stepper-done`, `.nui-stepper-active`, `.nui-stepper-pending`, `.nui-stepper-connector`, and `.nui-stepper-connector-done` rules (with mobile responsive spacing).
+  - `web/components.js` & `web/react/`: Added `NUI.createStepper()` and `NuiStepper` (`NuiStepState`, `NuiStepperItem`) supporting `done`/`active`/`pending` states, `activeIndex`, `aria-current="step"`, and XSS-safe `textContent`.
+  - `tests/` & `.github/workflows/ci.yml`: Added Light/Dark CSS class, struct/enum, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity checks for Stepper primitives.
 
 - **Cross-Platform Breadcrumb Navigation Primitives**:
   - `css/nui.css`: Added `.nui-breadcrumbs`, `.nui-breadcrumbs-list`, `.nui-breadcrumbs-item`, `.nui-breadcrumbs-sep`, `.nui-breadcrumbs-link` (with `:focus-visible` ring and mobile touch target), and `.nui-breadcrumbs-current`.

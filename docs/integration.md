@@ -142,6 +142,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createStatusDot("Gateway Online", "ok"));
   document.body.appendChild(NUI.createSkeleton({ variant: "card", lines: 3 }));
   document.body.appendChild(NUI.createBreadcrumbs([{ label: "Collections", href: "#collections" }, { label: "default" }]));
+  document.body.appendChild(NUI.createStepper([{ label: "Connect", state: "done" }, { label: "Sync", state: "active" }, { label: "Ready" }]));
 </script>
 ```
 
@@ -186,6 +187,7 @@ import {
   NuiAccordion,
   NuiSkeleton,
   NuiBreadcrumbs,
+  NuiStepper,
 } from "nui/web/react";
 
 export function App() {

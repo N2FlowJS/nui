@@ -807,6 +807,65 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(bcList.children[2].children[1].getAttribute("href"), null);
   assert.strictEqual(bcList.children[3].children[1].className, "nui-breadcrumbs-current");
   assert.strictEqual(bcList.children[3].children[1].getAttribute("aria-current"), "page");
+
+  /* Stepper / multi-step progress primitives + state/empty/invalid handling */
+  const stp = NUI.createStepper(
+    [
+      { label: "<script>Connect</script>", state: "done" },
+      { label: "Configure", state: "active" },
+      { label: "Deploy", state: "pending" },
+    ],
+    { ariaLabel: "Setup steps" }
+  );
+  assert.strictEqual(stp.tagName, "OL");
+  assert.strictEqual(stp.className, "nui-stepper");
+  assert.strictEqual(stp.getAttribute("aria-label"), "Setup steps");
+  assert.strictEqual(stp.children.length, 5);
+  assert.strictEqual(stp.children[0].className, "nui-stepper-item nui-stepper-done");
+  assert.strictEqual(stp.children[0].getAttribute("aria-current"), null);
+  assert.strictEqual(stp.children[0].children[0].className, "nui-stepper-dot");
+  assert.strictEqual(stp.children[0].children[0].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(stp.children[0].children[0].textContent, "\u2713");
+  assert.strictEqual(stp.children[0].children[1].textContent, "<script>Connect</script>");
+  assert.strictEqual(stp.children[1].className, "nui-stepper-connector nui-stepper-connector-done");
+  assert.strictEqual(stp.children[1].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(stp.children[2].className, "nui-stepper-item nui-stepper-active");
+  assert.strictEqual(stp.children[2].getAttribute("aria-current"), "step");
+  assert.strictEqual(stp.children[2].children[0].textContent, "2");
+  assert.strictEqual(stp.children[2].children[1].textContent, "Configure");
+  assert.strictEqual(stp.children[3].className, "nui-stepper-connector");
+  assert.strictEqual(stp.children[4].className, "nui-stepper-item nui-stepper-pending");
+  assert.strictEqual(stp.children[4].getAttribute("aria-current"), null);
+  assert.strictEqual(stp.children[4].children[0].textContent, "3");
+
+  const stpIdx = NUI.createStepper(["Step A", "Step B", "Step C"], { activeIndex: 1 });
+  assert.strictEqual(stpIdx.getAttribute("aria-label"), "Progress");
+  assert.strictEqual(stpIdx.children[0].className, "nui-stepper-item nui-stepper-done");
+  assert.strictEqual(stpIdx.children[1].className, "nui-stepper-connector nui-stepper-connector-done");
+  assert.strictEqual(stpIdx.children[2].className, "nui-stepper-item nui-stepper-active");
+  assert.strictEqual(stpIdx.children[2].getAttribute("aria-current"), "step");
+  assert.strictEqual(stpIdx.children[3].className, "nui-stepper-connector");
+  assert.strictEqual(stpIdx.children[4].className, "nui-stepper-item nui-stepper-pending");
+
+  const stpEmpty = NUI.createStepper([]);
+  assert.strictEqual(stpEmpty.tagName, "OL");
+  assert.strictEqual(stpEmpty.children.length, 0);
+  const stpNull = NUI.createStepper(null);
+  assert.strictEqual(stpNull.children.length, 0);
+
+  const stpBad = NUI.createStepper(
+    [{ label: null, state: "bogus" }, null],
+    { activeIndex: NaN, ariaLabel: "" }
+  );
+  assert.strictEqual(stpBad.getAttribute("aria-label"), "Progress");
+  assert.strictEqual(stpBad.children.length, 3);
+  assert.strictEqual(stpBad.children[0].className, "nui-stepper-item nui-stepper-pending");
+  assert.strictEqual(stpBad.children[0].children[0].textContent, "1");
+  assert.strictEqual(stpBad.children[0].children[1].textContent, "");
+  assert.strictEqual(stpBad.children[1].className, "nui-stepper-connector");
+  assert.strictEqual(stpBad.children[2].className, "nui-stepper-item nui-stepper-pending");
+  assert.strictEqual(stpBad.children[2].children[0].textContent, "2");
+  assert.strictEqual(stpBad.children[2].children[1].textContent, "");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */
