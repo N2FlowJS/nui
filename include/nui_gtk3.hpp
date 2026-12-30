@@ -160,6 +160,10 @@ inline const char *studio_css_stylesheet() {
       ".nui-skeleton { background: #e2e8f0; border: 1px solid #d5dce6; border-radius: 4px; }"
       ".nui-skeleton-line { min-height: 14px; }"
       ".nui-skeleton-circle { border-radius: 999px; }"
+      ".nui-breadcrumbs { padding: 2px 0; }"
+      ".nui-breadcrumbs-sep { color: #64748b; font-size: 12.5px; }"
+      ".nui-breadcrumbs-link { color: #0b3c78; font-size: 12.5px; font-weight: 500; }"
+      ".nui-breadcrumbs-current { color: #1e293b; font-size: 12.5px; font-weight: 700; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -255,7 +259,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark expander.nui-accordion > title { background: #0f172a; color: #e2e8f0; }"
       "window.nui-dark .nui-accordion-panel { background: #111827; border-top-color: #1e293b; }"
       "window.nui-dark .nui-skeleton-card { background: #111827; border-color: #1e293b; }"
-      "window.nui-dark .nui-skeleton { background: #1e293b; border-color: #334155; }";
+      "window.nui-dark .nui-skeleton { background: #1e293b; border-color: #334155; }"
+      "window.nui-dark .nui-breadcrumbs-sep { color: #94a3b8; }"
+      "window.nui-dark .nui-breadcrumbs-link { color: #7dd3fc; }"
+      "window.nui-dark .nui-breadcrumbs-current { color: #e2e8f0; }";
   return CSS;
 }
 
@@ -1128,6 +1135,31 @@ inline GtkWidget *make_skeleton_card(size_t lines = 3U, int line_height_px = 14)
     gtk_box_pack_start(GTK_BOX(card), line, FALSE, FALSE, 0);
   }
   return card;
+}
+
+struct BreadcrumbItem {
+  const char *label = nullptr;
+  bool current = false;
+};
+
+inline GtkWidget *make_breadcrumbs(const BreadcrumbItem *items, size_t count) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_style_context_add_class(gtk_widget_get_style_context(box), "nui-breadcrumbs");
+  if (!items || count == 0U) return box;
+  for (size_t i = 0U; i < count; ++i) {
+    if (i > 0U) {
+      GtkWidget *sep = gtk_label_new("/");
+      gtk_style_context_add_class(gtk_widget_get_style_context(sep), "nui-breadcrumbs-sep");
+      gtk_box_pack_start(GTK_BOX(box), sep, FALSE, FALSE, 0);
+    }
+    const bool is_cur = items[i].current || (i + 1U == count);
+    GtkWidget *lbl = gtk_label_new(items[i].label ? items[i].label : "");
+    gtk_style_context_add_class(
+        gtk_widget_get_style_context(lbl),
+        is_cur ? "nui-breadcrumbs-current" : "nui-breadcrumbs-link");
+    gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
+  }
+  return box;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

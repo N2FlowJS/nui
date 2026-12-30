@@ -1126,3 +1126,66 @@ export function NuiSkeleton({
     </div>
   );
 }
+
+export interface NuiBreadcrumbItem {
+  id?: string;
+  label: React.ReactNode;
+  href?: string;
+  current?: boolean;
+  onClick?: () => void;
+}
+
+function isSafeBreadcrumbHref(href?: string): boolean {
+  if (typeof href !== "string") return false;
+  const trimmed = href.trim();
+  if (trimmed === "") return false;
+  return /^(\/(?!\/)|#|https?:\/\/)/i.test(trimmed);
+}
+
+export function NuiBreadcrumbs({
+  items,
+  separator = "/",
+  ariaLabel = "Breadcrumb",
+  className = "",
+}: {
+  items: NuiBreadcrumbItem[];
+  separator?: string;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <nav className={`nui-breadcrumbs ${className}`.trim()} aria-label={ariaLabel}>
+      <ol className="nui-breadcrumbs-list">
+        {items.map((item, idx) => {
+          const isCurrent =
+            item.current === true || (item.current !== false && idx === items.length - 1);
+          const safeHref = !isCurrent && isSafeBreadcrumbHref(item.href) ? item.href!.trim() : undefined;
+          return (
+            <li key={item.id ?? `${idx}`} className="nui-breadcrumbs-item">
+              {idx > 0 && (
+                <span className="nui-breadcrumbs-sep" aria-hidden="true">
+                  {separator}
+                </span>
+              )}
+              {isCurrent ? (
+                <span className="nui-breadcrumbs-current" aria-current="page">
+                  {item.label}
+                </span>
+              ) : item.onClick ? (
+                <button type="button" className="nui-breadcrumbs-link" onClick={item.onClick}>
+                  {item.label}
+                </button>
+              ) : safeHref ? (
+                <a className="nui-breadcrumbs-link" href={safeHref}>
+                  {item.label}
+                </a>
+              ) : (
+                <span className="nui-breadcrumbs-link">{item.label}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

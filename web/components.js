@@ -1107,6 +1107,63 @@
     return group;
   }
 
+  function isSafeBreadcrumbHref(href) {
+    if (typeof href !== "string") return false;
+    var t = href.trim();
+    if (!t) return false;
+    return /^(\/(?!\/)|#|https?:\/\/)/i.test(t);
+  }
+
+  function createBreadcrumbs(items, opts) {
+    var o = opts || {};
+    var list = Array.isArray(items) ? items : [];
+    var nav = document.createElement("nav");
+    nav.className = "nui-breadcrumbs";
+    nav.setAttribute("aria-label", (o.ariaLabel != null && String(o.ariaLabel) !== "") ? String(o.ariaLabel) : "Breadcrumb");
+    var ol = document.createElement("ol");
+    ol.className = "nui-breadcrumbs-list";
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i] || {};
+      var li = document.createElement("li");
+      li.className = "nui-breadcrumbs-item";
+      if (i > 0) {
+        var sep = document.createElement("span");
+        sep.className = "nui-breadcrumbs-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = (o.separator != null && String(o.separator) !== "") ? String(o.separator) : "/";
+        li.appendChild(sep);
+      }
+      var isCurrent = item.current === true || (item.current !== false && i === list.length - 1);
+      var lblText = item.label == null ? "" : String(item.label);
+      var el;
+      if (isCurrent) {
+        el = document.createElement("span");
+        el.className = "nui-breadcrumbs-current";
+        el.setAttribute("aria-current", "page");
+      } else if (typeof item.onClick === "function") {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "nui-breadcrumbs-link";
+        el.onclick = (function (it, idx) {
+          return function () { it.onClick(it, idx); };
+        })(item, i);
+      } else if (isSafeBreadcrumbHref(item.href)) {
+        el = document.createElement("a");
+        el.className = "nui-breadcrumbs-link";
+        el.setAttribute("href", String(item.href).trim());
+      } else {
+        el = document.createElement("span");
+        el.className = "nui-breadcrumbs-link";
+      }
+      el.textContent = lblText;
+      li.appendChild(el);
+      ol.appendChild(li);
+    }
+    nav.appendChild(ol);
+    return nav;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1135,6 +1192,7 @@
     createStatusDot: createStatusDot,
     createAccordion: createAccordion,
     createSkeleton: createSkeleton,
+    createBreadcrumbs: createBreadcrumbs,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

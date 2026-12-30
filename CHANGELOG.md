@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Breadcrumb Navigation Primitives**:
+  - `css/nui.css`: Added `.nui-breadcrumbs`, `.nui-breadcrumbs-list`, `.nui-breadcrumbs-item`, `.nui-breadcrumbs-sep`, `.nui-breadcrumbs-link` (with `:focus-visible` ring and mobile touch target), and `.nui-breadcrumbs-current`.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-breadcrumbs*` CSS rules, `nui::gtk3::BreadcrumbItem`, and `nui::gtk3::make_breadcrumbs()`.
+  - `include/nui_win32.hpp`: Added `nui::win32::draw_breadcrumbs()` painting path links and bold current segment with muted `/` separators.
+  - `web/components.js` & `web/react/`: Added `NUI.createBreadcrumbs()` and `NuiBreadcrumbs` (`NuiBreadcrumbItem`) with `aria-label="Breadcrumb"`, `aria-current="page"`, and strict `href` protocol sanitization (`https://`, `http://`, `/`, `#`).
+
 - **Cross-Platform Skeleton / Loading Placeholder Primitives**:
   - `css/nui.css`: Added `.nui-skeleton`, `.nui-skeleton-group`, `.nui-skeleton-line`, `.nui-skeleton-circle`, `.nui-skeleton-card`, `.nui-skeleton-animated` (`@keyframes nui-shimmer`), and `@media (prefers-reduced-motion: reduce)` animation suppression plus compact mobile padding.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-skeleton*` CSS rules and `nui::gtk3::make_skeleton_line()` / `nui::gtk3::make_skeleton_card()` helpers.

@@ -35,6 +35,8 @@ export {
   NuiAccordion,
   type NuiSkeletonVariant,
   NuiSkeleton,
+  type NuiBreadcrumbItem,
+  NuiBreadcrumbs,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

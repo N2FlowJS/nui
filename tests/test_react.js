@@ -46,6 +46,8 @@ const expectedExports = [
   "NuiAccordion",
   "NuiSkeletonVariant",
   "NuiSkeleton",
+  "NuiBreadcrumbItem",
+  "NuiBreadcrumbs",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -261,6 +263,12 @@ const requiredClasses = [
   ".nui-skeleton-line",
   ".nui-skeleton-circle",
   ".nui-skeleton-animated",
+  ".nui-breadcrumbs",
+  ".nui-breadcrumbs-list",
+  ".nui-breadcrumbs-item",
+  ".nui-breadcrumbs-sep",
+  ".nui-breadcrumbs-link",
+  ".nui-breadcrumbs-current",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -293,6 +301,7 @@ assert.ok(compTsx.includes('role="switch"') && compTsx.includes("nui-switch-chec
 assert.ok(compTsx.includes("nui-status-dot") && compTsx.includes("aria-hidden"), "NuiStatusDot needs dot class & aria-hidden");
 assert.ok(compTsx.includes("aria-expanded") && compTsx.includes("nui-accordion-panel"), "NuiAccordion needs aria-expanded & panel class");
 assert.ok(compTsx.includes('aria-busy="true"') && compTsx.includes("nui-skeleton-card"), "NuiSkeleton needs aria-busy & card class");
+assert.ok(compTsx.includes('aria-current="page"') && compTsx.includes("isSafeBreadcrumbHref"), "NuiBreadcrumbs needs aria-current & safe href check");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
 assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");

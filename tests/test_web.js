@@ -781,6 +781,32 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(skCircle.className, "nui-skeleton nui-skeleton-circle nui-skeleton-animated");
   assert.strictEqual(skCircle.style.width, "48px");
   assert.strictEqual(skCircle.style.height, "48px");
+
+  /* Breadcrumb navigation primitives + unsafe href sanitization */
+  let bcClicked = null;
+  const bc = NUI.createBreadcrumbs([
+    { label: "Collections", onClick(it, idx) { bcClicked = `${it.label}:${idx}`; } },
+    { label: "Docs <v2>", href: "https://n2flowjs.github.io/nbase/" },
+    { label: "Bad Link", href: "javascript:alert(1)" },
+    { label: "chunks_hnsw" },
+  ]);
+  assert.strictEqual(bc.tagName, "NAV");
+  assert.strictEqual(bc.className, "nui-breadcrumbs");
+  assert.strictEqual(bc.getAttribute("aria-label"), "Breadcrumb");
+  const bcList = bc.children[0];
+  assert.strictEqual(bcList.tagName, "OL");
+  assert.strictEqual(bcList.children.length, 4);
+  assert.strictEqual(bcList.children[0].children[0].tagName, "BUTTON");
+  bcList.children[0].children[0].onclick();
+  assert.strictEqual(bcClicked, "Collections:0");
+  assert.strictEqual(bcList.children[1].children[0].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(bcList.children[1].children[1].tagName, "A");
+  assert.strictEqual(bcList.children[1].children[1].textContent, "Docs <v2>");
+  assert.strictEqual(bcList.children[1].children[1].getAttribute("href"), "https://n2flowjs.github.io/nbase/");
+  assert.strictEqual(bcList.children[2].children[1].tagName, "SPAN");
+  assert.strictEqual(bcList.children[2].children[1].getAttribute("href"), null);
+  assert.strictEqual(bcList.children[3].children[1].className, "nui-breadcrumbs-current");
+  assert.strictEqual(bcList.children[3].children[1].getAttribute("aria-current"), "page");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

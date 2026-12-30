@@ -104,6 +104,8 @@ nui::win32::draw_switch(hdc, sw_rc, L"Semantic Cache", true, theme);
 nui::win32::draw_status_dot(hdc, status_rc, L"Gateway Online", NUI_TONE_OK, theme);
 nui::win32::draw_accordion_header(hdc, acc_rc, L"Raw Telemetry JSON", true, theme, L"12 KB");
 nui::win32::draw_skeleton_lines(hdc, sk_rc, 3U, theme);
+const wchar_t *crumbs[] = {L"Collections", L"default", L"Settings"};
+nui::win32::draw_breadcrumbs(hdc, bc_rc, crumbs, 3U, theme);
 bool ok = nui::win32::confirm_dialog(hwnd, L"Reset Cache", L"Purge all cached records?", true);
 theme.destroy();
 ```
@@ -139,6 +141,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createSwitch("Semantic Cache", { checked: true, description: "Embed lookup" }));
   document.body.appendChild(NUI.createStatusDot("Gateway Online", "ok"));
   document.body.appendChild(NUI.createSkeleton({ variant: "card", lines: 3 }));
+  document.body.appendChild(NUI.createBreadcrumbs([{ label: "Collections", href: "#collections" }, { label: "default" }]));
 </script>
 ```
 
@@ -182,6 +185,7 @@ import {
   NuiStatusDot,
   NuiAccordion,
   NuiSkeleton,
+  NuiBreadcrumbs,
 } from "nui/web/react";
 
 export function App() {

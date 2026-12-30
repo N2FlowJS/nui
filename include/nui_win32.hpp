@@ -1346,6 +1346,54 @@ inline void draw_skeleton_lines(
   }
 }
 
+inline void draw_breadcrumbs(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *const *items,
+    size_t count,
+    const Win32Theme &theme) {
+  if (rc.right <= rc.left || rc.bottom <= rc.top || !items || count == 0U) return;
+  const nui::Palette &p = theme.palette;
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT f_ui = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+
+  int x = rc.left;
+  for (size_t i = 0U; i < count && x < rc.right; ++i) {
+    if (i > 0U) {
+      if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+      SetTextColor(hdc, p.text_muted);
+      RECT msep = {0, 0, 0, 0};
+      DrawTextW(hdc, L" / ", -1, &msep, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+      const int sw = msep.right - msep.left;
+      if (x + sw > rc.right) break;
+      RECT sdc = {x, rc.top, rc.right, rc.bottom};
+      DrawTextW(hdc, L" / ", -1, &sdc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+      x += sw;
+    }
+    const wchar_t *lbl = items[i] ? items[i] : L"";
+    if (lbl[0] == L'\0') continue;
+    const bool is_cur = (i + 1U == count);
+    if (is_cur && theme.font_bold) {
+      SelectObject(hdc, theme.font_bold);
+    } else if (theme.font_ui) {
+      SelectObject(hdc, theme.font_ui);
+    }
+    SetTextColor(hdc, is_cur ? p.text : p.accent_text);
+    RECT mtxt = {0, 0, 0, 0};
+    DrawTextW(hdc, lbl, -1, &mtxt, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+    const int tw = mtxt.right - mtxt.left;
+    RECT trc = {x, rc.top, rc.right, rc.bottom};
+    DrawTextW(hdc, lbl, -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    x += tw;
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (f_ui) SelectObject(hdc, f_ui);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

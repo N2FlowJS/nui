@@ -420,6 +420,17 @@ int main() {
   CHECK(win_comp.find("draw_skeleton_block") != std::string::npos);
   CHECK(win_comp.find("draw_skeleton_lines") != std::string::npos);
   CHECK(web_js.find("createSkeleton") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs-list") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs-item") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs-sep") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs-link") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs-current") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-breadcrumbs") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-breadcrumbs-link") != std::string::npos);
+  CHECK(gtk_comp.find("make_breadcrumbs") != std::string::npos);
+  CHECK(win_comp.find("draw_breadcrumbs") != std::string::npos);
+  CHECK(web_js.find("createBreadcrumbs") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 
