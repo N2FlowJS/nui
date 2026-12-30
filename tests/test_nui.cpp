@@ -475,6 +475,21 @@ int main() {
   CHECK(gtk_comp.find("make_spinner") != std::string::npos);
   CHECK(win_comp.find("draw_spinner") != std::string::npos);
   CHECK(web_js.find("createSpinner") != std::string::npos);
+  CHECK(css.find(".nui-tooltip") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-trigger") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-bubble") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-top") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-bottom") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-left") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-right") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-tooltip") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-tooltip-trigger") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-tooltip") != std::string::npos);
+  CHECK(gtk_comp.find("set_tooltip") != std::string::npos);
+  CHECK(gtk_comp.find("make_tooltip_hint") != std::string::npos);
+  CHECK(win_comp.find("enum TooltipPlacement") != std::string::npos);
+  CHECK(win_comp.find("draw_tooltip") != std::string::npos);
+  CHECK(web_js.find("createTooltip") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Tooltip / Hint Popover Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-tooltip`, `.nui-tooltip-trigger` (with `:focus-visible` outline), `.nui-tooltip-bubble` (hover + `:focus-within` reveal and `prefers-reduced-motion: reduce` support), and placement classes `.nui-tooltip-top`/`.nui-tooltip-bottom`/`.nui-tooltip-left`/`.nui-tooltip-right`.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-tooltip` / `.nui-tooltip-trigger` CSS rules plus `nui::gtk3::set_tooltip()` and `nui::gtk3::make_tooltip_hint()`.
+  - `include/nui_win32.hpp`: Added `nui::win32::TooltipPlacement` and pure-GDI `nui::win32::draw_tooltip()` rendering high-contrast `p.text` / `p.surface` rounded bubbles with directional edge indicator and `DrawTextW` ellipsis clipping.
+  - `web/components.js` & `web/react/`: Added `NUI.createTooltip()` and `NuiTooltip` (`NuiTooltipPlacement`) with `role="tooltip"`, auto-generated `aria-describedby` linkage, placement normalization, empty-content omission, and XSS-safe `textContent`.
+  - `tests/`, `docs/integration.md`, & `.github/workflows/ci.yml`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity/a11y checks and documentation for Tooltip primitives.
+
 - **Cross-Platform Spinner / Activity Indicator Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-spinner`, `.nui-spinner-ring` (`@keyframes nui-spin` with `prefers-reduced-motion: reduce`), `.nui-spinner-sm`/`.nui-spinner-md`/`.nui-spinner-lg`, `.nui-spinner-paused`, and `.nui-spinner-label` rules.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-spinner*` CSS rules and `nui::gtk3::make_spinner()` wrapping `GtkSpinner` + optional `GtkLabel`.

@@ -62,6 +62,7 @@ GtkWidget *sw_row = nui::gtk3::make_switch("Semantic Cache", true, &sw_ptr);
 GtkWidget *status = nui::gtk3::make_status_dot("Gateway Online", NUI_TONE_OK);
 GtkWidget *acc    = nui::gtk3::make_accordion("Raw Telemetry JSON", prompt_tv, false);
 GtkWidget *spin   = nui::gtk3::make_spinner("Syncing index...", 16, true);
+GtkWidget *hint   = nui::gtk3::make_tooltip_hint("?", "Cosine similarity uses normalized L2");
 bool ok = nui::gtk3::confirm_dialog(GTK_WINDOW(window), "Reset Cache", "Purge exact & semantic cache entries?", "Purge", true);
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
@@ -108,6 +109,7 @@ nui::win32::draw_skeleton_lines(hdc, sk_rc, 3U, theme);
 const wchar_t *crumbs[] = {L"Collections", L"default", L"Settings"};
 nui::win32::draw_breadcrumbs(hdc, bc_rc, crumbs, 3U, theme);
 nui::win32::draw_spinner(hdc, spin_rc, phase_deg, L"Syncing index...", theme, 16);
+nui::win32::draw_tooltip(hdc, tip_rc, L"Cosine similarity uses normalized L2", theme);
 bool ok = nui::win32::confirm_dialog(hwnd, L"Reset Cache", L"Purge all cached records?", true);
 theme.destroy();
 ```
@@ -146,6 +148,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createBreadcrumbs([{ label: "Collections", href: "#collections" }, { label: "default" }]));
   document.body.appendChild(NUI.createStepper([{ label: "Connect", state: "done" }, { label: "Sync", state: "active" }, { label: "Ready" }]));
   document.body.appendChild(NUI.createSpinner("Syncing index...", { size: "md" }));
+  document.body.appendChild(NUI.createTooltip("Cosine similarity uses normalized L2", { placement: "top" }));
 </script>
 ```
 
@@ -192,6 +195,7 @@ import {
   NuiBreadcrumbs,
   NuiStepper,
   NuiSpinner,
+  NuiTooltip,
 } from "nui/web/react";
 
 export function App() {

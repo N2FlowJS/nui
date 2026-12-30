@@ -1558,6 +1558,58 @@ inline void draw_spinner(HDC hdc, const RECT &rc, int phase_deg, const wchar_t *
   }
 }
 
+enum TooltipPlacement {
+  TOOLTIP_TOP = 0,
+  TOOLTIP_BOTTOM = 1,
+  TOOLTIP_LEFT = 2,
+  TOOLTIP_RIGHT = 3
+};
+
+inline void draw_tooltip(HDC hdc, const RECT &rc, const wchar_t *text,
+                         const Win32Theme &theme, TooltipPlacement placement = TOOLTIP_TOP) {
+  if (!hdc || !text || text[0] == L'\0' || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+
+  HBRUSH br = CreateSolidBrush(p.text);
+  HPEN pen = CreatePen(PS_SOLID, 1, p.border_strong);
+  HGDIOBJ old_br = SelectObject(hdc, br);
+  HGDIOBJ old_pen = SelectObject(hdc, pen);
+  RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, 6, 6);
+  SelectObject(hdc, old_br);
+  SelectObject(hdc, old_pen);
+  DeleteObject(br);
+  DeleteObject(pen);
+
+  // Edge indicator strip showing anchor direction cleanly without extra GDI regions
+  const int rw = rc.right - rc.left;
+  const int rh = rc.bottom - rc.top;
+  if (rw >= 16 && rh >= 12) {
+    RECT accent_rc = {rc.left + 6, rc.bottom - 3, rc.left + 14, rc.bottom - 1};
+    if (placement == TOOLTIP_BOTTOM) {
+      accent_rc = {rc.left + 6, rc.top + 1, rc.left + 14, rc.top + 3};
+    } else if (placement == TOOLTIP_LEFT) {
+      accent_rc = {rc.right - 3, rc.top + rh / 2 - 4, rc.right - 1, rc.top + rh / 2 + 4};
+    } else if (placement == TOOLTIP_RIGHT) {
+      accent_rc = {rc.left + 1, rc.top + rh / 2 - 4, rc.left + 3, rc.top + rh / 2 + 4};
+    }
+    HBRUSH abr = CreateSolidBrush(p.primary);
+    FillRect(hdc, &accent_rc, abr);
+    DeleteObject(abr);
+  }
+
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  COLORREF old_tx = SetTextColor(hdc, p.surface);
+  HGDIOBJ old_font = theme.font_ui ? SelectObject(hdc, theme.font_ui) : nullptr;
+  RECT trc = {rc.left + 8, rc.top + 2, rc.right - 8, rc.bottom - 2};
+  if (trc.right > trc.left && trc.bottom > trc.top) {
+    DrawTextW(hdc, text, -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+  if (old_font) SelectObject(hdc, old_font);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

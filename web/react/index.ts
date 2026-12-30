@@ -42,6 +42,8 @@ export {
   NuiStepper,
   type NuiSpinnerSize,
   NuiSpinner,
+  type NuiTooltipPlacement,
+  NuiTooltip,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

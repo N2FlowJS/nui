@@ -1311,3 +1311,48 @@ export function NuiSpinner({
     </span>
   );
 }
+
+export type NuiTooltipPlacement = "top" | "bottom" | "left" | "right";
+
+function normalizeTooltipPlacement(placement?: string): NuiTooltipPlacement {
+  if (placement === "top" || placement === "bottom" || placement === "left" || placement === "right") {
+    return placement;
+  }
+  return "top";
+}
+
+export function NuiTooltip({
+  content,
+  children,
+  placement = "top",
+  className = "",
+}: {
+  content: React.ReactNode;
+  children?: React.ReactNode;
+  placement?: NuiTooltipPlacement;
+  className?: string;
+}) {
+  const tooltipId = React.useId();
+  const pos = normalizeTooltipPlacement(placement);
+  const hasContent = content !== undefined && content !== null && content !== "";
+  const describedBy = hasContent ? tooltipId : undefined;
+
+  return (
+    <span className={`nui-tooltip nui-tooltip-${pos}${className ? ` ${className}` : ""}`}>
+      {children !== undefined ? (
+        <span className="nui-tooltip-trigger" tabIndex={0} aria-describedby={describedBy}>
+          {children}
+        </span>
+      ) : (
+        <button type="button" className="nui-tooltip-trigger" aria-describedby={describedBy}>
+          ?
+        </button>
+      )}
+      {hasContent && (
+        <span id={tooltipId} className="nui-tooltip-bubble" role="tooltip">
+          {content}
+        </span>
+      )}
+    </span>
+  );
+}

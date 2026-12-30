@@ -53,6 +53,8 @@ const expectedExports = [
   "NuiStepper",
   "NuiSpinnerSize",
   "NuiSpinner",
+  "NuiTooltipPlacement",
+  "NuiTooltip",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -290,6 +292,13 @@ const requiredClasses = [
   ".nui-spinner-lg",
   ".nui-spinner-paused",
   ".nui-spinner-label",
+  ".nui-tooltip",
+  ".nui-tooltip-trigger",
+  ".nui-tooltip-bubble",
+  ".nui-tooltip-top",
+  ".nui-tooltip-bottom",
+  ".nui-tooltip-left",
+  ".nui-tooltip-right",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -338,6 +347,13 @@ assert.ok(
     compTsx.includes("nui-spinner-paused") &&
     compTsx.includes('"Loading"'),
   "NuiSpinner needs size normalization, status/polite live region, paused class, and fallback aria-label"
+);
+assert.ok(
+  compTsx.includes("normalizeTooltipPlacement") &&
+    compTsx.includes("React.useId()") &&
+    compTsx.includes('role="tooltip"') &&
+    compTsx.includes("aria-describedby={describedBy}"),
+  "NuiTooltip needs placement normalization, React.useId, role='tooltip', and aria-describedby"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

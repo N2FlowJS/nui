@@ -889,6 +889,33 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(spnObj.className, "nui-spinner nui-spinner-sm");
   assert.strictEqual(spnObj.getAttribute("aria-label"), "Checking updates");
   assert.strictEqual(spnObj.children.length, 1);
+
+  /* Tooltip / hint primitives + aria-describedby / placement / empty / XSS guards */
+  const tip = NUI.createTooltip("Metric <L2>", { label: "Info", placement: "bottom" });
+  assert.strictEqual(tip.tagName, "SPAN");
+  assert.strictEqual(tip.className, "nui-tooltip nui-tooltip-bottom");
+  assert.strictEqual(tip.children.length, 2);
+  assert.strictEqual(tip.children[0].tagName, "BUTTON");
+  assert.strictEqual(tip.children[0].getAttribute("type"), "button");
+  assert.strictEqual(tip.children[0].className, "nui-tooltip-trigger");
+  assert.strictEqual(tip.children[0].textContent, "Info");
+  const tipId = tip.children[0].getAttribute("aria-describedby");
+  assert.ok(tipId && tipId.startsWith("nui-tooltip-"));
+  assert.strictEqual(tip.children[1].getAttribute("role"), "tooltip");
+  assert.strictEqual(tip.children[1].getAttribute("id"), tipId);
+  assert.strictEqual(tip.children[1].textContent, "Metric <L2>");
+
+  const customBtn = NUI.createButton("Rebuild", { variant: "secondary" });
+  const tipCustom = NUI.createTooltip("Rebuilds HNSW graph", { trigger: customBtn, placement: "bogus" });
+  assert.strictEqual(tipCustom.className, "nui-tooltip nui-tooltip-top");
+  assert.strictEqual(tipCustom.children[0], customBtn);
+  assert.strictEqual(customBtn.getAttribute("aria-describedby"), tipCustom.children[1].getAttribute("id"));
+
+  const tipEmpty = NUI.createTooltip("", { placement: "right" });
+  assert.strictEqual(tipEmpty.className, "nui-tooltip nui-tooltip-right");
+  assert.strictEqual(tipEmpty.children.length, 1);
+  assert.strictEqual(tipEmpty.children[0].textContent, "?");
+  assert.strictEqual(tipEmpty.children[0].getAttribute("aria-describedby"), null);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

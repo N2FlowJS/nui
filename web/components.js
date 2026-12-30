@@ -1272,6 +1272,48 @@
     return wrap;
   }
 
+  var nextTooltipId = 0;
+
+  function normalizeTooltipPlacement(placement) {
+    if (placement === "top" || placement === "bottom" || placement === "left" || placement === "right") {
+      return placement;
+    }
+    return "top";
+  }
+
+  function createTooltip(content, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var placement = normalizeTooltipPlacement(o.placement);
+    var wrap = document.createElement("span");
+    wrap.className = "nui-tooltip nui-tooltip-" + placement;
+
+    var trigger;
+    if (o.trigger && typeof o.trigger === "object" && typeof o.trigger.setAttribute === "function") {
+      trigger = o.trigger;
+    } else {
+      trigger = document.createElement("button");
+      trigger.setAttribute("type", "button");
+      trigger.className = "nui-tooltip-trigger";
+      trigger.textContent = o.label != null && String(o.label) !== "" ? String(o.label) : "?";
+    }
+    wrap.appendChild(trigger);
+
+    var text = content == null ? "" : String(content);
+    if (text !== "") {
+      nextTooltipId += 1;
+      var tipId = "nui-tooltip-" + String(nextTooltipId);
+      trigger.setAttribute("aria-describedby", tipId);
+
+      var bubble = document.createElement("span");
+      bubble.className = "nui-tooltip-bubble";
+      bubble.setAttribute("role", "tooltip");
+      bubble.setAttribute("id", tipId);
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+    }
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1303,6 +1345,7 @@
     createBreadcrumbs: createBreadcrumbs,
     createStepper: createStepper,
     createSpinner: createSpinner,
+    createTooltip: createTooltip,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

@@ -1406,6 +1406,10 @@
   .nui-spinner-ring {
     animation: none;
   }
+
+  .nui-tooltip-bubble {
+    transition: none;
+  }
 }
 
 .nui-breadcrumbs {
@@ -1596,6 +1600,95 @@
   font-weight: 500;
 }
 
+.nui-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.nui-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: help;
+}
+
+.nui-tooltip-trigger:focus-visible {
+  outline: 2px solid var(--nui-primary);
+  outline-offset: 2px;
+  border-radius: var(--nui-radius-sm);
+}
+
+.nui-tooltip-bubble {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  min-width: 120px;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: var(--nui-radius-md);
+  background: var(--nui-text);
+  color: var(--nui-surface);
+  font-family: var(--nui-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease;
+  white-space: normal;
+  text-align: left;
+}
+
+.nui-tooltip-top .nui-tooltip-bubble {
+  left: 50%;
+  bottom: calc(100% + 6px);
+  top: auto;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.nui-tooltip-bottom .nui-tooltip-bubble {
+  left: 50%;
+  top: calc(100% + 6px);
+  bottom: auto;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.nui-tooltip-left .nui-tooltip-bubble {
+  left: auto;
+  right: calc(100% + 6px);
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.nui-tooltip-right .nui-tooltip-bubble {
+  left: calc(100% + 6px);
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.nui-tooltip:hover .nui-tooltip-bubble,
+.nui-tooltip:focus-within .nui-tooltip-bubble {
+  opacity: 1;
+  visibility: visible;
+}
+
 @media (max-width: 640px) {
   .nui-card {
     padding: 12px;
@@ -1689,5 +1782,9 @@
 
   .nui-spinner {
     gap: 6px;
+  }
+
+  .nui-tooltip-bubble {
+    max-width: 220px;
   }
 }

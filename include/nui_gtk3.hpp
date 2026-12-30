@@ -178,6 +178,8 @@ inline const char *studio_css_stylesheet() {
       ".nui-spinner { color: #475569; }"
       ".nui-spinner-ring { color: #059669; }"
       ".nui-spinner-label { color: #475569; font-weight: 500; }"
+      ".nui-tooltip { padding: 4px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc; font-size: 12px; }"
+      ".nui-tooltip-trigger { color: #0b3c78; font-size: 12px; font-weight: 600; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -288,7 +290,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-stepper-connector-done { background: #059669; }"
       "window.nui-dark .nui-spinner { color: #94a3b8; }"
       "window.nui-dark .nui-spinner-ring { color: #10b981; }"
-      "window.nui-dark .nui-spinner-label { color: #94a3b8; }";
+      "window.nui-dark .nui-spinner-label { color: #94a3b8; }"
+      "window.nui-dark .nui-tooltip { background: #e2e8f0; color: #0f172a; }"
+      "window.nui-dark .nui-tooltip-trigger { color: #7dd3fc; }";
   return CSS;
 }
 
@@ -1270,6 +1274,20 @@ inline GtkWidget *make_spinner(const char *label = nullptr, int size_px = 16, bo
     gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
   }
   return box;
+}
+
+inline void set_tooltip(GtkWidget *widget, const char *text) {
+  if (!widget) return;
+  gtk_widget_set_tooltip_text(widget, (text && text[0] != '\0') ? text : nullptr);
+}
+
+inline GtkWidget *make_tooltip_hint(const char *label, const char *tooltip) {
+  GtkWidget *lbl = gtk_label_new((label && label[0] != '\0') ? label : "?");
+  GtkStyleContext *ctx = gtk_widget_get_style_context(lbl);
+  gtk_style_context_add_class(ctx, "nui-tooltip-trigger");
+  gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+  set_tooltip(lbl, tooltip);
+  return lbl;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {
