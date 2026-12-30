@@ -1168,6 +1168,55 @@ inline void draw_chip(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_switch(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    bool checked,
+    const Win32Theme &theme,
+    bool disabled = false) {
+  const Palette &p = theme.palette;
+  const int track_w = 38;
+  const int track_h = 20;
+  const int cy = (rc.top + rc.bottom) / 2;
+  RECT trk = {rc.left, cy - track_h / 2, rc.left + track_w, cy + track_h / 2};
+  COLORREF track_bg = disabled ? p.surface_muted : (checked ? p.primary : p.surface_muted);
+  COLORREF track_bd = disabled ? p.border : (checked ? p.primary : p.border_strong);
+  HBRUSH br_t = CreateSolidBrush(track_bg);
+  HPEN pen_t = CreatePen(PS_SOLID, 1, track_bd);
+  HGDIOBJ obr = SelectObject(hdc, br_t);
+  HGDIOBJ op = SelectObject(hdc, pen_t);
+  RoundRect(hdc, trk.left, trk.top, trk.right, trk.bottom, track_h, track_h);
+  SelectObject(hdc, op);
+  SelectObject(hdc, obr);
+  DeleteObject(pen_t);
+  DeleteObject(br_t);
+
+  const int knob_d = 14;
+  const int knob_x = checked ? (trk.right - 3 - knob_d) : (trk.left + 3);
+  const int knob_y = trk.top + (track_h - knob_d) / 2;
+  HBRUSH br_k = CreateSolidBrush(disabled ? p.text_muted : RGB(255, 255, 255));
+  HPEN pen_k = CreatePen(PS_SOLID, 1, checked ? track_bg : p.border_strong);
+  obr = SelectObject(hdc, br_k);
+  op = SelectObject(hdc, pen_k);
+  Ellipse(hdc, knob_x, knob_y, knob_x + knob_d, knob_y + knob_d);
+  SelectObject(hdc, op);
+  SelectObject(hdc, obr);
+  DeleteObject(pen_k);
+  DeleteObject(br_k);
+
+  if (label && label[0] != L'\0' && rc.right > trk.right + 10) {
+    const int old_bk = SetBkMode(hdc, TRANSPARENT);
+    HFONT old_font = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, disabled ? p.text_muted : p.text);
+    RECT lrc = {trk.right + 8, rc.top, rc.right, rc.bottom};
+    DrawTextW(hdc, label, -1, &lrc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

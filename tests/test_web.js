@@ -691,6 +691,34 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(cg.children[1].className, "nui-chip nui-chip-active");
   assert.strictEqual(cg.children[1].getAttribute("aria-pressed"), "true");
   assert.deepStrictEqual(chipGroupSel, ["running:1"]);
+
+  let switchVal = null;
+  const sw = NUI.createSwitch("Semantic Cache <v2>", {
+    checked: false,
+    description: "Embed and match prompts",
+    id: "sw-sem",
+    onChange(next) {
+      switchVal = next;
+    },
+  });
+  assert.strictEqual(sw.tagName, "LABEL");
+  assert.strictEqual(sw.className, "nui-switch");
+  const swBtn = sw.children[0];
+  assert.strictEqual(swBtn.tagName, "BUTTON");
+  assert.strictEqual(swBtn.getAttribute("role"), "switch");
+  assert.strictEqual(swBtn.getAttribute("aria-checked"), "false");
+  assert.strictEqual(swBtn.className, "nui-switch-btn");
+  assert.strictEqual(sw.children[1].children[0].textContent, "Semantic Cache <v2>");
+  assert.strictEqual(sw.children[1].children[1].textContent, "Embed and match prompts");
+  swBtn.onclick();
+  assert.strictEqual(swBtn.getAttribute("aria-checked"), "true");
+  assert.strictEqual(swBtn.className, "nui-switch-btn nui-switch-checked");
+  assert.strictEqual(switchVal, true);
+
+  const swDisabled = NUI.createSwitch("Locked", { checked: true, disabled: true });
+  assert.strictEqual(swDisabled.children[0].disabled, true);
+  swDisabled.children[0].onclick();
+  assert.strictEqual(swDisabled.children[0].getAttribute("aria-checked"), "true");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

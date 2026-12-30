@@ -57,6 +57,8 @@ const char *chips[] = {"All", "HNSW", "BM25"};
 std::vector<GtkWidget *> chip_btns;
 GtkWidget *cgrp   = nui::gtk3::make_chip_group(chips, 3, 0, &chip_btns);
 nui::gtk3::set_active_chip(chip_btns.data(), chip_btns.size(), 1);
+GtkWidget *sw_ptr = nullptr;
+GtkWidget *sw_row = nui::gtk3::make_switch("Semantic Cache", true, &sw_ptr);
 bool ok = nui::gtk3::confirm_dialog(GTK_WINDOW(window), "Reset Cache", "Purge exact & semantic cache entries?", "Purge", true);
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
@@ -96,6 +98,7 @@ nui::win32::draw_toolbar(hdc, tb_rc, theme, L"ACTIONS");
 nui::win32::draw_modal_panel(hdc, modal_rc, L"Reset Cache", L"Purge all cached records?", theme, true);
 nui::win32::draw_search_box(hdc, search_rc, L"Filter records...", L"cosine", theme);
 nui::win32::draw_chip(hdc, chip_rc, L"HNSW", true, theme, L"12");
+nui::win32::draw_switch(hdc, sw_rc, L"Semantic Cache", true, theme);
 bool ok = nui::win32::confirm_dialog(hwnd, L"Reset Cache", L"Purge all cached records?", true);
 theme.destroy();
 ```
@@ -128,6 +131,7 @@ Vanilla JS:
   document.body.appendChild(NUI.createModal("Reset Cache", { body: "Purge entries?", danger: true, footer: [NUI.createButton("Cancel"), NUI.createButton("Purge", { variant: "danger" })] }));
   document.body.appendChild(NUI.createSearchInput({ placeholder: "Filter apps...", ariaLabel: "Search" }));
   document.body.appendChild(NUI.createChipGroup([{ id: "all", label: "All", count: 3 }, { id: "hnsw", label: "HNSW" }], { activeId: "all" }));
+  document.body.appendChild(NUI.createSwitch("Semantic Cache", { checked: true, description: "Embed lookup" }));
 </script>
 ```
 
@@ -167,6 +171,7 @@ import {
   NuiSearchInput,
   NuiChip,
   NuiChipGroup,
+  NuiSwitch,
 } from "nui/web/react";
 
 export function App() {

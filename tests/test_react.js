@@ -41,6 +41,7 @@ const expectedExports = [
   "NuiSelectOption",
   "NuiSelect",
   "NuiCheckbox",
+  "NuiSwitch",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -230,6 +231,13 @@ const requiredClasses = [
   ".nui-chip",
   ".nui-chip-active",
   ".nui-chip-count",
+  ".nui-switch",
+  ".nui-switch-btn",
+  ".nui-switch-checked",
+  ".nui-switch-thumb",
+  ".nui-switch-body",
+  ".nui-switch-label",
+  ".nui-switch-desc",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -258,6 +266,7 @@ assert.ok(compTsx.includes('type="checkbox"'), "NuiCheckbox must render native c
 assert.ok(compTsx.includes('type="search"'), "NuiSearchInput must render native search input");
 assert.ok(compTsx.includes("nui-search-clear") && compTsx.includes("onClear"), "NuiSearchInput should render clear button");
 assert.ok(compTsx.includes('role="group"') && compTsx.includes("nui-chip-active"), "NuiChipGroup needs group role & active class");
+assert.ok(compTsx.includes('role="switch"') && compTsx.includes("nui-switch-checked"), "NuiSwitch needs switch role & checked class");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
 assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");

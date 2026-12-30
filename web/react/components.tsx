@@ -930,3 +930,50 @@ export function NuiChipGroup({
     </div>
   );
 }
+
+export function NuiSwitch({
+  checked,
+  onChange,
+  label,
+  description,
+  disabled = false,
+  id,
+  ariaLabel,
+  className = "",
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label?: React.ReactNode;
+  description?: React.ReactNode;
+  disabled?: boolean;
+  id?: string;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const btnCls = ["nui-switch-btn", checked ? "nui-switch-checked" : ""].filter(Boolean).join(" ");
+  const resolvedAria = ariaLabel ?? (typeof label === "string" ? label : "Toggle setting");
+  return (
+    <label className={`nui-switch ${className}`.trim()} htmlFor={id}>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked ? "true" : "false"}
+        aria-label={resolvedAria}
+        disabled={disabled}
+        className={btnCls}
+        onClick={() => onChange(!checked)}
+      >
+        <span className="nui-switch-thumb" aria-hidden="true" />
+      </button>
+      {(label != null || (description != null && description !== "")) && (
+        <span className="nui-switch-body">
+          {label != null && <span className="nui-switch-label">{label}</span>}
+          {description != null && description !== "" && (
+            <span className="nui-switch-desc">{description}</span>
+          )}
+        </span>
+      )}
+    </label>
+  );
+}

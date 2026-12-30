@@ -921,6 +921,60 @@
     return group;
   }
 
+  function createSwitch(label, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var isOn = o.checked === true;
+    var wrap = document.createElement("label");
+    wrap.className = "nui-switch";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", isOn ? "true" : "false");
+    btn.className = isOn ? "nui-switch-btn nui-switch-checked" : "nui-switch-btn";
+    if (o.id != null && String(o.id) !== "") {
+      btn.id = String(o.id);
+    }
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      btn.setAttribute("aria-label", String(o.ariaLabel));
+    } else if (label != null && String(label) !== "") {
+      btn.setAttribute("aria-label", String(label));
+    }
+    if (o.disabled === true) {
+      btn.disabled = true;
+    }
+    var thumb = document.createElement("span");
+    thumb.className = "nui-switch-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    btn.appendChild(thumb);
+
+    btn.onclick = function () {
+      if (btn.disabled) return;
+      isOn = !isOn;
+      btn.setAttribute("aria-checked", isOn ? "true" : "false");
+      btn.className = isOn ? "nui-switch-btn nui-switch-checked" : "nui-switch-btn";
+      if (typeof o.onChange === "function") {
+        o.onChange(isOn);
+      }
+    };
+    wrap.appendChild(btn);
+
+    var body = document.createElement("span");
+    body.className = "nui-switch-body";
+    var lbl = document.createElement("span");
+    lbl.className = "nui-switch-label";
+    lbl.textContent = label == null ? "" : String(label);
+    body.appendChild(lbl);
+    if (o.description != null && String(o.description) !== "") {
+      var desc = document.createElement("span");
+      desc.className = "nui-switch-desc";
+      desc.textContent = String(o.description);
+      body.appendChild(desc);
+    }
+    wrap.appendChild(body);
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -945,6 +999,7 @@
     createField: createField,
     createSelect: createSelect,
     createCheckbox: createCheckbox,
+    createSwitch: createSwitch,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

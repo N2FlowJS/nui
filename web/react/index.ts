@@ -30,6 +30,7 @@ export {
   type NuiSelectOption,
   NuiSelect,
   NuiCheckbox,
+  NuiSwitch,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

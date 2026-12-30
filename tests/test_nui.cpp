@@ -376,6 +376,16 @@ int main() {
   CHECK(win_comp.find("draw_chip") != std::string::npos);
   CHECK(web_js.find("createChip") != std::string::npos);
   CHECK(web_js.find("createChipGroup") != std::string::npos);
+  CHECK(css.find(".nui-switch") != std::string::npos);
+  CHECK(css.find(".nui-switch-btn") != std::string::npos);
+  CHECK(css.find(".nui-switch-checked") != std::string::npos);
+  CHECK(css.find(".nui-switch-thumb") != std::string::npos);
+  CHECK(css.find(".nui-switch-label") != std::string::npos);
+  CHECK(gtk_comp.find("switch.nui-switch") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark switch.nui-switch") != std::string::npos);
+  CHECK(gtk_comp.find("make_switch") != std::string::npos);
+  CHECK(win_comp.find("draw_switch") != std::string::npos);
+  CHECK(web_js.find("createSwitch") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

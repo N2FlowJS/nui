@@ -135,6 +135,10 @@ inline const char *studio_css_stylesheet() {
       "button.nui-chip-active { background: #0b3c78; background-image: none; color: #ffffff; border-color: #0b3c78; font-weight: 700; }"
       "button.nui-chip-active:hover { background: #0b3c78; }"
       "button.nui-chip-active label { color: #ffffff; }"
+      "switch.nui-switch { background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 999px; min-width: 40px; min-height: 22px; }"
+      "switch.nui-switch:checked { background: #0b3c78; border-color: #0b3c78; }"
+      "switch.nui-switch slider { background: #ffffff; border-radius: 999px; min-width: 18px; min-height: 18px; }"
+      ".nui-switch-label { color: #1e293b; font-size: 12.5px; font-weight: 600; }"
       ".nui-pagination { background: #f8fafc; border: 1px solid #d5dce6; border-radius: 6px; padding: 6px 10px; }"
       ".nui-pagination-info { color: #64748b; font-size: 11.5px; font-family: 'Consolas', monospace; }"
       ".nui-modal { background: #ffffff; border: 1px solid #d5dce6; border-left: 4px solid #0b3c78; border-radius: 6px; }"
@@ -201,6 +205,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark button.nui-chip-active { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
       "window.nui-dark button.nui-chip-active:hover { background: #0369a1; }"
       "window.nui-dark button.nui-chip-active label { color: #ffffff; }"
+      "window.nui-dark switch.nui-switch { background: #1e293b; border-color: #334155; }"
+      "window.nui-dark switch.nui-switch:checked { background: #0369a1; border-color: #0369a1; }"
+      "window.nui-dark switch.nui-switch slider { background: #f8fafc; }"
+      "window.nui-dark .nui-switch-label { color: #e2e8f0; }"
       "window.nui-dark checkbutton.nui-check { color: #e2e8f0; }"
       "window.nui-dark checkbutton.nui-check check { background: #111827; border-color: #334155; }"
       "window.nui-dark checkbutton.nui-check check:checked { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
@@ -521,6 +529,27 @@ inline GtkWidget *make_checkbox(const char *label, bool checked = false) {
   gtk_style_context_add_class(gtk_widget_get_style_context(chk), "nui-check");
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(chk), checked ? TRUE : FALSE);
   return chk;
+}
+
+inline GtkWidget *make_switch(
+    const char *label = nullptr,
+    bool checked = false,
+    GtkWidget **out_switch = nullptr) {
+  GtkWidget *sw = gtk_switch_new();
+  gtk_style_context_add_class(gtk_widget_get_style_context(sw), "nui-switch");
+  gtk_switch_set_active(GTK_SWITCH(sw), checked ? TRUE : FALSE);
+  gtk_widget_set_valign(sw, GTK_ALIGN_CENTER);
+  if (out_switch) *out_switch = sw;
+  if (!label || label[0] == '\0') {
+    return sw;
+  }
+  GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *lbl = gtk_label_new(label);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-switch-label");
+  gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+  gtk_box_pack_start(GTK_BOX(row), sw, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(row), lbl, FALSE, FALSE, 0);
+  return row;
 }
 
 inline GtkWidget *make_textarea(
