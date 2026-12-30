@@ -459,6 +459,22 @@ int main() {
   CHECK(win_comp.find("enum StepState") != std::string::npos);
   CHECK(win_comp.find("theme.palette") != std::string::npos);
   CHECK(web_js.find("createStepper") != std::string::npos);
+  CHECK(css.find(".nui-spinner") != std::string::npos);
+  CHECK(css.find(".nui-spinner-ring") != std::string::npos);
+  CHECK(css.find(".nui-spinner-sm") != std::string::npos);
+  CHECK(css.find(".nui-spinner-md") != std::string::npos);
+  CHECK(css.find(".nui-spinner-lg") != std::string::npos);
+  CHECK(css.find(".nui-spinner-paused") != std::string::npos);
+  CHECK(css.find(".nui-spinner-label") != std::string::npos);
+  CHECK(css.find("@keyframes nui-spin") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-spinner") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-spinner-ring") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-spinner-label") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-spinner") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-spinner-ring") != std::string::npos);
+  CHECK(gtk_comp.find("make_spinner") != std::string::npos);
+  CHECK(win_comp.find("draw_spinner") != std::string::npos);
+  CHECK(web_js.find("createSpinner") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

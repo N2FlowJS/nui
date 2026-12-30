@@ -1229,6 +1229,49 @@
     return ol;
   }
 
+  function normalizeSpinnerSize(size) {
+    if (size === "sm" || size === "md" || size === "lg") {
+      return size;
+    }
+    return "md";
+  }
+
+  function createSpinner(label, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var rawLabel = label;
+    if (label && typeof label === "object" && !opts) {
+      o = label;
+      rawLabel = o.label;
+    }
+    var sz = normalizeSpinnerSize(o.size);
+    var paused = Boolean(o.paused);
+    var wrap = document.createElement("span");
+    wrap.className = "nui-spinner nui-spinner-" + sz + (paused ? " nui-spinner-paused" : "");
+    wrap.setAttribute("role", "status");
+    wrap.setAttribute("aria-live", "polite");
+
+    var txt = rawLabel == null ? "" : String(rawLabel);
+    var explicitAria = o.ariaLabel != null && String(o.ariaLabel) !== "" ? String(o.ariaLabel) : "";
+    if (explicitAria) {
+      wrap.setAttribute("aria-label", explicitAria);
+    } else if (!txt) {
+      wrap.setAttribute("aria-label", "Loading");
+    }
+
+    var ring = document.createElement("span");
+    ring.className = "nui-spinner-ring";
+    ring.setAttribute("aria-hidden", "true");
+    wrap.appendChild(ring);
+
+    if (txt !== "") {
+      var lbl = document.createElement("span");
+      lbl.className = "nui-spinner-label";
+      lbl.textContent = txt;
+      wrap.appendChild(lbl);
+    }
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1259,6 +1302,7 @@
     createSkeleton: createSkeleton,
     createBreadcrumbs: createBreadcrumbs,
     createStepper: createStepper,
+    createSpinner: createSpinner,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

@@ -1267,3 +1267,47 @@ export function NuiStepper({
     </ol>
   );
 }
+
+export type NuiSpinnerSize = "sm" | "md" | "lg";
+
+function normalizeSpinnerSize(size?: string): NuiSpinnerSize {
+  if (size === "sm" || size === "md" || size === "lg") {
+    return size;
+  }
+  return "md";
+}
+
+export function NuiSpinner({
+  label,
+  size = "md",
+  paused = false,
+  ariaLabel,
+  className = "",
+}: {
+  label?: React.ReactNode;
+  size?: NuiSpinnerSize;
+  paused?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const sz = normalizeSpinnerSize(size);
+  const hasLabel = label !== undefined && label !== null && label !== "";
+  const resolvedAriaLabel =
+    typeof ariaLabel === "string" && ariaLabel !== ""
+      ? ariaLabel
+      : hasLabel
+        ? undefined
+        : "Loading";
+
+  return (
+    <span
+      className={`nui-spinner nui-spinner-${sz}${paused ? " nui-spinner-paused" : ""}${className ? ` ${className}` : ""}`}
+      role="status"
+      aria-live="polite"
+      aria-label={resolvedAriaLabel}
+    >
+      <span className="nui-spinner-ring" aria-hidden="true" />
+      {hasLabel && <span className="nui-spinner-label">{label}</span>}
+    </span>
+  );
+}

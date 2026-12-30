@@ -175,6 +175,9 @@ inline const char *studio_css_stylesheet() {
       ".nui-stepper-pending .nui-stepper-dot { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }"
       ".nui-stepper-connector { min-width: 18px; min-height: 2px; background: #d5dce6; }"
       ".nui-stepper-connector-done { background: #059669; }"
+      ".nui-spinner { color: #475569; }"
+      ".nui-spinner-ring { color: #059669; }"
+      ".nui-spinner-label { color: #475569; font-weight: 500; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -282,7 +285,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-stepper-active .nui-stepper-label { color: #7dd3fc; }"
       "window.nui-dark .nui-stepper-pending .nui-stepper-dot { background: #0f172a; border-color: #334155; color: #94a3b8; }"
       "window.nui-dark .nui-stepper-connector { background: #1e293b; }"
-      "window.nui-dark .nui-stepper-connector-done { background: #059669; }";
+      "window.nui-dark .nui-stepper-connector-done { background: #059669; }"
+      "window.nui-dark .nui-spinner { color: #94a3b8; }"
+      "window.nui-dark .nui-spinner-ring { color: #10b981; }"
+      "window.nui-dark .nui-spinner-label { color: #94a3b8; }";
   return CSS;
 }
 
@@ -1239,6 +1245,29 @@ inline GtkWidget *make_stepper(const StepperItem *items, size_t count) {
     gtk_box_pack_start(GTK_BOX(step), lbl, FALSE, FALSE, 0);
 
     gtk_box_pack_start(GTK_BOX(box), step, FALSE, FALSE, 0);
+  }
+  return box;
+}
+
+inline GtkWidget *make_spinner(const char *label = nullptr, int size_px = 16, bool spinning = true) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  gtk_style_context_add_class(gtk_widget_get_style_context(box), "nui-spinner");
+  const int sz = (size_px > 0) ? size_px : 16;
+  GtkWidget *spin = gtk_spinner_new();
+  gtk_style_context_add_class(gtk_widget_get_style_context(spin), "nui-spinner-ring");
+  gtk_widget_set_size_request(spin, sz, sz);
+  gtk_widget_set_valign(spin, GTK_ALIGN_CENTER);
+  if (spinning) {
+    gtk_spinner_start(GTK_SPINNER(spin));
+  } else {
+    gtk_spinner_stop(GTK_SPINNER(spin));
+  }
+  gtk_box_pack_start(GTK_BOX(box), spin, FALSE, FALSE, 0);
+  if (label && label[0] != '\0') {
+    GtkWidget *lbl = gtk_label_new(label);
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-spinner-label");
+    gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
   }
   return box;
 }

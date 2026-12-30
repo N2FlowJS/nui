@@ -40,6 +40,8 @@ export {
   type NuiStepState,
   type NuiStepperItem,
   NuiStepper,
+  type NuiSpinnerSize,
+  NuiSpinner,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

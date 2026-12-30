@@ -11,6 +11,7 @@
 #include <windows.h>
 #include <shellapi.h>
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1499,6 +1500,62 @@ inline void draw_stepper(
   SetBkMode(hdc, old_bk);
   SetTextColor(hdc, old_tx);
   if (old_font) SelectObject(hdc, old_font);
+}
+
+inline void draw_spinner(HDC hdc, const RECT &rc, int phase_deg, const wchar_t *label,
+                         const Win32Theme &theme, int size_px = 16) {
+  if (!hdc || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  const int sz = (size_px > 0) ? size_px : 16;
+  const int h = rc.bottom - rc.top;
+  const int d = (sz < h) ? sz : h;
+  if (d <= 0) return;
+  const int r = d / 2;
+  const int sx = rc.left;
+  const int sy = rc.top + (h - d) / 2;
+  const int cx = sx + r;
+  const int cy = sy + r;
+
+  HPEN track_pen = CreatePen(PS_SOLID, (d >= 20) ? 3 : 2, p.border_strong);
+  HBRUSH null_br = reinterpret_cast<HBRUSH>(GetStockObject(NULL_BRUSH));
+  HGDIOBJ old_pen = SelectObject(hdc, track_pen);
+  HGDIOBJ old_br = SelectObject(hdc, null_br);
+  Ellipse(hdc, sx, sy, sx + d, sy + d);
+
+  const double pi = 3.14159265358979323846;
+  const int norm_deg = ((phase_deg % 360) + 360) % 360;
+  const double a0 = static_cast<double>(norm_deg) * pi / 180.0;
+  const double a1 = static_cast<double>(norm_deg + 100) * pi / 180.0;
+  const double rad = static_cast<double>((r > 1) ? r : 2);
+  const int x_end = cx + static_cast<int>(std::cos(a0) * rad * 10.0);
+  const int y_end = cy + static_cast<int>(std::sin(a0) * rad * 10.0);
+  const int x_start = cx + static_cast<int>(std::cos(a1) * rad * 10.0);
+  const int y_start = cy + static_cast<int>(std::sin(a1) * rad * 10.0);
+
+  HPEN arc_pen = CreatePen(PS_SOLID, (d >= 20) ? 3 : 2, p.primary);
+  SelectObject(hdc, arc_pen);
+  Arc(hdc, sx, sy, sx + d, sy + d, x_start, y_start, x_end, y_end);
+
+  SelectObject(hdc, old_br);
+  SelectObject(hdc, old_pen);
+  DeleteObject(track_pen);
+  DeleteObject(arc_pen);
+
+  if (label && label[0] != L'\0') {
+    const int gap = 8;
+    const int tx = sx + d + gap;
+    if (tx < rc.right) {
+      int old_bk = SetBkMode(hdc, TRANSPARENT);
+      COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+      HGDIOBJ old_font = theme.font_ui ? SelectObject(hdc, theme.font_ui) : nullptr;
+      RECT trc = {tx, rc.top, rc.right, rc.bottom};
+      DrawTextW(hdc, label, -1, &trc,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+      if (old_font) SelectObject(hdc, old_font);
+      SetBkMode(hdc, old_bk);
+      SetTextColor(hdc, old_tx);
+    }
+  }
 }
 
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {

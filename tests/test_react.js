@@ -51,6 +51,8 @@ const expectedExports = [
   "NuiStepState",
   "NuiStepperItem",
   "NuiStepper",
+  "NuiSpinnerSize",
+  "NuiSpinner",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -281,6 +283,13 @@ const requiredClasses = [
   ".nui-stepper-pending",
   ".nui-stepper-connector",
   ".nui-stepper-connector-done",
+  ".nui-spinner",
+  ".nui-spinner-ring",
+  ".nui-spinner-sm",
+  ".nui-spinner-md",
+  ".nui-spinner-lg",
+  ".nui-spinner-paused",
+  ".nui-spinner-label",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -321,6 +330,14 @@ assert.ok(
     compTsx.includes("Array.isArray(items)") &&
     compTsx.includes("Number.isFinite(activeIndex)"),
   "NuiStepper needs state normalization, aria-current='step', connector-done, and empty/invalid guards"
+);
+assert.ok(
+  compTsx.includes("normalizeSpinnerSize") &&
+    compTsx.includes('role="status"') &&
+    compTsx.includes('aria-live="polite"') &&
+    compTsx.includes("nui-spinner-paused") &&
+    compTsx.includes('"Loading"'),
+  "NuiSpinner needs size normalization, status/polite live region, paused class, and fallback aria-label"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

@@ -866,6 +866,29 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(stpBad.children[2].className, "nui-stepper-item nui-stepper-pending");
   assert.strictEqual(stpBad.children[2].children[0].textContent, "2");
   assert.strictEqual(stpBad.children[2].children[1].textContent, "");
+
+  /* Spinner / activity indicator primitives + a11y/size/paused/XSS guards */
+  const spn = NUI.createSpinner("Syncing <HNSW>...", { size: "lg" });
+  assert.strictEqual(spn.tagName, "SPAN");
+  assert.strictEqual(spn.className, "nui-spinner nui-spinner-lg");
+  assert.strictEqual(spn.getAttribute("role"), "status");
+  assert.strictEqual(spn.getAttribute("aria-live"), "polite");
+  assert.strictEqual(spn.getAttribute("aria-label"), null);
+  assert.strictEqual(spn.children.length, 2);
+  assert.strictEqual(spn.children[0].className, "nui-spinner-ring");
+  assert.strictEqual(spn.children[0].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(spn.children[1].className, "nui-spinner-label");
+  assert.strictEqual(spn.children[1].textContent, "Syncing <HNSW>...");
+
+  const spnIdle = NUI.createSpinner(null, { size: "invalid", paused: true });
+  assert.strictEqual(spnIdle.className, "nui-spinner nui-spinner-md nui-spinner-paused");
+  assert.strictEqual(spnIdle.getAttribute("aria-label"), "Loading");
+  assert.strictEqual(spnIdle.children.length, 1);
+
+  const spnObj = NUI.createSpinner({ label: "", size: "sm", ariaLabel: "Checking updates" });
+  assert.strictEqual(spnObj.className, "nui-spinner nui-spinner-sm");
+  assert.strictEqual(spnObj.getAttribute("aria-label"), "Checking updates");
+  assert.strictEqual(spnObj.children.length, 1);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */
