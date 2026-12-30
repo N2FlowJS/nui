@@ -916,6 +916,28 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(tipEmpty.children.length, 1);
   assert.strictEqual(tipEmpty.children[0].textContent, "?");
   assert.strictEqual(tipEmpty.children[0].getAttribute("aria-describedby"), null);
+
+  /* Keycap / keyboard shortcut primitives + XSS/empty guards */
+  const kbdSingle = NUI.createKbd("Esc", { size: "sm" });
+  assert.strictEqual(kbdSingle.tagName, "KBD");
+  assert.strictEqual(kbdSingle.className, "nui-kbd nui-kbd-sm");
+  assert.strictEqual(kbdSingle.textContent, "Esc");
+
+  const kbdCombo = NUI.createKbd(["Ctrl", "", "<K>", null], { separator: "+" });
+  assert.strictEqual(kbdCombo.tagName, "SPAN");
+  assert.strictEqual(kbdCombo.className, "nui-kbd-group");
+  assert.strictEqual(kbdCombo.children.length, 3);
+  assert.strictEqual(kbdCombo.children[0].tagName, "KBD");
+  assert.strictEqual(kbdCombo.children[0].textContent, "Ctrl");
+  assert.strictEqual(kbdCombo.children[1].className, "nui-kbd-sep");
+  assert.strictEqual(kbdCombo.children[1].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(kbdCombo.children[1].textContent, "+");
+  assert.strictEqual(kbdCombo.children[2].tagName, "KBD");
+  assert.strictEqual(kbdCombo.children[2].textContent, "<K>");
+
+  const kbdEmpty = NUI.createKbd([]);
+  assert.strictEqual(kbdEmpty.tagName, "SPAN");
+  assert.strictEqual(kbdEmpty.children.length, 0);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

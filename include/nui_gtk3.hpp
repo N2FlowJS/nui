@@ -180,6 +180,8 @@ inline const char *studio_css_stylesheet() {
       ".nui-spinner-label { color: #475569; font-weight: 500; }"
       ".nui-tooltip { padding: 4px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc; font-size: 12px; }"
       ".nui-tooltip-trigger { color: #0b3c78; font-size: 12px; font-weight: 600; }"
+      ".nui-kbd { padding: 2px 6px; border-radius: 5px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; font-family: monospace; font-size: 11px; font-weight: 600; }"
+      ".nui-kbd-sep { color: #64748b; font-size: 11px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -292,7 +294,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-spinner-ring { color: #10b981; }"
       "window.nui-dark .nui-spinner-label { color: #94a3b8; }"
       "window.nui-dark .nui-tooltip { background: #e2e8f0; color: #0f172a; }"
-      "window.nui-dark .nui-tooltip-trigger { color: #7dd3fc; }";
+      "window.nui-dark .nui-tooltip-trigger { color: #7dd3fc; }"
+      "window.nui-dark .nui-kbd { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
+      "window.nui-dark .nui-kbd-sep { color: #94a3b8; }";
   return CSS;
 }
 
@@ -1288,6 +1292,29 @@ inline GtkWidget *make_tooltip_hint(const char *label, const char *tooltip) {
   gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
   set_tooltip(lbl, tooltip);
   return lbl;
+}
+
+inline GtkWidget *make_kbd(const char *key) {
+  GtkWidget *lbl = gtk_label_new((key && key[0] != '\0') ? key : "");
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-kbd");
+  gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+  return lbl;
+}
+
+inline GtkWidget *make_kbd_group(const char *const *keys, size_t count, const char *sep = "+") {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  gtk_style_context_add_class(gtk_widget_get_style_context(box), "nui-kbd-group");
+  if (!keys || count == 0U) return box;
+  const char *separator = (sep && sep[0] != '\0') ? sep : "+";
+  for (size_t i = 0U; i < count; ++i) {
+    if (i > 0U) {
+      GtkWidget *s = gtk_label_new(separator);
+      gtk_style_context_add_class(gtk_widget_get_style_context(s), "nui-kbd-sep");
+      gtk_box_pack_start(GTK_BOX(box), s, FALSE, FALSE, 0);
+    }
+    gtk_box_pack_start(GTK_BOX(box), make_kbd(keys[i]), FALSE, FALSE, 0);
+  }
+  return box;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

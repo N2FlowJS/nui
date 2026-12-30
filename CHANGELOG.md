@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Keycap / Keyboard Shortcut (`Kbd`) Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-kbd`, `.nui-kbd-sm`, `.nui-kbd-group`, and `.nui-kbd-sep` keycap styling using `--nui-font-mono`, `--nui-surface-muted`, and bottom key bevels.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-kbd` / `.nui-kbd-sep` CSS rules plus `nui::gtk3::make_kbd()` and `nui::gtk3::make_kbd_group()`.
+  - `include/nui_win32.hpp`: Added pure-GDI `nui::win32::draw_kbd()` painting rounded keycaps with monospace labels and muted separators bounded cleanly to `rc.right`.
+  - `web/components.js` & `web/react/`: Added `NUI.createKbd()` and `NuiKbd` (`NuiKbdSize`) supporting single keys or key arrays, `"sm"`/`"md"` sizing, custom separators (`aria-hidden="true"`), and XSS-safe `textContent`.
+  - `tests/`, `docs/integration.md`, & `.github/workflows/ci.yml`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) checks and integration examples for `Kbd`.
+
 - **Cross-Platform Tooltip / Hint Popover Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-tooltip`, `.nui-tooltip-trigger` (with `:focus-visible` outline), `.nui-tooltip-bubble` (hover + `:focus-within` reveal and `prefers-reduced-motion: reduce` support), and placement classes `.nui-tooltip-top`/`.nui-tooltip-bottom`/`.nui-tooltip-left`/`.nui-tooltip-right`.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-tooltip` / `.nui-tooltip-trigger` CSS rules plus `nui::gtk3::set_tooltip()` and `nui::gtk3::make_tooltip_hint()`.

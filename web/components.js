@@ -1314,6 +1314,43 @@
     return wrap;
   }
 
+  function normalizeKbdSize(size) {
+    return size === "sm" ? "sm" : "md";
+  }
+
+  function buildSingleKbd(label, sizeCls) {
+    var el = document.createElement("kbd");
+    el.className = sizeCls === "sm" ? "nui-kbd nui-kbd-sm" : "nui-kbd";
+    el.textContent = label == null ? "" : String(label);
+    return el;
+  }
+
+  function createKbd(keys, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var sz = normalizeKbdSize(o.size);
+    if (!Array.isArray(keys)) {
+      return buildSingleKbd(keys, sz);
+    }
+    var sepText = o.separator != null && String(o.separator) !== "" ? String(o.separator) : "+";
+    var wrap = document.createElement("span");
+    wrap.className = "nui-kbd-group";
+    var added = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var val = keys[i] == null ? "" : String(keys[i]);
+      if (val === "") continue;
+      if (added > 0) {
+        var sep = document.createElement("span");
+        sep.className = "nui-kbd-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = sepText;
+        wrap.appendChild(sep);
+      }
+      wrap.appendChild(buildSingleKbd(val, sz));
+      added += 1;
+    }
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1346,6 +1383,7 @@
     createStepper: createStepper,
     createSpinner: createSpinner,
     createTooltip: createTooltip,
+    createKbd: createKbd,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

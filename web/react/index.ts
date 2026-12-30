@@ -44,6 +44,8 @@ export {
   NuiSpinner,
   type NuiTooltipPlacement,
   NuiTooltip,
+  type NuiKbdSize,
+  NuiKbd,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

@@ -1610,6 +1610,63 @@ inline void draw_tooltip(HDC hdc, const RECT &rc, const wchar_t *text,
   SetTextColor(hdc, old_tx);
 }
 
+inline void draw_kbd(HDC hdc, const RECT &rc, const wchar_t *const *keys, size_t count,
+                     const Win32Theme &theme, const wchar_t *sep = L"+") {
+  if (!hdc || !keys || count == 0U || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  const wchar_t *separator = (sep && sep[0] != L'\0') ? sep : L"+";
+  HFONT key_font = theme.font_mono ? theme.font_mono : theme.font_ui;
+  HGDIOBJ old_font = key_font ? SelectObject(hdc, key_font) : nullptr;
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+
+  const int h = rc.bottom - rc.top;
+  const int box_h = (h < 22) ? h : 22;
+  const int top = rc.top + (h - box_h) / 2;
+  int x = rc.left;
+
+  for (size_t i = 0U; i < count && x < rc.right; ++i) {
+    if (i > 0U) {
+      if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+      SetTextColor(hdc, p.text_muted);
+      RECT msep = {0, 0, 0, 0};
+      DrawTextW(hdc, separator, -1, &msep, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+      const int sw = (msep.right - msep.left) + 6;
+      if (x + sw >= rc.right) break;
+      RECT s_rc = {x, top, x + sw, top + box_h};
+      DrawTextW(hdc, separator, -1, &s_rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+      x += sw;
+    }
+    const wchar_t *k = keys[i] ? keys[i] : L"";
+    if (key_font) SelectObject(hdc, key_font);
+    RECT mk = {0, 0, 0, 0};
+    DrawTextW(hdc, k, -1, &mk, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+    int kw = (mk.right - mk.left) + 12;
+    if (kw < 20) kw = 20;
+    if (x + kw > rc.right) kw = rc.right - x;
+    if (kw < 10) break;
+
+    HBRUSH br = CreateSolidBrush(p.surface_muted);
+    HPEN pen = CreatePen(PS_SOLID, 1, p.border_strong);
+    HGDIOBJ obr = SelectObject(hdc, br);
+    HGDIOBJ open = SelectObject(hdc, pen);
+    RoundRect(hdc, x, top, x + kw, top + box_h, 5, 5);
+    SelectObject(hdc, obr);
+    SelectObject(hdc, open);
+    DeleteObject(br);
+    DeleteObject(pen);
+
+    SetTextColor(hdc, p.text);
+    RECT trc = {x + 2, top, x + kw - 2, top + box_h};
+    DrawTextW(hdc, k, -1, &trc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    x += kw + 3;
+  }
+
+  if (old_font) SelectObject(hdc, old_font);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

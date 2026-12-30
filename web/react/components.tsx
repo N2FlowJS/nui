@@ -1356,3 +1356,48 @@ export function NuiTooltip({
     </span>
   );
 }
+
+export type NuiKbdSize = "sm" | "md";
+
+function normalizeKbdSize(size?: string): NuiKbdSize {
+  return size === "sm" ? "sm" : "md";
+}
+
+export function NuiKbd({
+  keys,
+  size = "md",
+  separator = "+",
+  className = "",
+}: {
+  keys: string | string[];
+  size?: NuiKbdSize;
+  separator?: string;
+  className?: string;
+}) {
+  const sz = normalizeKbdSize(size);
+  const kbdCls = sz === "sm" ? "nui-kbd nui-kbd-sm" : "nui-kbd";
+  if (!Array.isArray(keys)) {
+    return (
+      <kbd className={`${kbdCls}${className ? ` ${className}` : ""}`}>
+        {keys ?? ""}
+      </kbd>
+    );
+  }
+  const list = keys.filter((k) => typeof k === "string" && k !== "");
+  const sep = typeof separator === "string" && separator !== "" ? separator : "+";
+
+  return (
+    <span className={`nui-kbd-group${className ? ` ${className}` : ""}`}>
+      {list.map((k, idx) => (
+        <React.Fragment key={`${k}-${idx}`}>
+          {idx > 0 && (
+            <span className="nui-kbd-sep" aria-hidden="true">
+              {sep}
+            </span>
+          )}
+          <kbd className={kbdCls}>{k}</kbd>
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
