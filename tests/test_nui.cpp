@@ -431,6 +431,24 @@ int main() {
   CHECK(gtk_comp.find("make_breadcrumbs") != std::string::npos);
   CHECK(win_comp.find("draw_breadcrumbs") != std::string::npos);
   CHECK(web_js.find("createBreadcrumbs") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-item") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-dot") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-label") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-done") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-active") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-pending") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-stepper-connector") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-stepper-dot") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-stepper-active .nui-stepper-dot") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-stepper-done .nui-stepper-dot") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-stepper-connector-done") != std::string::npos);
+  CHECK(gtk_comp.find("struct StepperItem") != std::string::npos);
+  CHECK(gtk_comp.find("enum StepState") != std::string::npos);
+  CHECK(gtk_comp.find("make_stepper") != std::string::npos);
+  CHECK(win_comp.find("draw_stepper") != std::string::npos);
+  CHECK(win_comp.find("enum StepState") != std::string::npos);
+  CHECK(win_comp.find("theme.palette") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

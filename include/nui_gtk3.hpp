@@ -164,6 +164,17 @@ inline const char *studio_css_stylesheet() {
       ".nui-breadcrumbs-sep { color: #64748b; font-size: 12.5px; }"
       ".nui-breadcrumbs-link { color: #0b3c78; font-size: 12.5px; font-weight: 500; }"
       ".nui-breadcrumbs-current { color: #1e293b; font-size: 12.5px; font-weight: 700; }"
+      ".nui-stepper { padding: 4px 0; }"
+      ".nui-stepper-item { padding: 0 2px; }"
+      ".nui-stepper-dot { min-width: 22px; min-height: 22px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-size: 11px; font-weight: 700; }"
+      ".nui-stepper-label { color: #64748b; font-size: 12.5px; font-weight: 500; }"
+      ".nui-stepper-done .nui-stepper-dot { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }"
+      ".nui-stepper-done .nui-stepper-label { color: #1e293b; }"
+      ".nui-stepper-active .nui-stepper-dot { background: #0b3c78; border-color: #0b3c78; color: #ffffff; }"
+      ".nui-stepper-active .nui-stepper-label { color: #0b3c78; font-weight: 700; }"
+      ".nui-stepper-pending .nui-stepper-dot { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }"
+      ".nui-stepper-connector { min-width: 18px; min-height: 2px; background: #d5dce6; }"
+      ".nui-stepper-connector-done { background: #059669; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -262,7 +273,16 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-skeleton { background: #1e293b; border-color: #334155; }"
       "window.nui-dark .nui-breadcrumbs-sep { color: #94a3b8; }"
       "window.nui-dark .nui-breadcrumbs-link { color: #7dd3fc; }"
-      "window.nui-dark .nui-breadcrumbs-current { color: #e2e8f0; }";
+      "window.nui-dark .nui-breadcrumbs-current { color: #e2e8f0; }"
+      "window.nui-dark .nui-stepper-dot { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-stepper-label { color: #94a3b8; }"
+      "window.nui-dark .nui-stepper-done .nui-stepper-dot { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-stepper-done .nui-stepper-label { color: #e2e8f0; }"
+      "window.nui-dark .nui-stepper-active .nui-stepper-dot { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
+      "window.nui-dark .nui-stepper-active .nui-stepper-label { color: #7dd3fc; }"
+      "window.nui-dark .nui-stepper-pending .nui-stepper-dot { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-stepper-connector { background: #1e293b; }"
+      "window.nui-dark .nui-stepper-connector-done { background: #059669; }";
   return CSS;
 }
 
@@ -1158,6 +1178,67 @@ inline GtkWidget *make_breadcrumbs(const BreadcrumbItem *items, size_t count) {
         gtk_widget_get_style_context(lbl),
         is_cur ? "nui-breadcrumbs-current" : "nui-breadcrumbs-link");
     gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
+  }
+  return box;
+}
+
+enum StepState {
+  STEP_PENDING = 0,
+  STEP_ACTIVE = 1,
+  STEP_DONE = 2
+};
+
+struct StepperItem {
+  const char *label = nullptr;
+  StepState state = STEP_PENDING;
+};
+
+inline GtkWidget *make_stepper(const StepperItem *items, size_t count) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  gtk_style_context_add_class(gtk_widget_get_style_context(box), "nui-stepper");
+  if (!items || count == 0U) return box;
+  for (size_t i = 0U; i < count; ++i) {
+    if (i > 0U) {
+      GtkWidget *conn = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+      GtkStyleContext *cctx = gtk_widget_get_style_context(conn);
+      gtk_style_context_add_class(cctx, "nui-stepper-connector");
+      if (items[i - 1U].state == STEP_DONE) {
+        gtk_style_context_add_class(cctx, "nui-stepper-connector-done");
+      }
+      gtk_widget_set_valign(conn, GTK_ALIGN_CENTER);
+      gtk_widget_set_size_request(conn, 18, 2);
+      gtk_box_pack_start(GTK_BOX(box), conn, FALSE, FALSE, 0);
+    }
+    GtkWidget *step = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    GtkStyleContext *sctx = gtk_widget_get_style_context(step);
+    gtk_style_context_add_class(sctx, "nui-stepper-item");
+    const char *state_cls = "nui-stepper-pending";
+    if (items[i].state == STEP_DONE) {
+      state_cls = "nui-stepper-done";
+    } else if (items[i].state == STEP_ACTIVE) {
+      state_cls = "nui-stepper-active";
+    }
+    gtk_style_context_add_class(sctx, state_cls);
+
+    char num_buf[24];
+    if (items[i].state == STEP_DONE) {
+      std::snprintf(num_buf, sizeof(num_buf), "\xE2\x9C\x93");
+    } else {
+      std::snprintf(num_buf, sizeof(num_buf), "%lu", static_cast<unsigned long>(i + 1U));
+    }
+    GtkWidget *dot = gtk_label_new(num_buf);
+    gtk_style_context_add_class(gtk_widget_get_style_context(dot), "nui-stepper-dot");
+    gtk_label_set_xalign(GTK_LABEL(dot), 0.5f);
+    gtk_widget_set_valign(dot, GTK_ALIGN_CENTER);
+    gtk_widget_set_size_request(dot, 22, 22);
+    gtk_box_pack_start(GTK_BOX(step), dot, FALSE, FALSE, 0);
+
+    GtkWidget *lbl = gtk_label_new(items[i].label ? items[i].label : "");
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-stepper-label");
+    gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(step), lbl, FALSE, FALSE, 0);
+
+    gtk_box_pack_start(GTK_BOX(box), step, FALSE, FALSE, 0);
   }
   return box;
 }

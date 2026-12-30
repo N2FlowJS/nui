@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Stepper / Multi-Step Progress Primitives**:
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-stepper*` CSS rules (`dot`, `label`, `done`, `active`, `pending`, `connector`, `connector-done`), `nui::gtk3::StepState`, `nui::gtk3::StepperItem`, and `nui::gtk3::make_stepper()`.
+  - `include/nui_win32.hpp`: Added `nui::win32::StepState` and `nui::win32::draw_stepper()` GDI renderer using `theme.palette` with done checkmarks, active/pending step circles, and connecting lines.
+  - `tests/test_nui.cpp` & `.github/workflows/ci.yml`: Added Light/Dark CSS class, struct/enum, GTK3, and Win32 header checks for Stepper primitives.
+
 - **Cross-Platform Breadcrumb Navigation Primitives**:
   - `css/nui.css`: Added `.nui-breadcrumbs`, `.nui-breadcrumbs-list`, `.nui-breadcrumbs-item`, `.nui-breadcrumbs-sep`, `.nui-breadcrumbs-link` (with `:focus-visible` ring and mobile touch target), and `.nui-breadcrumbs-current`.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-breadcrumbs*` CSS rules, `nui::gtk3::BreadcrumbItem`, and `nui::gtk3::make_breadcrumbs()`.
