@@ -202,6 +202,7 @@ import {
   NuiSpinner,
   NuiTooltip,
   NuiKbd,
+  NuiCopyButton,
 } from "nui/web/react";
 
 export function App() {

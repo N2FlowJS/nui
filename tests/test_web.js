@@ -938,6 +938,35 @@ const src = fs.readFileSync(srcPath, "utf8");
   const kbdEmpty = NUI.createKbd([]);
   assert.strictEqual(kbdEmpty.tagName, "SPAN");
   assert.strictEqual(kbdEmpty.children.length, 0);
+
+  /* CopyButton primitive + copied state + disabled guard */
+  let copiedVal = null;
+  const cbBtn = NUI.createCopyButton("<token>", {
+    size: "sm",
+    label: "Copy Token",
+    copiedLabel: "Saved!",
+    ariaLabel: "Copy API token",
+    timeoutMs: 25,
+    onCopy(v) {
+      copiedVal = v;
+    },
+  });
+  assert.strictEqual(cbBtn.tagName, "BUTTON");
+  assert.strictEqual(cbBtn.type, "button");
+  assert.strictEqual(cbBtn.className, "nui-copy-btn nui-copy-btn-sm");
+  assert.strictEqual(cbBtn.textContent, "Copy Token");
+  assert.strictEqual(cbBtn.getAttribute("data-copied"), "false");
+  assert.strictEqual(cbBtn.getAttribute("aria-label"), "Copy API token");
+  cbBtn.onclick();
+  assert.strictEqual(copiedVal, "<token>");
+  assert.strictEqual(cbBtn.getAttribute("data-copied"), "true");
+  assert.ok(cbBtn.className.includes("nui-copy-btn-copied"));
+  assert.strictEqual(cbBtn.textContent, "Saved!");
+
+  const cbDisabled = NUI.createCopyButton("secret", { disabled: true });
+  assert.strictEqual(cbDisabled.disabled, true);
+  cbDisabled.onclick();
+  assert.strictEqual(cbDisabled.getAttribute("data-copied"), "false");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

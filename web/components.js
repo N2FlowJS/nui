@@ -1351,6 +1351,76 @@
     return wrap;
   }
 
+  function normalizeCopyButtonSize(size) {
+    return size === "sm" ? "sm" : "md";
+  }
+
+  function createCopyButton(text, opts) {
+    var o = opts || {};
+    var sz = normalizeCopyButtonSize(o.size);
+    var idleLabel = o.label != null && String(o.label) !== "" ? String(o.label) : "Copy";
+    var copiedLabel = o.copiedLabel != null && String(o.copiedLabel) !== "" ? String(o.copiedLabel) : "Copied!";
+    var timeoutMs = typeof o.timeoutMs === "number" && o.timeoutMs > 0 ? o.timeoutMs : 1500;
+    var payload = text == null ? "" : String(text);
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    var baseCls = sz === "sm" ? "nui-copy-btn nui-copy-btn-sm" : "nui-copy-btn";
+    btn.className = baseCls;
+    btn.textContent = idleLabel;
+    btn.setAttribute("data-copied", "false");
+    if (o.ariaLabel) {
+      btn.setAttribute("aria-label", String(o.ariaLabel));
+    }
+    if (o.disabled) {
+      btn.disabled = true;
+    }
+
+    var timerId = null;
+    function setCopiedState() {
+      btn.className = baseCls + " nui-copy-btn-copied";
+      btn.textContent = copiedLabel;
+      btn.setAttribute("data-copied", "true");
+      if (timerId !== null && typeof clearTimeout === "function") {
+        clearTimeout(timerId);
+      }
+      if (typeof setTimeout === "function") {
+        timerId = setTimeout(function () {
+          timerId = null;
+          btn.className = baseCls;
+          btn.textContent = idleLabel;
+          btn.setAttribute("data-copied", "false");
+        }, timeoutMs);
+      }
+    }
+
+    btn.onclick = function () {
+      if (btn.disabled) return;
+      if (
+        typeof navigator !== "undefined" &&
+        navigator &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        var res = navigator.clipboard.writeText(payload);
+        if (res && typeof res.then === "function") {
+          res.then(
+            function () {
+              setCopiedState();
+              if (typeof o.onCopy === "function") o.onCopy(payload);
+            },
+            function () {}
+          );
+          return;
+        }
+      }
+      setCopiedState();
+      if (typeof o.onCopy === "function") o.onCopy(payload);
+    };
+
+    return btn;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1359,6 +1429,7 @@
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
     createButton: createButton,
+    createCopyButton: createCopyButton,
     createChip: createChip,
     createChipGroup: createChipGroup,
     createDivider: createDivider,

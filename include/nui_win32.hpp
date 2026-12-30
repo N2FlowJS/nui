@@ -1667,6 +1667,39 @@ inline void draw_kbd(HDC hdc, const RECT &rc, const wchar_t *const *keys, size_t
   SetTextColor(hdc, old_tx);
 }
 
+inline void draw_copy_button(HDC hdc, const RECT &rc, const wchar_t *label,
+                             bool copied, const Win32Theme &theme,
+                             bool disabled = false) {
+  if (!hdc || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  const COLORREF bg = copied ? p.ok_bg : (disabled ? p.surface_muted : p.surface);
+  const COLORREF bd = copied ? p.ok_border : (disabled ? p.border : p.border_strong);
+  const COLORREF tx = copied ? p.ok_text : (disabled ? p.text_muted : p.text);
+
+  HBRUSH br = CreateSolidBrush(bg);
+  HPEN pen = CreatePen(PS_SOLID, 1, bd);
+  HGDIOBJ obr = SelectObject(hdc, br);
+  HGDIOBJ open = SelectObject(hdc, pen);
+  RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, 6, 6);
+  SelectObject(hdc, obr);
+  SelectObject(hdc, open);
+  DeleteObject(br);
+  DeleteObject(pen);
+
+  const wchar_t *text = (label && label[0] != L'\0') ? label : (copied ? L"Copied!" : L"Copy");
+  HGDIOBJ old_font = theme.font_ui ? SelectObject(hdc, theme.font_ui) : nullptr;
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  COLORREF old_tx = SetTextColor(hdc, tx);
+  RECT trc = {rc.left + 8, rc.top, rc.right - 8, rc.bottom};
+  if (trc.right > trc.left && trc.bottom > trc.top) {
+    DrawTextW(hdc, text, -1, &trc,
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+  if (old_font) SelectObject(hdc, old_font);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

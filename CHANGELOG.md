@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform CopyButton / Clipboard Action Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-copy-btn`, `.nui-copy-btn-sm`, and `.nui-copy-btn-copied` button styles (hover, focus-visible, disabled, and mobile touch sizing).
+  - `include/nui_gtk3.hpp`: Added Light/Dark `button.nui-copy-btn` / `.nui-copy-btn-copied` CSS rules and `nui::gtk3::make_copy_button()` with safe `g_strdup` storage, clipboard write, `1500ms` label reset, and destroy-time timer cleanup.
+  - `include/nui_win32.hpp`: Added pure-GDI `nui::win32::draw_copy_button()` using semantic `ok_bg`/`ok_border`/`ok_text` colors when copied and muted styling when disabled.
+  - `web/components.js` & `web/react/`: Added `NUI.createCopyButton()` and `NuiCopyButton` (`NuiCopyButtonSize`) with `navigator.clipboard.writeText` Promise handling, `data-copied` state, disabled guard, and unmount timeout cleanup.
+  - `tests/`, `docs/integration.md`, & `.github/workflows/ci.yml`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity/a11y checks and documentation.
+
 - **Cross-Platform Keycap / Keyboard Shortcut (`Kbd`) Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-kbd`, `.nui-kbd-sm`, `.nui-kbd-group`, and `.nui-kbd-sep` keycap styling using `--nui-font-mono`, `--nui-surface-muted`, and bottom key bevels.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-kbd` / `.nui-kbd-sep` CSS rules plus `nui::gtk3::make_kbd()` and `nui::gtk3::make_kbd_group()`.

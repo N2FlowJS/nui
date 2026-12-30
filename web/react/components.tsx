@@ -1401,3 +1401,87 @@ export function NuiKbd({
     </span>
   );
 }
+
+export type NuiCopyButtonSize = "sm" | "md";
+
+function normalizeCopyButtonSize(size?: string): NuiCopyButtonSize {
+  return size === "sm" ? "sm" : "md";
+}
+
+export function NuiCopyButton({
+  text,
+  label = "Copy",
+  copiedLabel = "Copied!",
+  size = "md",
+  disabled = false,
+  timeoutMs = 1500,
+  ariaLabel,
+  className = "",
+  onCopy,
+}: {
+  text: string;
+  label?: string;
+  copiedLabel?: string;
+  size?: NuiCopyButtonSize;
+  disabled?: boolean;
+  timeoutMs?: number;
+  ariaLabel?: string;
+  className?: string;
+  onCopy?: (value: string) => void;
+}) {
+  const [copied, setCopied] = React.useState(false);
+  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const sz = normalizeCopyButtonSize(size);
+  const ms = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 1500;
+  const cls = [
+    "nui-copy-btn",
+    sz === "sm" ? "nui-copy-btn-sm" : "",
+    copied ? "nui-copy-btn-copied" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  function markCopied() {
+    setCopied(true);
+    if (copyTimerRef.current !== null) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, ms);
+    if (onCopy) onCopy(text);
+  }
+
+  function handleClick() {
+    if (disabled) return;
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied, () => {});
+      return;
+    }
+    markCopied();
+  }
+
+  return (
+    <button
+      type="button"
+      className={cls}
+      disabled={disabled}
+      data-copied={copied ? "true" : "false"}
+      aria-label={ariaLabel}
+      onClick={handleClick}
+    >
+      {copied ? copiedLabel : label}
+    </button>
+  );
+}

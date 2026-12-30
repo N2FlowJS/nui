@@ -182,6 +182,8 @@ inline const char *studio_css_stylesheet() {
       ".nui-tooltip-trigger { color: #0b3c78; font-size: 12px; font-weight: 600; }"
       ".nui-kbd { padding: 2px 6px; border-radius: 5px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; font-family: monospace; font-size: 11px; font-weight: 600; }"
       ".nui-kbd-sep { color: #64748b; font-size: 11px; }"
+      "button.nui-copy-btn { padding: 3px 10px; border-radius: 5px; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 12px; font-weight: 600; }"
+      "button.nui-copy-btn.nui-copy-btn-copied { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -296,7 +298,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-tooltip { background: #e2e8f0; color: #0f172a; }"
       "window.nui-dark .nui-tooltip-trigger { color: #7dd3fc; }"
       "window.nui-dark .nui-kbd { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
-      "window.nui-dark .nui-kbd-sep { color: #94a3b8; }";
+      "window.nui-dark .nui-kbd-sep { color: #94a3b8; }"
+      "window.nui-dark button.nui-copy-btn { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
+      "window.nui-dark button.nui-copy-btn.nui-copy-btn-copied { background: #064e3b; border-color: #059669; color: #6ee7b7; }";
   return CSS;
 }
 
@@ -1315,6 +1319,56 @@ inline GtkWidget *make_kbd_group(const char *const *keys, size_t count, const ch
     gtk_box_pack_start(GTK_BOX(box), make_kbd(keys[i]), FALSE, FALSE, 0);
   }
   return box;
+}
+
+inline void on_copy_btn_destroy(GtkWidget *btn, gpointer) {
+  guint tid = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(btn), "nui-copy-timer"));
+  if (tid != 0U) {
+    g_source_remove(tid);
+    g_object_set_data(G_OBJECT(btn), "nui-copy-timer", GUINT_TO_POINTER(0U));
+  }
+}
+
+inline gboolean on_copy_btn_reset(gpointer data) {
+  GtkWidget *btn = GTK_WIDGET(data);
+  const char *lbl = static_cast<const char *>(g_object_get_data(G_OBJECT(btn), "nui-copy-label"));
+  gtk_button_set_label(GTK_BUTTON(btn), (lbl && lbl[0] != '\0') ? lbl : "Copy");
+  gtk_style_context_remove_class(gtk_widget_get_style_context(btn), "nui-copy-btn-copied");
+  g_object_set_data(G_OBJECT(btn), "nui-copy-timer", GUINT_TO_POINTER(0U));
+  return G_SOURCE_REMOVE;
+}
+
+inline void on_copy_btn_clicked(GtkButton *btn, gpointer) {
+  if (!btn) return;
+  const char *text = static_cast<const char *>(g_object_get_data(G_OBJECT(btn), "nui-copy-text"));
+  const char *copied_lbl = static_cast<const char *>(g_object_get_data(G_OBJECT(btn), "nui-copy-copied-label"));
+  GtkClipboard *cb = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+  if (cb && text) {
+    gtk_clipboard_set_text(cb, text, -1);
+  }
+  gtk_button_set_label(GTK_BUTTON(btn), (copied_lbl && copied_lbl[0] != '\0') ? copied_lbl : "Copied!");
+  gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(btn)), "nui-copy-btn-copied");
+  guint old_tid = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(btn), "nui-copy-timer"));
+  if (old_tid != 0U) g_source_remove(old_tid);
+  guint tid = g_timeout_add(1500U, on_copy_btn_reset, btn);
+  g_object_set_data(G_OBJECT(btn), "nui-copy-timer", GUINT_TO_POINTER(tid));
+}
+
+inline GtkWidget *make_copy_button(
+    const char *text_to_copy,
+    const char *label = "Copy",
+    const char *copied_label = "Copied!") {
+  const char *lbl = (label && label[0] != '\0') ? label : "Copy";
+  const char *clbl = (copied_label && copied_label[0] != '\0') ? copied_label : "Copied!";
+  GtkWidget *btn = gtk_button_new_with_label(lbl);
+  gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-btn");
+  gtk_style_context_add_class(gtk_widget_get_style_context(btn), "nui-copy-btn");
+  g_object_set_data_full(G_OBJECT(btn), "nui-copy-text", g_strdup(text_to_copy ? text_to_copy : ""), g_free);
+  g_object_set_data_full(G_OBJECT(btn), "nui-copy-label", g_strdup(lbl), g_free);
+  g_object_set_data_full(G_OBJECT(btn), "nui-copy-copied-label", g_strdup(clbl), g_free);
+  g_signal_connect(btn, "clicked", G_CALLBACK(on_copy_btn_clicked), nullptr);
+  g_signal_connect(btn, "destroy", G_CALLBACK(on_copy_btn_destroy), nullptr);
+  return btn;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

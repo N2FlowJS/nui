@@ -46,6 +46,8 @@ export {
   NuiTooltip,
   type NuiKbdSize,
   NuiKbd,
+  type NuiCopyButtonSize,
+  NuiCopyButton,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,
