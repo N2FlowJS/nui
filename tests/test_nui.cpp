@@ -386,6 +386,17 @@ int main() {
   CHECK(gtk_comp.find("make_switch") != std::string::npos);
   CHECK(win_comp.find("draw_switch") != std::string::npos);
   CHECK(web_js.find("createSwitch") != std::string::npos);
+  CHECK(css.find(".nui-status") != std::string::npos);
+  CHECK(css.find(".nui-status-dot") != std::string::npos);
+  CHECK(css.find(".nui-status-ok") != std::string::npos);
+  CHECK(css.find(".nui-status-warn") != std::string::npos);
+  CHECK(css.find(".nui-status-err") != std::string::npos);
+  CHECK(css.find(".nui-status-neutral") != std::string::npos);
+  CHECK(css.find(".nui-status-label") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-status-dot") != std::string::npos);
+  CHECK(gtk_comp.find("make_status_dot") != std::string::npos);
+  CHECK(win_comp.find("draw_status_dot") != std::string::npos);
+  CHECK(web_js.find("createStatusDot") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

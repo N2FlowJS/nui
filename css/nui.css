@@ -1257,6 +1257,42 @@
   color: var(--nui-text-muted);
 }
 
+.nui-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1.3 var(--nui-font-sans);
+  color: var(--nui-text);
+}
+
+.nui-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--nui-text-muted);
+  flex-shrink: 0;
+}
+
+.nui-status-ok .nui-status-dot {
+  background: var(--nui-ok-text);
+}
+
+.nui-status-warn .nui-status-dot {
+  background: var(--nui-warn-text);
+}
+
+.nui-status-err .nui-status-dot {
+  background: var(--nui-err-text);
+}
+
+.nui-status-neutral .nui-status-dot {
+  background: var(--nui-text-muted);
+}
+
+.nui-status-label {
+  color: inherit;
+}
+
 @media (max-width: 640px) {
   .nui-card {
     padding: 12px;

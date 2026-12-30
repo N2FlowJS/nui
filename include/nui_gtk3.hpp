@@ -68,6 +68,12 @@ inline const char *studio_css_stylesheet() {
       ".nui-kv-key { color: #64748b; font-size: 10px; font-weight: 700; font-family: 'Consolas', monospace; }"
       ".nui-kv-val { color: #1e293b; font-size: 12px; font-weight: 700; font-family: 'Consolas', monospace; }"
       ".nui-badge-neutral { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; color: #64748b; padding: 3px 8px; font-weight: 700; }"
+      ".nui-status-dot { border-radius: 999px; min-width: 8px; min-height: 8px; }"
+      ".nui-status-ok .nui-status-dot { background: #047857; }"
+      ".nui-status-warn .nui-status-dot { background: #92400e; }"
+      ".nui-status-err .nui-status-dot { background: #b91c1c; }"
+      ".nui-status-neutral .nui-status-dot { background: #64748b; }"
+      ".nui-status-label { color: #1e293b; font-size: 12px; font-weight: 600; }"
       ".nui-toast { border: 1px solid #d5dce6; border-radius: 4px; padding: 8px 12px; font-weight: 600; }"
       ".nui-toast-ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }"
       ".nui-toast-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }"
@@ -158,6 +164,11 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-kv-key { color: #94a3b8; }"
       "window.nui-dark .nui-kv-val { color: #e2e8f0; }"
       "window.nui-dark .nui-badge-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-status-ok .nui-status-dot { background: #6ee7b7; }"
+      "window.nui-dark .nui-status-warn .nui-status-dot { background: #fcd34d; }"
+      "window.nui-dark .nui-status-err .nui-status-dot { background: #fca5a5; }"
+      "window.nui-dark .nui-status-neutral .nui-status-dot { background: #94a3b8; }"
+      "window.nui-dark .nui-status-label { color: #e2e8f0; }"
       "window.nui-dark .nui-toast { border-color: #1e293b; }"
       "window.nui-dark .nui-toast-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
       "window.nui-dark .nui-toast-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
@@ -1038,6 +1049,30 @@ inline GtkWidget *make_chip_group(
     if (out_chips) out_chips->push_back(chip);
   }
   return bar;
+}
+
+inline GtkWidget *make_status_dot(
+    const char *label = nullptr,
+    nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+  GtkStyleContext *bctx = gtk_widget_get_style_context(box);
+  gtk_style_context_add_class(bctx, "nui-status");
+  std::string tcls = std::string("nui-status-") + tone_suffix(tone);
+  gtk_style_context_add_class(bctx, tcls.c_str());
+
+  GtkWidget *dot = gtk_drawing_area_new();
+  gtk_widget_set_size_request(dot, 8, 8);
+  gtk_widget_set_valign(dot, GTK_ALIGN_CENTER);
+  gtk_style_context_add_class(gtk_widget_get_style_context(dot), "nui-status-dot");
+  gtk_box_pack_start(GTK_BOX(box), dot, FALSE, FALSE, 0);
+
+  if (label && label[0] != '\0') {
+    GtkWidget *lbl = gtk_label_new(label);
+    gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+    gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-status-label");
+    gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
+  }
+  return box;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

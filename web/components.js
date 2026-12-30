@@ -975,6 +975,23 @@
     return wrap;
   }
 
+  function createStatusDot(label, tone) {
+    var t = normalizeTone(tone);
+    var wrap = document.createElement("span");
+    wrap.className = "nui-status nui-status-" + t;
+    var dot = document.createElement("span");
+    dot.className = "nui-status-dot";
+    dot.setAttribute("aria-hidden", "true");
+    wrap.appendChild(dot);
+    if (label != null && String(label) !== "") {
+      var lbl = document.createElement("span");
+      lbl.className = "nui-status-label";
+      lbl.textContent = String(label);
+      wrap.appendChild(lbl);
+    }
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1000,6 +1017,7 @@
     createSelect: createSelect,
     createCheckbox: createCheckbox,
     createSwitch: createSwitch,
+    createStatusDot: createStatusDot,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

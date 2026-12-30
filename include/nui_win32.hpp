@@ -1217,6 +1217,41 @@ inline void draw_switch(
   }
 }
 
+inline void draw_status_dot(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *label,
+    nui_tone_t tone,
+    const Win32Theme &theme) {
+  const Palette &p = theme.palette;
+  COLORREF bg = 0, bd = 0, tx = 0;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
+  const int dot_d = 8;
+  const int cy = (rc.top + rc.bottom) / 2;
+  const int dx = rc.left;
+  const int dy = cy - dot_d / 2;
+  HBRUSH br = CreateSolidBrush(tx);
+  HPEN pen = CreatePen(PS_SOLID, 1, bd);
+  HGDIOBJ obr = SelectObject(hdc, br);
+  HGDIOBJ op = SelectObject(hdc, pen);
+  Ellipse(hdc, dx, dy, dx + dot_d, dy + dot_d);
+  SelectObject(hdc, op);
+  SelectObject(hdc, obr);
+  DeleteObject(pen);
+  DeleteObject(br);
+
+  if (label && label[0] != L'\0' && rc.right > dx + dot_d + 6) {
+    const int old_bk = SetBkMode(hdc, TRANSPARENT);
+    HFONT old_font = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+    COLORREF old_tx = SetTextColor(hdc, p.text);
+    RECT lrc = {dx + dot_d + 6, rc.top, rc.right, rc.bottom};
+    DrawTextW(hdc, label, -1, &lrc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SetBkMode(hdc, old_bk);
+    SetTextColor(hdc, old_tx);
+    if (old_font) SelectObject(hdc, old_font);
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

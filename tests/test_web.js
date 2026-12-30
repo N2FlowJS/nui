@@ -719,6 +719,22 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(swDisabled.children[0].disabled, true);
   swDisabled.children[0].onclick();
   assert.strictEqual(swDisabled.children[0].getAttribute("aria-checked"), "true");
+
+  /* Status dot primitives */
+  const stOk = NUI.createStatusDot("Gateway <online>", "ok");
+  assert.ok(stOk.className.includes("nui-status") && stOk.className.includes("nui-status-ok"));
+  assert.strictEqual(stOk.children[0].className, "nui-status-dot");
+  assert.strictEqual(stOk.children[0].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(stOk.children[1].className, "nui-status-label");
+  assert.strictEqual(stOk.children[1].textContent, "Gateway <online>");
+
+  const stWarn = NUI.createStatusDot("Degraded", "warn");
+  assert.ok(stWarn.className.includes("nui-status-warn"));
+  const stErr = NUI.createStatusDot("Offline", "err");
+  assert.ok(stErr.className.includes("nui-status-err"));
+  const stFallback = NUI.createStatusDot("", "bad");
+  assert.ok(stFallback.className.includes("nui-status-neutral"));
+  assert.strictEqual(stFallback.children.length, 1);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

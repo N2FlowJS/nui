@@ -977,3 +977,25 @@ export function NuiSwitch({
     </label>
   );
 }
+
+export function NuiStatusDot({
+  tone = "neutral",
+  label,
+  className = "",
+  children,
+}: {
+  tone?: NuiTone;
+  label?: React.ReactNode;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const content = label ?? children;
+  return (
+    <span className={`nui-status nui-status-${tone} ${className}`.trim()}>
+      <span className="nui-status-dot" aria-hidden="true" />
+      {content != null && content !== "" && (
+        <span className="nui-status-label">{content}</span>
+      )}
+    </span>
+  );
+}
