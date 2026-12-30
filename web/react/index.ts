@@ -33,6 +33,8 @@ export {
   NuiSwitch,
   NuiStatusDot,
   NuiAccordion,
+  type NuiSkeletonVariant,
+  NuiSkeleton,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

@@ -1300,6 +1300,52 @@ inline void draw_accordion_header(
   if (f_ui) SelectObject(hdc, f_ui);
 }
 
+inline void draw_skeleton_block(
+    HDC hdc,
+    const RECT &rc,
+    const Win32Theme &theme,
+    int radius = 4) {
+  if (rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const nui::Palette &p = theme.palette;
+  const int r = radius > 0 ? radius : 0;
+  HBRUSH br = CreateSolidBrush(p.surface_muted);
+  HPEN pen = CreatePen(PS_SOLID, 1, p.border);
+  HGDIOBJ obr = SelectObject(hdc, br);
+  HGDIOBJ op = SelectObject(hdc, pen);
+  if (r > 0) {
+    RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, r, r);
+  } else {
+    Rectangle(hdc, rc.left, rc.top, rc.right, rc.bottom);
+  }
+  SelectObject(hdc, op);
+  SelectObject(hdc, obr);
+  DeleteObject(pen);
+  DeleteObject(br);
+}
+
+inline void draw_skeleton_lines(
+    HDC hdc,
+    const RECT &rc,
+    size_t line_count,
+    const Win32Theme &theme,
+    int line_height = 12,
+    int gap = 8) {
+  if (rc.right <= rc.left || rc.bottom <= rc.top || line_count == 0U) return;
+  const int lh = line_height > 4 ? line_height : 4;
+  const int g = gap >= 0 ? gap : 0;
+  const int total_w = rc.right - rc.left;
+  const size_t count = line_count > 12U ? 12U : line_count;
+  int y = rc.top;
+  for (size_t i = 0U; i < count; ++i) {
+    if (y + lh > rc.bottom) break;
+    int line_w = (count > 1U && i + 1U == count) ? (total_w * 65) / 100 : total_w;
+    if (line_w < 1) line_w = 1;
+    RECT line_rc = {rc.left, y, rc.left + line_w, y + lh};
+    draw_skeleton_block(hdc, line_rc, theme, 4);
+    y += lh + g;
+  }
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

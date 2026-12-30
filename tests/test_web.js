@@ -759,6 +759,28 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(acc.children[0].getAttribute("aria-expanded"), "true");
   assert.strictEqual(acc.children[1].hidden, false);
   assert.strictEqual(accToggled, true);
+
+  /* Skeleton / loading placeholder primitives */
+  const skLines = NUI.createSkeleton({ lines: 3 });
+  assert.strictEqual(skLines.className, "nui-skeleton-group");
+  assert.strictEqual(skLines.getAttribute("aria-busy"), "true");
+  assert.strictEqual(skLines.getAttribute("aria-hidden"), "true");
+  assert.strictEqual(skLines.children.length, 3);
+  assert.strictEqual(skLines.children[0].className, "nui-skeleton nui-skeleton-line nui-skeleton-animated");
+  assert.strictEqual(skLines.children[2].style.width, "65%");
+
+  const skCard = NUI.createSkeleton({ variant: "card", lines: 20, animated: false, label: "Loading <rows>" });
+  assert.strictEqual(skCard.className, "nui-skeleton-card nui-skeleton-group");
+  assert.strictEqual(skCard.getAttribute("role"), "status");
+  assert.strictEqual(skCard.getAttribute("aria-label"), "Loading <rows>");
+  assert.strictEqual(skCard.children.length, 12);
+  assert.strictEqual(skCard.children[0].className, "nui-skeleton nui-skeleton-line");
+
+  const skCircle = NUI.createSkeleton({ variant: "circle", width: 48, height: 48 });
+  assert.strictEqual(skCircle.tagName, "SPAN");
+  assert.strictEqual(skCircle.className, "nui-skeleton nui-skeleton-circle nui-skeleton-animated");
+  assert.strictEqual(skCircle.style.width, "48px");
+  assert.strictEqual(skCircle.style.height, "48px");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

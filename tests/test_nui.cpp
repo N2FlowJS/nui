@@ -406,6 +406,20 @@ int main() {
   CHECK(gtk_comp.find("make_accordion") != std::string::npos);
   CHECK(win_comp.find("draw_accordion_header") != std::string::npos);
   CHECK(web_js.find("createAccordion") != std::string::npos);
+  CHECK(css.find(".nui-skeleton") != std::string::npos);
+  CHECK(css.find(".nui-skeleton-group") != std::string::npos);
+  CHECK(css.find(".nui-skeleton-line") != std::string::npos);
+  CHECK(css.find(".nui-skeleton-circle") != std::string::npos);
+  CHECK(css.find(".nui-skeleton-card") != std::string::npos);
+  CHECK(css.find(".nui-skeleton-animated") != std::string::npos);
+  CHECK(css.find("@media (prefers-reduced-motion: reduce)") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-skeleton") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-skeleton") != std::string::npos);
+  CHECK(gtk_comp.find("make_skeleton_line") != std::string::npos);
+  CHECK(gtk_comp.find("make_skeleton_card") != std::string::npos);
+  CHECK(win_comp.find("draw_skeleton_block") != std::string::npos);
+  CHECK(win_comp.find("draw_skeleton_lines") != std::string::npos);
+  CHECK(web_js.find("createSkeleton") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

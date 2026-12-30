@@ -1053,3 +1053,76 @@ export function NuiAccordion({
     </div>
   );
 }
+
+export type NuiSkeletonVariant = "lines" | "card" | "circle";
+
+export function NuiSkeleton({
+  variant = "lines",
+  lines = 3,
+  width,
+  height,
+  animated = true,
+  label,
+  className = "",
+}: {
+  variant?: NuiSkeletonVariant;
+  lines?: number;
+  width?: number | string;
+  height?: number | string;
+  animated?: boolean;
+  label?: string;
+  className?: string;
+}) {
+  const animCls = animated ? "nui-skeleton-animated" : "";
+  const resolvedLabel = label != null && label !== "" ? label : undefined;
+
+  if (variant === "circle") {
+    return (
+      <span
+        className={`nui-skeleton nui-skeleton-circle ${animCls} ${className}`.trim()}
+        aria-busy="true"
+        role={resolvedLabel ? "status" : undefined}
+        aria-label={resolvedLabel}
+        aria-hidden={resolvedLabel ? undefined : "true"}
+        style={{
+          ...(width !== undefined ? { width } : {}),
+          ...(height !== undefined ? { height } : {}),
+        }}
+      />
+    );
+  }
+
+  const count = Number.isFinite(lines) && lines >= 1 ? Math.min(12, Math.floor(lines)) : 3;
+  const wrapCls = [
+    variant === "card" ? "nui-skeleton-card" : "",
+    "nui-skeleton-group",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div
+      className={wrapCls}
+      aria-busy="true"
+      role={resolvedLabel ? "status" : undefined}
+      aria-label={resolvedLabel}
+      aria-hidden={resolvedLabel ? undefined : "true"}
+    >
+      {Array.from({ length: count }, (_, idx) => {
+        const lineWidth =
+          width !== undefined ? width : count > 1 && idx === count - 1 ? "65%" : undefined;
+        return (
+          <div
+            key={idx}
+            className={`nui-skeleton nui-skeleton-line ${animCls}`.trim()}
+            style={{
+              ...(lineWidth !== undefined ? { width: lineWidth } : {}),
+              ...(height !== undefined ? { height } : {}),
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}

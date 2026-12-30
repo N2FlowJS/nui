@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Cross-Platform Skeleton / Loading Placeholder Primitives**:
+  - `css/nui.css`: Added `.nui-skeleton`, `.nui-skeleton-group`, `.nui-skeleton-line`, `.nui-skeleton-circle`, `.nui-skeleton-card`, `.nui-skeleton-animated` (`@keyframes nui-shimmer`), and `@media (prefers-reduced-motion: reduce)` animation suppression plus compact mobile padding.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-skeleton*` CSS rules and `nui::gtk3::make_skeleton_line()` / `nui::gtk3::make_skeleton_card()` helpers.
+  - `include/nui_win32.hpp`: Added `nui::win32::draw_skeleton_block()` and `nui::win32::draw_skeleton_lines()` GDI helpers.
+  - `web/components.js` & `web/react/`: Added `NUI.createSkeleton()` and `NuiSkeleton` (`NuiSkeletonVariant`) supporting `"lines"`, `"card"`, and `"circle"` variants with `aria-busy="true"` and optional accessible status labels.
+
 ## [0.1.1] - 2026-12-30
 
 ### Added

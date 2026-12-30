@@ -44,6 +44,8 @@ const expectedExports = [
   "NuiSwitch",
   "NuiStatusDot",
   "NuiAccordion",
+  "NuiSkeletonVariant",
+  "NuiSkeleton",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -253,6 +255,12 @@ const requiredClasses = [
   ".nui-accordion-meta",
   ".nui-accordion-chevron",
   ".nui-accordion-panel",
+  ".nui-skeleton-group",
+  ".nui-skeleton-card",
+  ".nui-skeleton",
+  ".nui-skeleton-line",
+  ".nui-skeleton-circle",
+  ".nui-skeleton-animated",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -284,6 +292,7 @@ assert.ok(compTsx.includes('role="group"') && compTsx.includes("nui-chip-active"
 assert.ok(compTsx.includes('role="switch"') && compTsx.includes("nui-switch-checked"), "NuiSwitch needs switch role & checked class");
 assert.ok(compTsx.includes("nui-status-dot") && compTsx.includes("aria-hidden"), "NuiStatusDot needs dot class & aria-hidden");
 assert.ok(compTsx.includes("aria-expanded") && compTsx.includes("nui-accordion-panel"), "NuiAccordion needs aria-expanded & panel class");
+assert.ok(compTsx.includes('aria-busy="true"') && compTsx.includes("nui-skeleton-card"), "NuiSkeleton needs aria-busy & card class");
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
 assert.ok(!chartsTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in charts.tsx");

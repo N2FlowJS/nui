@@ -155,6 +155,11 @@ inline const char *studio_css_stylesheet() {
       "expander.nui-accordion { border: 1px solid #d5dce6; border-radius: 6px; background: #ffffff; }"
       "expander.nui-accordion > title { background: #f8fafc; color: #1e293b; font-weight: 700; padding: 8px 10px; }"
       ".nui-accordion-panel { padding: 10px 12px; background: #ffffff; border-top: 1px solid #d5dce6; }"
+      ".nui-skeleton-group { padding: 2px 0; }"
+      ".nui-skeleton-card { background: #ffffff; border: 1px solid #d5dce6; border-radius: 6px; padding: 14px 16px; }"
+      ".nui-skeleton { background: #e2e8f0; border: 1px solid #d5dce6; border-radius: 4px; }"
+      ".nui-skeleton-line { min-height: 14px; }"
+      ".nui-skeleton-circle { border-radius: 999px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -248,7 +253,9 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-modal-foot { background: #0f172a; border-top-color: #1e293b; }"
       "window.nui-dark expander.nui-accordion { background: #111827; border-color: #1e293b; }"
       "window.nui-dark expander.nui-accordion > title { background: #0f172a; color: #e2e8f0; }"
-      "window.nui-dark .nui-accordion-panel { background: #111827; border-top-color: #1e293b; }";
+      "window.nui-dark .nui-accordion-panel { background: #111827; border-top-color: #1e293b; }"
+      "window.nui-dark .nui-skeleton-card { background: #111827; border-color: #1e293b; }"
+      "window.nui-dark .nui-skeleton { background: #1e293b; border-color: #334155; }";
   return CSS;
 }
 
@@ -1093,6 +1100,34 @@ inline GtkWidget *make_accordion(
     gtk_container_add(GTK_CONTAINER(exp), child);
   }
   return exp;
+}
+
+inline GtkWidget *make_skeleton_line(int height_px = 14, int width_px = -1) {
+  GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(line);
+  gtk_style_context_add_class(ctx, "nui-skeleton");
+  gtk_style_context_add_class(ctx, "nui-skeleton-line");
+  const int h = height_px > 4 ? height_px : 4;
+  gtk_widget_set_size_request(line, width_px > 0 ? width_px : -1, h);
+  gtk_widget_set_hexpand(line, width_px > 0 ? FALSE : TRUE);
+  return line;
+}
+
+inline GtkWidget *make_skeleton_card(size_t lines = 3U, int line_height_px = 14) {
+  GtkWidget *card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(card);
+  gtk_style_context_add_class(ctx, "nui-skeleton-card");
+  gtk_style_context_add_class(ctx, "nui-skeleton-group");
+  size_t count = lines > 0U ? lines : 1U;
+  if (count > 12U) count = 12U;
+  for (size_t i = 0U; i < count; ++i) {
+    GtkWidget *line = make_skeleton_line(line_height_px, -1);
+    if (count > 1U && i + 1U == count) {
+      gtk_widget_set_margin_end(line, 48);
+    }
+    gtk_box_pack_start(GTK_BOX(card), line, FALSE, FALSE, 0);
+  }
+  return card;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

@@ -1053,6 +1053,60 @@
     return wrap;
   }
 
+  function createSkeleton(opts) {
+    var o = opts || {};
+    var variant = (o.variant === "card" || o.variant === "circle") ? o.variant : "lines";
+    var animated = o.animated !== false;
+    var animCls = animated ? " nui-skeleton-animated" : "";
+    var hasLabel = o.label != null && String(o.label) !== "";
+
+    if (variant === "circle") {
+      var circle = document.createElement("span");
+      circle.className = "nui-skeleton nui-skeleton-circle" + animCls;
+      circle.setAttribute("aria-busy", "true");
+      if (hasLabel) {
+        circle.setAttribute("role", "status");
+        circle.setAttribute("aria-label", String(o.label));
+      } else {
+        circle.setAttribute("aria-hidden", "true");
+      }
+      if (o.width != null && String(o.width) !== "") {
+        circle.style.width = typeof o.width === "number" ? o.width + "px" : String(o.width);
+      }
+      if (o.height != null && String(o.height) !== "") {
+        circle.style.height = typeof o.height === "number" ? o.height + "px" : String(o.height);
+      }
+      return circle;
+    }
+
+    var rawLines = Number(o.lines);
+    var count = (isFinite(rawLines) && rawLines >= 1) ? Math.min(12, Math.floor(rawLines)) : 3;
+    var group = document.createElement("div");
+    group.className = (variant === "card" ? "nui-skeleton-card " : "") + "nui-skeleton-group";
+    group.setAttribute("aria-busy", "true");
+    if (hasLabel) {
+      group.setAttribute("role", "status");
+      group.setAttribute("aria-label", String(o.label));
+    } else {
+      group.setAttribute("aria-hidden", "true");
+    }
+
+    for (var i = 0; i < count; i++) {
+      var line = document.createElement("div");
+      line.className = "nui-skeleton nui-skeleton-line" + animCls;
+      if (o.height != null && String(o.height) !== "") {
+        line.style.height = typeof o.height === "number" ? o.height + "px" : String(o.height);
+      }
+      if (o.width != null && String(o.width) !== "") {
+        line.style.width = typeof o.width === "number" ? o.width + "px" : String(o.width);
+      } else if (count > 1 && i === count - 1) {
+        line.style.width = "65%";
+      }
+      group.appendChild(line);
+    }
+    return group;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1080,6 +1134,7 @@
     createSwitch: createSwitch,
     createStatusDot: createStatusDot,
     createAccordion: createAccordion,
+    createSkeleton: createSkeleton,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,
