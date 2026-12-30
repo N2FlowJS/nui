@@ -32,6 +32,7 @@ export {
   NuiCheckbox,
   NuiSwitch,
   NuiStatusDot,
+  NuiAccordion,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

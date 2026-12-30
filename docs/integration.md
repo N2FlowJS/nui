@@ -60,6 +60,7 @@ nui::gtk3::set_active_chip(chip_btns.data(), chip_btns.size(), 1);
 GtkWidget *sw_ptr = nullptr;
 GtkWidget *sw_row = nui::gtk3::make_switch("Semantic Cache", true, &sw_ptr);
 GtkWidget *status = nui::gtk3::make_status_dot("Gateway Online", NUI_TONE_OK);
+GtkWidget *acc    = nui::gtk3::make_accordion("Raw Telemetry JSON", prompt_tv, false);
 bool ok = nui::gtk3::confirm_dialog(GTK_WINDOW(window), "Reset Cache", "Purge exact & semantic cache entries?", "Purge", true);
 nui::gtk3::set_dark_mode(window, is_dark);
 ```
@@ -101,6 +102,7 @@ nui::win32::draw_search_box(hdc, search_rc, L"Filter records...", L"cosine", the
 nui::win32::draw_chip(hdc, chip_rc, L"HNSW", true, theme, L"12");
 nui::win32::draw_switch(hdc, sw_rc, L"Semantic Cache", true, theme);
 nui::win32::draw_status_dot(hdc, status_rc, L"Gateway Online", NUI_TONE_OK, theme);
+nui::win32::draw_accordion_header(hdc, acc_rc, L"Raw Telemetry JSON", true, theme, L"12 KB");
 bool ok = nui::win32::confirm_dialog(hwnd, L"Reset Cache", L"Purge all cached records?", true);
 theme.destroy();
 ```
@@ -176,6 +178,7 @@ import {
   NuiChipGroup,
   NuiSwitch,
   NuiStatusDot,
+  NuiAccordion,
 } from "nui/web/react";
 
 export function App() {

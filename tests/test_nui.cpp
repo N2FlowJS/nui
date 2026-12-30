@@ -397,6 +397,15 @@ int main() {
   CHECK(gtk_comp.find("make_status_dot") != std::string::npos);
   CHECK(win_comp.find("draw_status_dot") != std::string::npos);
   CHECK(web_js.find("createStatusDot") != std::string::npos);
+  CHECK(css.find(".nui-accordion") != std::string::npos);
+  CHECK(css.find(".nui-accordion-btn") != std::string::npos);
+  CHECK(css.find(".nui-accordion-chevron") != std::string::npos);
+  CHECK(css.find(".nui-accordion-panel") != std::string::npos);
+  CHECK(gtk_comp.find("expander.nui-accordion") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark expander.nui-accordion") != std::string::npos);
+  CHECK(gtk_comp.find("make_accordion") != std::string::npos);
+  CHECK(win_comp.find("draw_accordion_header") != std::string::npos);
+  CHECK(web_js.find("createAccordion") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

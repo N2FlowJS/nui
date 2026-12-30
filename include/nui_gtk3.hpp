@@ -152,6 +152,9 @@ inline const char *studio_css_stylesheet() {
       ".nui-modal-head { background: #f8fafc; border-bottom: 1px solid #d5dce6; padding: 10px 14px; }"
       ".nui-modal-body { padding: 14px; }"
       ".nui-modal-foot { background: #f8fafc; border-top: 1px solid #d5dce6; padding: 10px 14px; }"
+      "expander.nui-accordion { border: 1px solid #d5dce6; border-radius: 6px; background: #ffffff; }"
+      "expander.nui-accordion > title { background: #f8fafc; color: #1e293b; font-weight: 700; padding: 8px 10px; }"
+      ".nui-accordion-panel { padding: 10px 12px; background: #ffffff; border-top: 1px solid #d5dce6; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -242,7 +245,10 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-modal { background: #111827; border-color: #1e293b; border-left-color: #0369a1; }"
       "window.nui-dark .nui-modal-danger { border-left-color: #dc2626; }"
       "window.nui-dark .nui-modal-head { background: #0f172a; border-bottom-color: #1e293b; }"
-      "window.nui-dark .nui-modal-foot { background: #0f172a; border-top-color: #1e293b; }";
+      "window.nui-dark .nui-modal-foot { background: #0f172a; border-top-color: #1e293b; }"
+      "window.nui-dark expander.nui-accordion { background: #111827; border-color: #1e293b; }"
+      "window.nui-dark expander.nui-accordion > title { background: #0f172a; color: #e2e8f0; }"
+      "window.nui-dark .nui-accordion-panel { background: #111827; border-top-color: #1e293b; }";
   return CSS;
 }
 
@@ -1073,6 +1079,20 @@ inline GtkWidget *make_status_dot(
     gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
   }
   return box;
+}
+
+inline GtkWidget *make_accordion(
+    const char *title,
+    GtkWidget *child = nullptr,
+    bool expanded = false) {
+  GtkWidget *exp = gtk_expander_new(title ? title : "");
+  gtk_style_context_add_class(gtk_widget_get_style_context(exp), "nui-accordion");
+  gtk_expander_set_expanded(GTK_EXPANDER(exp), expanded ? TRUE : FALSE);
+  if (child) {
+    gtk_style_context_add_class(gtk_widget_get_style_context(child), "nui-accordion-panel");
+    gtk_container_add(GTK_CONTAINER(exp), child);
+  }
+  return exp;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

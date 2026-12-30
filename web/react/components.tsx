@@ -999,3 +999,57 @@ export function NuiStatusDot({
     </span>
   );
 }
+
+let accordionSeq = 0;
+
+export function NuiAccordion({
+  title,
+  summary,
+  open,
+  defaultOpen = false,
+  onToggle,
+  className = "",
+  children,
+}: {
+  title: React.ReactNode;
+  summary?: React.ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onToggle?: (next: boolean) => void;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const [internalOpen, setInternalOpen] = useState<boolean>(defaultOpen);
+  const [panelId] = useState<string>(() => `nui-acc-panel-${++accordionSeq}`);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? Boolean(open) : internalOpen;
+
+  const handleToggle = () => {
+    const next = !isOpen;
+    if (!isControlled) setInternalOpen(next);
+    onToggle?.(next);
+  };
+
+  return (
+    <div className={`nui-accordion ${className}`.trim()}>
+      <button
+        type="button"
+        className="nui-accordion-btn"
+        aria-expanded={isOpen ? "true" : "false"}
+        aria-controls={panelId}
+        onClick={handleToggle}
+      >
+        <span className="nui-accordion-title">{title}</span>
+        {summary != null && summary !== "" && (
+          <span className="nui-accordion-meta">{summary}</span>
+        )}
+        <span className="nui-accordion-chevron" aria-hidden="true">
+          {isOpen ? "\u25BC" : "\u25B6"}
+        </span>
+      </button>
+      <div id={panelId} className="nui-accordion-panel" hidden={!isOpen}>
+        {children}
+      </div>
+    </div>
+  );
+}

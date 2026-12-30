@@ -992,6 +992,67 @@
     return wrap;
   }
 
+  var accordionCounter = 0;
+
+  function createAccordion(title, contentEl, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var isOpen = o.expanded === true;
+    var panelId = o.id != null && String(o.id) !== ""
+      ? String(o.id)
+      : "nui-acc-panel-" + (++accordionCounter);
+
+    var wrap = document.createElement("div");
+    wrap.className = "nui-accordion";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nui-accordion-btn";
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    btn.setAttribute("aria-controls", panelId);
+
+    var titleSpan = document.createElement("span");
+    titleSpan.className = "nui-accordion-title";
+    titleSpan.textContent = title == null ? "" : String(title);
+    btn.appendChild(titleSpan);
+
+    if (o.summary != null && String(o.summary) !== "") {
+      var metaSpan = document.createElement("span");
+      metaSpan.className = "nui-accordion-meta";
+      metaSpan.textContent = String(o.summary);
+      btn.appendChild(metaSpan);
+    }
+
+    var chev = document.createElement("span");
+    chev.className = "nui-accordion-chevron";
+    chev.setAttribute("aria-hidden", "true");
+    chev.textContent = isOpen ? "\u25BC" : "\u25B6";
+    btn.appendChild(chev);
+
+    var panel = document.createElement("div");
+    panel.className = "nui-accordion-panel";
+    panel.setAttribute("id", panelId);
+    panel.hidden = !isOpen;
+    if (contentEl && typeof contentEl === "object") {
+      panel.appendChild(contentEl);
+    } else if (contentEl != null && String(contentEl) !== "") {
+      panel.textContent = String(contentEl);
+    }
+
+    btn.onclick = function () {
+      isOpen = !isOpen;
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      chev.textContent = isOpen ? "\u25BC" : "\u25B6";
+      panel.hidden = !isOpen;
+      if (typeof o.onToggle === "function") {
+        o.onToggle(isOpen);
+      }
+    };
+
+    wrap.appendChild(btn);
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1018,6 +1079,7 @@
     createCheckbox: createCheckbox,
     createSwitch: createSwitch,
     createStatusDot: createStatusDot,
+    createAccordion: createAccordion,
     createCodeBlock: createCodeBlock,
     createTabs: createTabs,
     createTable: createTable,

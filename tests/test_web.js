@@ -735,6 +735,30 @@ const src = fs.readFileSync(srcPath, "utf8");
   const stFallback = NUI.createStatusDot("", "bad");
   assert.ok(stFallback.className.includes("nui-status-neutral"));
   assert.strictEqual(stFallback.children.length, 1);
+
+  /* Accordion / collapsible section primitives */
+  let accToggled = null;
+  const accBody = env.sandbox.document.createElement("pre");
+  accBody.textContent = "{\"ok\":true}";
+  const acc = NUI.createAccordion("<script>Raw JSON</script>", accBody, {
+    expanded: false,
+    summary: "1 key",
+    onToggle(open) {
+      accToggled = open;
+    },
+  });
+  assert.strictEqual(acc.className, "nui-accordion");
+  assert.strictEqual(acc.children[0].getAttribute("aria-expanded"), "false");
+  assert.strictEqual(acc.children[0].children[0].textContent, "<script>Raw JSON</script>");
+  assert.strictEqual(acc.children[0].children[1].textContent, "1 key");
+  assert.strictEqual(acc.children[0].children[2].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(acc.children[1].className, "nui-accordion-panel");
+  assert.strictEqual(acc.children[1].hidden, true);
+  assert.strictEqual(acc.children[0].getAttribute("aria-controls"), acc.children[1].getAttribute("id"));
+  acc.children[0].onclick();
+  assert.strictEqual(acc.children[0].getAttribute("aria-expanded"), "true");
+  assert.strictEqual(acc.children[1].hidden, false);
+  assert.strictEqual(accToggled, true);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

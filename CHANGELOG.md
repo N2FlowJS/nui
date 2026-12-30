@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Accordion / Collapsible Section Primitives**:
+  - `css/nui.css`: Added `.nui-accordion`, `.nui-accordion-btn` (with `:focus-visible` outline and `40px` mobile touch target), `.nui-accordion-title`, `.nui-accordion-meta`, `.nui-accordion-chevron`, and `.nui-accordion-panel` rules.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `expander.nui-accordion*` / `.nui-accordion-panel` CSS rules and `nui::gtk3::make_accordion()` (`GtkExpander`).
+  - `include/nui_win32.hpp`: Added `nui::win32::draw_accordion_header()` with rounded surface header, chevron indicator, bold heading, and optional summary label.
+  - `web/components.js` & `web/react/`: Added `NUI.createAccordion()` and `<NuiAccordion />` (controlled/uncontrolled, `aria-expanded` / `aria-controls`, XSS-safe `textContent`).
+  - `tests/`, `docs/integration.md`, & `.github/workflows/ci.yml`: Added CSS/GTK3/Win32/Vanilla/React (`50 exports`, `163 CSS classes`) parity checks and header syntax assertions.
 - **Cross-Platform Status Dot Indicator Primitives**:
   - `css/nui.css`: Added `.nui-status`, `.nui-status-dot`, `.nui-status-{ok,warn,err,neutral}`, and `.nui-status-label` rules with semantic tone dot fills.
   - `include/nui_gtk3.hpp`: Added `.nui-status-dot` / `.nui-status-{ok,warn,err,neutral}` CSS rules in Light/Dark themes and `nui::gtk3::make_status_dot()`.

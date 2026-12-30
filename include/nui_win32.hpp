@@ -1252,6 +1252,54 @@ inline void draw_status_dot(
   }
 }
 
+inline void draw_accordion_header(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    bool expanded,
+    const Win32Theme &theme,
+    const wchar_t *summary = nullptr) {
+  if (rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const nui::Palette &p = theme.palette;
+  HBRUSH br = CreateSolidBrush(p.surface_muted);
+  HPEN pen = CreatePen(PS_SOLID, 1, p.border);
+  HGDIOBJ obr = SelectObject(hdc, br);
+  HGDIOBJ op = SelectObject(hdc, pen);
+  RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, 6, 6);
+  SelectObject(hdc, op);
+  SelectObject(hdc, obr);
+  DeleteObject(pen);
+  DeleteObject(br);
+
+  const int pad_x = 10;
+  const int chev_w = 14;
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT f_ui = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, expanded ? p.accent_text : p.text_muted);
+  RECT crc = {rc.left + pad_x, rc.top, rc.left + pad_x + chev_w, rc.bottom};
+  DrawTextW(hdc, expanded ? L"\x25BC" : L"\x25B6", -1, &crc,
+            DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+
+  int right_limit = rc.right - pad_x;
+  if (summary && summary[0] != L'\0' && right_limit > crc.right + 80) {
+    const int sum_w = 110;
+    RECT src = {right_limit - sum_w, rc.top, right_limit, rc.bottom};
+    SetTextColor(hdc, p.text_muted);
+    DrawTextW(hdc, summary, -1, &src, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    right_limit = src.left - 8;
+  }
+
+  if (title && title[0] != L'\0' && right_limit > crc.right + 4) {
+    if (theme.font_bold) SelectObject(hdc, theme.font_bold);
+    SetTextColor(hdc, p.text);
+    RECT trc = {crc.right + 6, rc.top, right_limit, rc.bottom};
+    DrawTextW(hdc, title, -1, &trc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (f_ui) SelectObject(hdc, f_ui);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
