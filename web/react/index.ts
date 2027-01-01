@@ -48,6 +48,7 @@ export {
   NuiKbd,
   type NuiCopyButtonSize,
   NuiCopyButton,
+  NuiTag,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

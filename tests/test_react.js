@@ -59,6 +59,7 @@ const expectedExports = [
   "NuiKbd",
   "NuiCopyButtonSize",
   "NuiCopyButton",
+  "NuiTag",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -310,6 +311,13 @@ const requiredClasses = [
   ".nui-copy-btn",
   ".nui-copy-btn-sm",
   ".nui-copy-btn-copied",
+  ".nui-tag",
+  ".nui-tag-ok",
+  ".nui-tag-warn",
+  ".nui-tag-err",
+  ".nui-tag-neutral",
+  ".nui-tag-label",
+  ".nui-tag-remove",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -379,6 +387,12 @@ assert.ok(
     compTsx.includes('data-copied={copied ? "true" : "false"}') &&
     compTsx.includes("clearTimeout(copyTimerRef.current)"),
   "NuiCopyButton needs size normalization, copied class, data-copied attr, and timer cleanup"
+);
+assert.ok(
+  compTsx.includes("nui-tag-label") &&
+    compTsx.includes("nui-tag-remove") &&
+    compTsx.includes("aria-label={rmAria}"),
+  "NuiTag needs label/remove classes and aria-label on remove button"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

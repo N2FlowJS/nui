@@ -184,6 +184,12 @@ inline const char *studio_css_stylesheet() {
       ".nui-kbd-sep { color: #64748b; font-size: 11px; }"
       "button.nui-copy-btn { padding: 3px 10px; border-radius: 5px; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 12px; font-weight: 600; }"
       "button.nui-copy-btn.nui-copy-btn-copied { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }"
+      ".nui-tag { padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; font-size: 12px; font-weight: 600; }"
+      ".nui-tag-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }"
+      ".nui-tag-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }"
+      ".nui-tag-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }"
+      ".nui-tag-neutral { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }"
+      "button.nui-tag-remove { padding: 0 3px; min-width: 16px; min-height: 16px; border: none; background: transparent; color: inherit; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -300,7 +306,12 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-kbd { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
       "window.nui-dark .nui-kbd-sep { color: #94a3b8; }"
       "window.nui-dark button.nui-copy-btn { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
-      "window.nui-dark button.nui-copy-btn.nui-copy-btn-copied { background: #064e3b; border-color: #059669; color: #6ee7b7; }";
+      "window.nui-dark button.nui-copy-btn.nui-copy-btn-copied { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-tag { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
+      "window.nui-dark .nui-tag-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-tag-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
+      "window.nui-dark .nui-tag-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
+      "window.nui-dark .nui-tag-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }";
   return CSS;
 }
 
@@ -1369,6 +1380,33 @@ inline GtkWidget *make_copy_button(
   g_signal_connect(btn, "clicked", G_CALLBACK(on_copy_btn_clicked), nullptr);
   g_signal_connect(btn, "destroy", G_CALLBACK(on_copy_btn_destroy), nullptr);
   return btn;
+}
+
+inline GtkWidget *make_tag(
+    const char *label,
+    nui_tone_t tone = NUI_TONE_NEUTRAL,
+    bool removable = false,
+    GtkWidget **out_remove_btn = nullptr) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(box);
+  gtk_style_context_add_class(ctx, "nui-tag");
+  const std::string tcls = std::string("nui-tag-") + tone_suffix(tone);
+  gtk_style_context_add_class(ctx, tcls.c_str());
+
+  GtkWidget *lbl = gtk_label_new((label && label[0] != '\0') ? label : "");
+  gtk_style_context_add_class(gtk_widget_get_style_context(lbl), "nui-tag-label");
+  gtk_box_pack_start(GTK_BOX(box), lbl, FALSE, FALSE, 0);
+
+  if (removable) {
+    GtkWidget *rm = gtk_button_new_with_label("\xC3\x97");
+    gtk_button_set_relief(GTK_BUTTON(rm), GTK_RELIEF_NONE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(rm), "nui-tag-remove");
+    gtk_box_pack_start(GTK_BOX(box), rm, FALSE, FALSE, 0);
+    if (out_remove_btn) *out_remove_btn = rm;
+  } else if (out_remove_btn) {
+    *out_remove_btn = nullptr;
+  }
+  return box;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

@@ -1700,6 +1700,45 @@ inline void draw_copy_button(HDC hdc, const RECT &rc, const wchar_t *label,
   SetTextColor(hdc, old_tx);
 }
 
+inline void draw_tag(HDC hdc, const RECT &rc, const wchar_t *label,
+                     const Win32Theme &theme,
+                     nui_tone_t tone = NUI_TONE_NEUTRAL,
+                     bool removable = false) {
+  if (!hdc || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  COLORREF bg = p.surface_muted, bd = p.border_strong, tx = p.text_muted;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
+
+  const int h = rc.bottom - rc.top;
+  HBRUSH br = CreateSolidBrush(bg);
+  HPEN pen = CreatePen(PS_SOLID, 1, bd);
+  HGDIOBJ obr = SelectObject(hdc, br);
+  HGDIOBJ open = SelectObject(hdc, pen);
+  RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, h, h);
+  SelectObject(hdc, obr);
+  SelectObject(hdc, open);
+  DeleteObject(br);
+  DeleteObject(pen);
+
+  HGDIOBJ old_font = theme.font_ui ? SelectObject(hdc, theme.font_ui) : nullptr;
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  COLORREF old_tx = SetTextColor(hdc, tx);
+  const int right_pad = removable ? 22 : 9;
+  RECT trc = {rc.left + 9, rc.top, rc.right - right_pad, rc.bottom};
+  if (label && label[0] != L'\0' && trc.right > trc.left) {
+    DrawTextW(hdc, label, -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+  if (removable && (rc.right - rc.left) > 26) {
+    RECT xrc = {rc.right - 20, rc.top, rc.right - 5, rc.bottom};
+    DrawTextW(hdc, L"\x00D7", -1, &xrc,
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+  }
+  if (old_font) SelectObject(hdc, old_font);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

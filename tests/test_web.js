@@ -967,6 +967,28 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(cbDisabled.disabled, true);
   cbDisabled.onclick();
   assert.strictEqual(cbDisabled.getAttribute("data-copied"), "false");
+
+  /* Tag primitive + removable action + XSS guard */
+  let removedTag = null;
+  const tagEl = NUI.createTag("<beta>", {
+    tone: "warn",
+    removable: true,
+    onRemove(v) {
+      removedTag = v;
+    },
+  });
+  assert.strictEqual(tagEl.className, "nui-tag nui-tag-warn");
+  assert.strictEqual(tagEl.children.length, 2);
+  assert.strictEqual(tagEl.children[0].className, "nui-tag-label");
+  assert.strictEqual(tagEl.children[0].textContent, "<beta>");
+  assert.strictEqual(tagEl.children[1].className, "nui-tag-remove");
+  assert.strictEqual(tagEl.children[1].getAttribute("aria-label"), "Remove <beta>");
+  tagEl.children[1].onclick();
+  assert.strictEqual(removedTag, "<beta>");
+
+  const tagPlain = NUI.createTag("ok-label", { tone: "invalid-tone" });
+  assert.strictEqual(tagPlain.className, "nui-tag nui-tag-neutral");
+  assert.strictEqual(tagPlain.children.length, 1);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

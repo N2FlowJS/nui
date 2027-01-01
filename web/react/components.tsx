@@ -1485,3 +1485,42 @@ export function NuiCopyButton({
     </button>
   );
 }
+
+export function NuiTag({
+  label,
+  tone = "neutral",
+  removable = false,
+  onRemove,
+  removeLabel,
+  className = "",
+}: {
+  label: string;
+  tone?: NuiTone;
+  removable?: boolean;
+  onRemove?: (label: string) => void;
+  removeLabel?: string;
+  className?: string;
+}) {
+  const safeTone: NuiTone =
+    tone === "ok" || tone === "warn" || tone === "err" ? tone : "neutral";
+  const cls = ["nui-tag", `nui-tag-${safeTone}`, className].filter(Boolean).join(" ");
+  const rmAria = removeLabel || `Remove ${label || "tag"}`;
+
+  return (
+    <span className={cls}>
+      <span className="nui-tag-label">{label}</span>
+      {removable && (
+        <button
+          type="button"
+          className="nui-tag-remove"
+          aria-label={rmAria}
+          onClick={() => {
+            if (onRemove) onRemove(label);
+          }}
+        >
+          {"\u00D7"}
+        </button>
+      )}
+    </span>
+  );
+}

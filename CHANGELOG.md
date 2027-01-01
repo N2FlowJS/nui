@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Removable Semantic Tag (`Tag`) Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-tag`, `.nui-tag-ok`/`.nui-tag-warn`/`.nui-tag-err`/`.nui-tag-neutral`, `.nui-tag-label`, and `.nui-tag-remove` pill styles with hover, `:focus-visible`, and mobile touch targets.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-tag*` CSS rules and `nui::gtk3::make_tag()` returning an optional remove button handle (`out_remove_btn`).
+  - `include/nui_win32.hpp`: Added pure-GDI `nui::win32::draw_tag()` reusing `resolve_tone_colors()` with optional `×` remove glyph.
+  - `web/components.js` & `web/react/`: Added `NUI.createTag()` and `NuiTag` with semantic tone fallback to `"neutral"`, accessible `aria-label` on remove button, and XSS-safe `textContent`.
+  - `tests/`, `docs/integration.md`, & `.github/workflows/ci.yml`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity/a11y checks and integration export.
+
 - **Cross-Platform CopyButton / Clipboard Action Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-copy-btn`, `.nui-copy-btn-sm`, and `.nui-copy-btn-copied` button styles (hover, focus-visible, disabled, and mobile touch sizing).
   - `include/nui_gtk3.hpp`: Added Light/Dark `button.nui-copy-btn` / `.nui-copy-btn-copied` CSS rules and `nui::gtk3::make_copy_button()` with safe `g_strdup` storage, clipboard write, `1500ms` label reset, and destroy-time timer cleanup.

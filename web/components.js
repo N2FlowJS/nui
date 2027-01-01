@@ -1421,6 +1421,38 @@
     return btn;
   }
 
+  function createTag(label, opts) {
+    var o = opts || {};
+    var tone = normalizeTone(o.tone);
+    var text = label == null ? "" : String(label);
+    var tag = document.createElement("span");
+    tag.className = "nui-tag nui-tag-" + tone;
+
+    var lbl = document.createElement("span");
+    lbl.className = "nui-tag-label";
+    lbl.textContent = text;
+    tag.appendChild(lbl);
+
+    if (o.removable) {
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "nui-tag-remove";
+      rm.textContent = "\u00D7";
+      rm.setAttribute(
+        "aria-label",
+        o.removeLabel ? String(o.removeLabel) : ("Remove " + (text || "tag"))
+      );
+      rm.onclick = function () {
+        if (typeof o.onRemove === "function") {
+          o.onRemove(text);
+        }
+      };
+      tag.appendChild(rm);
+    }
+
+    return tag;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1428,6 +1460,7 @@
     createStripe: createStripe,
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
+    createTag: createTag,
     createButton: createButton,
     createCopyButton: createCopyButton,
     createChip: createChip,

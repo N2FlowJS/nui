@@ -203,6 +203,7 @@ import {
   NuiTooltip,
   NuiKbd,
   NuiCopyButton,
+  NuiTag,
 } from "nui/web/react";
 
 export function App() {
