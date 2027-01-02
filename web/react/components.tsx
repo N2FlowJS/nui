@@ -1641,3 +1641,78 @@ export function NuiCallout({
     </div>
   );
 }
+
+export interface NuiSegmentedOption {
+  value: string;
+  label?: React.ReactNode;
+  disabled?: boolean;
+}
+
+export function NuiSegmented({
+  items,
+  value,
+  activeIndex,
+  onChange,
+  size = "md",
+  disabled = false,
+  ariaLabel,
+  className = "",
+}: {
+  items: ReadonlyArray<string | NuiSegmentedOption>;
+  value?: string;
+  activeIndex?: number;
+  onChange?: (index: number, value: string) => void;
+  size?: "md" | "sm";
+  disabled?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const safeItems = Array.isArray(items) ? items : [];
+  let resolvedActive = 0;
+  if (typeof activeIndex === "number" && Number.isFinite(activeIndex)) {
+    resolvedActive = Math.floor(activeIndex);
+  } else if (value !== undefined) {
+    const found = safeItems.findIndex((it) => {
+      const v = typeof it === "object" && it !== null ? String(it.value) : String(it ?? "");
+      return v === value;
+    });
+    resolvedActive = found >= 0 ? found : 0;
+  }
+  if (safeItems.length > 0 && (resolvedActive < 0 || resolvedActive >= safeItems.length)) {
+    resolvedActive = 0;
+  }
+  const cls = ["nui-segmented", size === "sm" ? "nui-segmented-sm" : "", className]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div className={cls} role="radiogroup" aria-label={ariaLabel}>
+      {safeItems.map((it, idx) => {
+        const isObj = typeof it === "object" && it !== null;
+        const val = isObj ? String(it.value) : String(it ?? "");
+        const label = isObj ? (it.label ?? val) : val;
+        const isDisabled = Boolean(disabled || (isObj && it.disabled));
+        const isActive = idx === resolvedActive;
+        const btnCls = isActive ? "nui-segmented-item nui-segmented-active" : "nui-segmented-item";
+        return (
+          <button
+            key={`${val}-${idx}`}
+            type="button"
+            role="radio"
+            aria-checked={isActive}
+            tabIndex={isActive ? 0 : -1}
+            disabled={isDisabled}
+            className={btnCls}
+            onClick={() => {
+              if (!isDisabled && onChange) {
+                onChange(idx, val);
+              }
+            }}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

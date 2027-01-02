@@ -1957,6 +1957,81 @@ inline void draw_callout(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_segmented(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *const *labels,
+    size_t count,
+    int active_index,
+    const Win32Theme &theme,
+    bool small = false,
+    bool disabled = false) {
+  if (!hdc || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  const int h = rc.bottom - rc.top;
+  const int pad = small ? 2 : 3;
+  const int track_r = h;
+
+  HBRUSH track_br = CreateSolidBrush(p.surface_muted);
+  HPEN track_pen = CreatePen(PS_SOLID, 1, p.border);
+  HGDIOBJ obr = SelectObject(hdc, track_br);
+  HGDIOBJ open = SelectObject(hdc, track_pen);
+  RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, track_r, track_r);
+  SelectObject(hdc, obr);
+  SelectObject(hdc, open);
+  DeleteObject(track_pen);
+  DeleteObject(track_br);
+
+  if (!labels || count == 0U) return;
+  const int inner_left = rc.left + pad;
+  const int inner_right = rc.right - pad;
+  const int inner_top = rc.top + pad;
+  const int inner_bottom = rc.bottom - pad;
+  if (inner_right <= inner_left || inner_bottom <= inner_top) return;
+
+  const int inner_w = inner_right - inner_left;
+  const int inner_h = inner_bottom - inner_top;
+  const int gap = 2;
+  const int total_gap = static_cast<int>(count > 1U ? (count - 1U) : 0U) * gap;
+  const int seg_w = (inner_w - total_gap) / static_cast<int>(count);
+  if (seg_w <= 0) return;
+
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT f = theme.font_bold ? theme.font_bold : theme.font_ui;
+  HGDIOBJ old_font = f ? SelectObject(hdc, f) : nullptr;
+  const COLORREF old_tx = SetTextColor(hdc, p.text_muted);
+
+  for (size_t i = 0U; i < count; ++i) {
+    const int sx = inner_left + static_cast<int>(i) * (seg_w + gap);
+    const int sx_r = (i + 1U == count) ? inner_right : (sx + seg_w);
+    RECT seg_rc = {sx, inner_top, sx_r, inner_bottom};
+    const bool is_active = (static_cast<int>(i) == active_index);
+
+    if (is_active) {
+      const COLORREF pill_bg = disabled ? p.border_strong : p.primary;
+      HBRUSH pbr = CreateSolidBrush(pill_bg);
+      HPEN ppen = CreatePen(PS_SOLID, 1, pill_bg);
+      HGDIOBJ pobr = SelectObject(hdc, pbr);
+      HGDIOBJ popen = SelectObject(hdc, ppen);
+      RoundRect(hdc, seg_rc.left, seg_rc.top, seg_rc.right, seg_rc.bottom, inner_h, inner_h);
+      SelectObject(hdc, pobr);
+      SelectObject(hdc, popen);
+      DeleteObject(ppen);
+      DeleteObject(pbr);
+    }
+
+    const wchar_t *txt = labels[i] ? labels[i] : L"";
+    const COLORREF tx = is_active ? p.primary_text : (disabled ? p.border_strong : p.text_muted);
+    SetTextColor(hdc, tx);
+    DrawTextW(hdc, txt, -1, &seg_rc,
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+  }
+
+  if (old_font) SelectObject(hdc, old_font);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

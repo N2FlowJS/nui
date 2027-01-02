@@ -54,6 +54,8 @@ export {
   type NuiTimelineItem,
   NuiTimeline,
   NuiCallout,
+  type NuiSegmentedOption,
+  NuiSegmented,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

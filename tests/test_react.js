@@ -65,6 +65,8 @@ const expectedExports = [
   "NuiTimelineItem",
   "NuiTimeline",
   "NuiCallout",
+  "NuiSegmentedOption",
+  "NuiSegmented",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -350,6 +352,10 @@ const requiredClasses = [
   ".nui-callout-neutral",
   ".nui-callout-title",
   ".nui-callout-body",
+  ".nui-segmented",
+  ".nui-segmented-item",
+  ".nui-segmented-active",
+  ".nui-segmented-sm",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -444,6 +450,13 @@ assert.ok(
     compTsx.includes("nui-callout-body") &&
     compTsx.includes('safeTone === "err" ? "alert" : safeTone === "warn" ? "status" : "note"'),
   "NuiCallout needs title/body classes and note/status/alert role mapping"
+);
+assert.ok(
+  compTsx.includes("nui-segmented-item") &&
+    compTsx.includes('role="radiogroup"') &&
+    compTsx.includes('role="radio"') &&
+    compTsx.includes("aria-checked={isActive}"),
+  "NuiSegmented needs radiogroup/radio roles and aria-checked state"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

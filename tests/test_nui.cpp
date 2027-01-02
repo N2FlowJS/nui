@@ -568,6 +568,19 @@ int main() {
   CHECK(gtk_comp.find("make_callout") != std::string::npos);
   CHECK(win_comp.find("draw_callout") != std::string::npos);
   CHECK(web_js.find("createCallout") != std::string::npos);
+  CHECK(css.find(".nui-segmented") != std::string::npos);
+  CHECK(css.find(".nui-segmented-item") != std::string::npos);
+  CHECK(css.find(".nui-segmented-active") != std::string::npos);
+  CHECK(css.find(".nui-segmented-sm") != std::string::npos);
+  CHECK(css.find(".nui-segmented-item:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-segmented-item:disabled") != std::string::npos);
+  CHECK(gtk_comp.find("button.nui-segmented-item") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-segmented") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark button.nui-segmented-active") != std::string::npos);
+  CHECK(gtk_comp.find("make_segmented") != std::string::npos);
+  CHECK(gtk_comp.find("set_segmented_active") != std::string::npos);
+  CHECK(win_comp.find("draw_segmented") != std::string::npos);
+  CHECK(web_js.find("createSegmented") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

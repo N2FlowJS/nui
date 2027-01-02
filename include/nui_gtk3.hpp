@@ -215,6 +215,15 @@ inline const char *studio_css_stylesheet() {
       ".nui-callout-warn .nui-callout-title { color: #92400e; }"
       ".nui-callout-err .nui-callout-title { color: #b91c1c; }"
       ".nui-callout-body { color: #1e293b; font-size: 12px; }"
+      ".nui-segmented { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px; }"
+      ".nui-segmented-sm { padding: 2px; }"
+      "button.nui-segmented-item { background: transparent; background-image: none; border: 1px solid transparent; border-radius: 999px; padding: 4px 12px; color: #475569; font-size: 12.5px; font-weight: 600; box-shadow: none; }"
+      "button.nui-segmented-item:hover { color: #0f172a; }"
+      "button.nui-segmented-item:focus-visible { outline: 2px solid #0b3c78; }"
+      "button.nui-segmented-item:disabled { opacity: 0.55; }"
+      ".nui-segmented-sm button.nui-segmented-item { padding: 2px 9px; font-size: 11.5px; }"
+      "button.nui-segmented-active { background: #0b3c78; border-color: #0b3c78; color: #ffffff; }"
+      "button.nui-segmented-active label { color: #ffffff; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -359,7 +368,13 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-callout-ok .nui-callout-title { color: #6ee7b7; }"
       "window.nui-dark .nui-callout-warn .nui-callout-title { color: #fcd34d; }"
       "window.nui-dark .nui-callout-err .nui-callout-title { color: #fca5a5; }"
-      "window.nui-dark .nui-callout-body { color: #e2e8f0; }";
+      "window.nui-dark .nui-callout-body { color: #e2e8f0; }"
+      "window.nui-dark .nui-segmented { background: #0f172a; border-color: #334155; }"
+      "window.nui-dark button.nui-segmented-item { background: transparent; border-color: transparent; color: #94a3b8; }"
+      "window.nui-dark button.nui-segmented-item:hover { color: #e2e8f0; }"
+      "window.nui-dark button.nui-segmented-item:focus-visible { outline: 2px solid #0369a1; }"
+      "window.nui-dark button.nui-segmented-active { background: #0369a1; border-color: #0369a1; color: #ffffff; }"
+      "window.nui-dark button.nui-segmented-active label { color: #ffffff; }";
   return CSS;
 }
 
@@ -1584,6 +1599,52 @@ inline GtkWidget *make_callout(
     gtk_box_pack_start(GTK_BOX(box), blbl, FALSE, FALSE, 0);
   }
   return box;
+}
+
+inline GtkWidget *make_segmented(
+    const char *const *labels,
+    size_t count,
+    int active_index = 0,
+    std::vector<GtkWidget *> *out_buttons = nullptr,
+    bool small = false) {
+  GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  GtkStyleContext *bctx = gtk_widget_get_style_context(bar);
+  gtk_style_context_add_class(bctx, "nui-segmented");
+  if (small) {
+    gtk_style_context_add_class(bctx, "nui-segmented-sm");
+  }
+  if (out_buttons) {
+    out_buttons->clear();
+  }
+  if (!labels || count == 0U) {
+    return bar;
+  }
+  for (size_t i = 0U; i < count; ++i) {
+    GtkWidget *btn = gtk_button_new_with_label(labels[i] ? labels[i] : "");
+    GtkStyleContext *ctx = gtk_widget_get_style_context(btn);
+    gtk_style_context_add_class(ctx, "nui-segmented-item");
+    if (static_cast<int>(i) == active_index) {
+      gtk_style_context_add_class(ctx, "nui-segmented-active");
+    }
+    gtk_box_pack_start(GTK_BOX(bar), btn, FALSE, FALSE, 0);
+    if (out_buttons) {
+      out_buttons->push_back(btn);
+    }
+  }
+  return bar;
+}
+
+inline void set_segmented_active(GtkWidget *const *buttons, size_t count, int active_index) {
+  if (!buttons) return;
+  for (size_t i = 0U; i < count; ++i) {
+    if (!buttons[i]) continue;
+    GtkStyleContext *ctx = gtk_widget_get_style_context(buttons[i]);
+    if (static_cast<int>(i) == active_index) {
+      gtk_style_context_add_class(ctx, "nui-segmented-active");
+    } else {
+      gtk_style_context_remove_class(ctx, "nui-segmented-active");
+    }
+  }
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

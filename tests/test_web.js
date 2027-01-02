@@ -1066,6 +1066,48 @@ const src = fs.readFileSync(srcPath, "utf8");
   const coFallback = NUI.createCallout("Note", "Fallback check", { tone: "bogus" });
   assert.strictEqual(coFallback.className, "nui-callout nui-callout-neutral");
   assert.strictEqual(coFallback.getAttribute("role"), "note");
+
+  /* SegmentedControl primitive + a11y radiogroup/radio + onChange + XSS + fallback */
+  const segEvents = [];
+  const seg = NUI.createSegmented(
+    [
+      { value: "day", label: "Day" },
+      { value: "week", label: "<script>alert(1)</script>" },
+      { value: "month", label: "Month", disabled: true }
+    ],
+    {
+      value: "week",
+      size: "sm",
+      ariaLabel: "Range",
+      onChange(idx, val) {
+        segEvents.push([idx, val]);
+      }
+    }
+  );
+  assert.strictEqual(seg.className, "nui-segmented nui-segmented-sm");
+  assert.strictEqual(seg.getAttribute("role"), "radiogroup");
+  assert.strictEqual(seg.getAttribute("aria-label"), "Range");
+  assert.strictEqual(seg.children.length, 3);
+  assert.strictEqual(seg.children[0].getAttribute("role"), "radio");
+  assert.strictEqual(seg.children[0].getAttribute("aria-checked"), "false");
+  assert.strictEqual(seg.children[1].getAttribute("aria-checked"), "true");
+  assert.strictEqual(seg.children[1].className, "nui-segmented-item nui-segmented-active");
+  assert.strictEqual(seg.children[1].textContent, "<script>alert(1)</script>");
+  assert.strictEqual(seg.children[2].disabled, true);
+  seg.children[0].onclick();
+  assert.deepStrictEqual(segEvents, [[0, "day"]]);
+  assert.strictEqual(seg.children[0].getAttribute("aria-checked"), "true");
+  assert.strictEqual(seg.children[1].getAttribute("aria-checked"), "false");
+  seg.children[2].onclick();
+  assert.deepStrictEqual(segEvents, [[0, "day"]]);
+
+  const segFallback = NUI.createSegmented(["A", "B"], { activeIndex: 99 });
+  assert.strictEqual(segFallback.className, "nui-segmented");
+  assert.strictEqual(segFallback.children[0].getAttribute("aria-checked"), "true");
+  assert.strictEqual(segFallback.children[1].getAttribute("aria-checked"), "false");
+  const segEmpty = NUI.createSegmented(null);
+  assert.strictEqual(segEmpty.getAttribute("role"), "radiogroup");
+  assert.strictEqual(segEmpty.children.length, 0);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

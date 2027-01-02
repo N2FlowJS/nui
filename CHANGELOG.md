@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Segmented Control (`SegmentedControl`) Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-segmented`, `.nui-segmented-item`, `.nui-segmented-active`, `.nui-segmented-sm`, `:focus-visible`, `:disabled`, and mobile touch target styles.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-segmented*` CSS rules plus `nui::gtk3::make_segmented()` and `nui::gtk3::set_segmented_active()`.
+  - `include/nui_win32.hpp`: Added pure-GDI `nui::win32::draw_segmented()` painting a rounded pill track and active pill segment from `theme.palette`.
+  - `web/components.js` & `web/react/`: Added `NUI.createSegmented()` and `NuiSegmented` (`NuiSegmentedOption`) with `role="radiogroup"`, `role="radio"`, `aria-checked`, `onChange(index, value)`, disabled guard, fallback handling, and XSS-safe `textContent`.
+  - `tests/`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity, accessibility, XSS, and fallback checks.
+
 - **Cross-Platform Callout (`Callout`) Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-callout`, `.nui-callout-ok`/`.nui-callout-warn`/`.nui-callout-err`/`.nui-callout-neutral`, `.nui-callout-title`, and `.nui-callout-body` styles with a 3px left accent border.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-callout*` CSS rules and `nui::gtk3::make_callout(title, body, tone)`.

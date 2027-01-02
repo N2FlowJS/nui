@@ -1560,6 +1560,83 @@
     return el;
   }
 
+  function createSegmented(items, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var list = Array.isArray(items) ? items : [];
+    var group = document.createElement("div");
+    var isSm = o.size === "sm";
+    group.className = isSm ? "nui-segmented nui-segmented-sm" : "nui-segmented";
+    group.setAttribute("role", "radiogroup");
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      group.setAttribute("aria-label", String(o.ariaLabel));
+    }
+
+    var activeIdx = 0;
+    if (typeof o.activeIndex === "number" && isFinite(o.activeIndex)) {
+      activeIdx = Math.floor(o.activeIndex);
+    } else if (o.value != null) {
+      var found = -1;
+      for (var k = 0; k < list.length; k++) {
+        var rawItem = list[k];
+        var v = (rawItem && typeof rawItem === "object" && rawItem.value != null)
+          ? String(rawItem.value)
+          : String(rawItem != null ? rawItem : "");
+        if (v === String(o.value)) {
+          found = k;
+          break;
+        }
+      }
+      activeIdx = found >= 0 ? found : 0;
+    }
+    if (list.length > 0 && (activeIdx < 0 || activeIdx >= list.length)) {
+      activeIdx = 0;
+    }
+
+    var buttons = [];
+    function updateSelection(idx) {
+      activeIdx = idx;
+      for (var j = 0; j < buttons.length; j++) {
+        var isActive = j === activeIdx;
+        buttons[j].className = isActive ? "nui-segmented-item nui-segmented-active" : "nui-segmented-item";
+        buttons[j].setAttribute("aria-checked", isActive ? "true" : "false");
+        buttons[j].tabIndex = isActive ? 0 : -1;
+      }
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var isObj = item != null && typeof item === "object";
+      var val = isObj ? String(item.value != null ? item.value : (item.label != null ? item.label : "")) : String(item != null ? item : "");
+      var label = isObj ? String(item.label != null ? item.label : val) : val;
+      var itemDisabled = Boolean(o.disabled || (isObj && item.disabled));
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "radio");
+      var isActive = i === activeIdx;
+      btn.className = isActive ? "nui-segmented-item nui-segmented-active" : "nui-segmented-item";
+      btn.setAttribute("aria-checked", isActive ? "true" : "false");
+      btn.tabIndex = isActive ? 0 : -1;
+      btn.disabled = itemDisabled;
+      btn.textContent = label;
+
+      (function (targetBtn, idx, value, disabledFlag) {
+        targetBtn.onclick = function () {
+          if (disabledFlag || targetBtn.disabled) return;
+          updateSelection(idx);
+          if (typeof o.onChange === "function") {
+            o.onChange(idx, value);
+          }
+        };
+      })(btn, i, val, itemDisabled);
+
+      buttons.push(btn);
+      group.appendChild(btn);
+    }
+
+    return group;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1571,6 +1648,7 @@
     createAvatar: createAvatar,
     createTimeline: createTimeline,
     createCallout: createCallout,
+    createSegmented: createSegmented,
     createButton: createButton,
     createCopyButton: createCopyButton,
     createChip: createChip,
