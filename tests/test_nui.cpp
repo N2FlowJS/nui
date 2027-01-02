@@ -1,9 +1,11 @@
 #include "nui_tokens.h"
 
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 
@@ -635,6 +637,56 @@ int main() {
   check_contrast("dark ok_text/ok_bg", dark.ok_text, dark.ok_bg, 4.5);
   check_contrast("dark warn_text/warn_bg", dark.warn_text, dark.warn_bg, 4.5);
   check_contrast("dark err_text/err_bg", dark.err_text, dark.err_bg, 4.5);
+
+  /* Ensure every var(--nui-*) referenced in css/nui.css is declared */
+  CHECK(css.find("--nui-radius-sm: 4px;") != std::string::npos);
+  CHECK(css.find("--nui-radius-md: 6px;") != std::string::npos);
+  CHECK(css.find("--nui-radius: 6px;") != std::string::npos);
+  {
+    auto is_tok_char = [](unsigned char ch) {
+      return std::isalnum(ch) || ch == '-';
+    };
+    std::set<std::string> declared_tokens;
+    std::size_t pos = 0;
+    while ((pos = css.find("--nui-", pos)) != std::string::npos) {
+      std::size_t end = pos;
+      while (end < css.size() && is_tok_char(static_cast<unsigned char>(css[end]))) {
+        end++;
+      }
+      std::size_t colon = end;
+      while (colon < css.size() && (css[colon] == ' ' || css[colon] == '\t')) {
+        colon++;
+      }
+      if (colon < css.size() && css[colon] == ':') {
+        declared_tokens.insert(css.substr(pos, end - pos));
+      }
+      pos = end;
+    }
+    std::set<std::string> missing_tokens;
+    pos = 0;
+    while ((pos = css.find("var(", pos)) != std::string::npos) {
+      pos += 4;
+      while (pos < css.size() && (css[pos] == ' ' || css[pos] == '\t')) {
+        pos++;
+      }
+      if (css.compare(pos, 6, "--nui-") == 0) {
+        std::size_t end = pos;
+        while (end < css.size() && is_tok_char(static_cast<unsigned char>(css[end]))) {
+          end++;
+        }
+        std::string tok = css.substr(pos, end - pos);
+        if (declared_tokens.find(tok) == declared_tokens.end()) {
+          missing_tokens.insert(tok);
+        }
+        pos = end;
+      }
+    }
+    for (const std::string &tok : missing_tokens) {
+      std::fprintf(stderr, "FAIL: CSS token referenced via var() but never declared: %s\n", tok.c_str());
+      g_failures++;
+    }
+    CHECK(missing_tokens.empty());
+  }
 
   if (g_failures > 0) {
     std::fprintf(stderr, "nui tests failed: %d error(s)\n", g_failures);

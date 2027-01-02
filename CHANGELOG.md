@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Missing CSS Radius Custom Properties (`css/nui.css`)**:
+  - Declared `--nui-radius-sm: 4px`, `--nui-radius-md: 6px`, and `--nui-radius: 6px` in `:root` so `.nui-alert`, `.nui-skeleton-card`, `.nui-skeleton`, `.nui-tooltip-trigger:focus-visible`, and `.nui-tooltip-bubble` resolve their border radii consistently with the design system.
+  - Added a regression check in `tests/test_nui.cpp` verifying every `var(--nui-*)` referenced in `css/nui.css` has a corresponding custom property declaration.
+
 - **Accessibility & Keyboard Focus Parity**:
   - `css/nui.css`: Expanded `@media (prefers-reduced-motion: reduce)` to cover `.nui-progress-fill`, `.nui-bar-fill`, `.nui-chip`, `.nui-switch-btn`, `.nui-switch-thumb`, `.nui-copy-btn`, and `.nui-segmented-item` transitions; added `.nui-json-nested-sum:focus-visible` outline; changed `.nui-tag-remove:hover` background to theme-neutral translucent tint for dark-mode visibility.
   - `web/components.js` & `web/react/components.tsx`: Added WAI-ARIA radiogroup keyboard navigation (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`, skipping disabled options) with roving focus management to `createSegmented()` / `NuiSegmented`; added `aria-live="polite"` to `createCopyButton()` / `NuiCopyButton`; added `aria-hidden="true"` on decorative `.nui-avatar-initials` spans inside `role="img"` avatars.

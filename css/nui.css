@@ -23,6 +23,9 @@
   --nui-warn-bg: #fffbeb;
   --nui-warn-border: #fcd34d;
   --nui-warn-text: #92400e;
+  --nui-radius-sm: 4px;
+  --nui-radius-md: 6px;
+  --nui-radius: 6px;
 }
 
 [data-theme="dark"],
