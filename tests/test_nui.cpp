@@ -413,6 +413,35 @@ int main() {
   CHECK(css.find(".nui-skeleton-card") != std::string::npos);
   CHECK(css.find(".nui-skeleton-animated") != std::string::npos);
   CHECK(css.find("@media (prefers-reduced-motion: reduce)") != std::string::npos);
+  {
+    const auto rm_pos = css.find("@media (prefers-reduced-motion: reduce)");
+    CHECK(rm_pos != std::string::npos);
+    const std::string rm_block = rm_pos == std::string::npos ? "" : css.substr(rm_pos, 480);
+    CHECK(rm_block.find(".nui-progress-fill") != std::string::npos);
+    CHECK(rm_block.find(".nui-bar-fill") != std::string::npos);
+    CHECK(rm_block.find(".nui-chip") != std::string::npos);
+    CHECK(rm_block.find(".nui-switch-btn") != std::string::npos);
+    CHECK(rm_block.find(".nui-switch-thumb") != std::string::npos);
+    CHECK(rm_block.find(".nui-tooltip-bubble") != std::string::npos);
+    CHECK(rm_block.find(".nui-copy-btn") != std::string::npos);
+    CHECK(rm_block.find(".nui-segmented-item") != std::string::npos);
+    CHECK(rm_block.find(".nui-skeleton-animated") != std::string::npos);
+    CHECK(rm_block.find(".nui-spinner-ring") != std::string::npos);
+  }
+  CHECK(css.find(".nui-btn:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-tab:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-json-nested-sum:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-search-clear:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-check-input:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-list-item-clickable:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-chip:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-switch-btn:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-accordion-btn:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-breadcrumbs-link:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-tooltip-trigger:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-copy-btn:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-tag-remove:focus-visible") != std::string::npos);
+  CHECK(css.find(".nui-segmented-item:focus-visible") != std::string::npos);
   CHECK(gtk_comp.find(".nui-skeleton") != std::string::npos);
   CHECK(gtk_comp.find("window.nui-dark .nui-skeleton") != std::string::npos);
   CHECK(gtk_comp.find("make_skeleton_line") != std::string::npos);
@@ -587,7 +616,9 @@ int main() {
   /* WCAG 2.1 AA contrast checks for Light & Dark palettes */
   check_contrast("light text/bg", light.text, light.bg, 4.5);
   check_contrast("light text/surface", light.text, light.surface, 4.5);
+  check_contrast("light text/surface_muted", light.text, light.surface_muted, 4.5);
   check_contrast("light text_muted/surface", light.text_muted, light.surface, 4.5);
+  check_contrast("light text_muted/surface_muted", light.text_muted, light.surface_muted, 4.5);
   check_contrast("light primary_text/primary", light.primary_text, light.primary, 4.5);
   check_contrast("light accent_text/surface", light.accent_text, light.surface, 4.5);
   check_contrast("light ok_text/ok_bg", light.ok_text, light.ok_bg, 4.5);
@@ -596,7 +627,9 @@ int main() {
 
   check_contrast("dark text/bg", dark.text, dark.bg, 4.5);
   check_contrast("dark text/surface", dark.text, dark.surface, 4.5);
+  check_contrast("dark text/surface_muted", dark.text, dark.surface_muted, 4.5);
   check_contrast("dark text_muted/surface", dark.text_muted, dark.surface, 4.5);
+  check_contrast("dark text_muted/surface_muted", dark.text_muted, dark.surface_muted, 4.5);
   check_contrast("dark primary_text/primary", dark.primary_text, dark.primary, 4.5);
   check_contrast("dark accent_text/surface", dark.accent_text, dark.surface, 4.5);
   check_contrast("dark ok_text/ok_bg", dark.ok_text, dark.ok_bg, 4.5);

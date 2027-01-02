@@ -1369,6 +1369,7 @@
     btn.className = baseCls;
     btn.textContent = idleLabel;
     btn.setAttribute("data-copied", "false");
+    btn.setAttribute("aria-live", "polite");
     if (o.ariaLabel) {
       btn.setAttribute("aria-label", String(o.ariaLabel));
     }
@@ -1479,6 +1480,7 @@
     el.setAttribute("aria-label", o.ariaLabel ? String(o.ariaLabel) : (text || "Avatar"));
     var span = document.createElement("span");
     span.className = "nui-avatar-initials";
+    span.setAttribute("aria-hidden", "true");
     span.textContent = avatarInitials(text);
     el.appendChild(span);
     return el;
@@ -1593,6 +1595,8 @@
     }
 
     var buttons = [];
+    var values = [];
+    var disabledFlags = [];
     function updateSelection(idx) {
       activeIdx = idx;
       for (var j = 0; j < buttons.length; j++) {
@@ -1600,6 +1604,30 @@
         buttons[j].className = isActive ? "nui-segmented-item nui-segmented-active" : "nui-segmented-item";
         buttons[j].setAttribute("aria-checked", isActive ? "true" : "false");
         buttons[j].tabIndex = isActive ? 0 : -1;
+      }
+    }
+
+    function findEnabledIndex(startIdx, step) {
+      var len = buttons.length;
+      if (len === 0) return -1;
+      for (var offset = 1; offset <= len; offset++) {
+        var cand = (startIdx + step * offset + len * 2) % len;
+        if (!disabledFlags[cand] && !buttons[cand].disabled) {
+          return cand;
+        }
+      }
+      return -1;
+    }
+
+    function moveToIndex(nextIdx) {
+      if (nextIdx < 0 || nextIdx >= buttons.length) return;
+      if (disabledFlags[nextIdx] || buttons[nextIdx].disabled) return;
+      updateSelection(nextIdx);
+      if (typeof buttons[nextIdx].focus === "function") {
+        buttons[nextIdx].focus();
+      }
+      if (typeof o.onChange === "function") {
+        o.onChange(nextIdx, values[nextIdx]);
       }
     }
 
@@ -1628,9 +1656,31 @@
             o.onChange(idx, value);
           }
         };
+        targetBtn.onkeydown = function (e) {
+          if (!e) return;
+          var key = e.key;
+          var nextIdx = -1;
+          if (key === "ArrowRight" || key === "ArrowDown") {
+            nextIdx = findEnabledIndex(idx, 1);
+          } else if (key === "ArrowLeft" || key === "ArrowUp") {
+            nextIdx = findEnabledIndex(idx, -1);
+          } else if (key === "Home") {
+            nextIdx = findEnabledIndex(-1, 1);
+          } else if (key === "End") {
+            nextIdx = findEnabledIndex(buttons.length, -1);
+          } else {
+            return;
+          }
+          if (typeof e.preventDefault === "function") {
+            e.preventDefault();
+          }
+          moveToIndex(nextIdx);
+        };
       })(btn, i, val, itemDisabled);
 
       buttons.push(btn);
+      values.push(val);
+      disabledFlags.push(itemDisabled);
       group.appendChild(btn);
     }
 

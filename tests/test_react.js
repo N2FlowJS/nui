@@ -423,8 +423,9 @@ assert.ok(
   compTsx.includes("normalizeCopyButtonSize") &&
     compTsx.includes("nui-copy-btn-copied") &&
     compTsx.includes('data-copied={copied ? "true" : "false"}') &&
+    compTsx.includes('aria-live="polite"') &&
     compTsx.includes("clearTimeout(copyTimerRef.current)"),
-  "NuiCopyButton needs size normalization, copied class, data-copied attr, and timer cleanup"
+  "NuiCopyButton needs size normalization, copied class, data-copied attr, aria-live='polite', and timer cleanup"
 );
 assert.ok(
   compTsx.includes("nui-tag-label") &&
@@ -435,8 +436,9 @@ assert.ok(
 assert.ok(
   compTsx.includes("normalizeAvatarSize") &&
     compTsx.includes("nui-avatar-initials") &&
+    compTsx.includes('className="nui-avatar-initials" aria-hidden="true"') &&
     compTsx.includes('role="img"'),
-  "NuiAvatar needs size normalization, initials span, and role='img'"
+  "NuiAvatar needs size normalization, aria-hidden initials span, and role='img'"
 );
 assert.ok(
   compTsx.includes("nui-timeline-item") &&
@@ -455,8 +457,14 @@ assert.ok(
   compTsx.includes("nui-segmented-item") &&
     compTsx.includes('role="radiogroup"') &&
     compTsx.includes('role="radio"') &&
-    compTsx.includes("aria-checked={isActive}"),
-  "NuiSegmented needs radiogroup/radio roles and aria-checked state"
+    compTsx.includes("aria-checked={isActive}") &&
+    compTsx.includes("tabIndex={isActive ? 0 : -1}") &&
+    compTsx.includes("onKeyDown") &&
+    compTsx.includes('"ArrowRight"') &&
+    compTsx.includes('"ArrowLeft"') &&
+    compTsx.includes('"Home"') &&
+    compTsx.includes('"End"'),
+  "NuiSegmented needs radiogroup/radio roles, aria-checked, roving tabIndex, and arrow/Home/End keyboard navigation"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

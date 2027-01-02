@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Accessibility & Keyboard Focus Parity**:
+  - `css/nui.css`: Expanded `@media (prefers-reduced-motion: reduce)` to cover `.nui-progress-fill`, `.nui-bar-fill`, `.nui-chip`, `.nui-switch-btn`, `.nui-switch-thumb`, `.nui-copy-btn`, and `.nui-segmented-item` transitions; added `.nui-json-nested-sum:focus-visible` outline; changed `.nui-tag-remove:hover` background to theme-neutral translucent tint for dark-mode visibility.
+  - `web/components.js` & `web/react/components.tsx`: Added WAI-ARIA radiogroup keyboard navigation (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`, skipping disabled options) with roving focus management to `createSegmented()` / `NuiSegmented`; added `aria-live="polite"` to `createCopyButton()` / `NuiCopyButton`; added `aria-hidden="true"` on decorative `.nui-avatar-initials` spans inside `role="img"` avatars.
+  - `tests/`: Added reduced-motion, `:focus-visible`, `surface_muted` WCAG 2.1 AA contrast, roving tabindex/keyboard nav, `aria-live`, and `aria-hidden` parity assertions across `test_nui.cpp`, `test_web.js`, and `test_react.js`.
+
 ### Added
 - **Integration Guide Matrix Sync (`docs/integration.md`)**:
   - Added Section 7 documenting exact CSS, GTK3, Win32 GDI, Vanilla DOM, and React APIs for `Avatar`, `Timeline`, `Callout`, `SegmentedControl`, `Tag`, and `CopyButton`.

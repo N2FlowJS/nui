@@ -956,6 +956,7 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(cbBtn.className, "nui-copy-btn nui-copy-btn-sm");
   assert.strictEqual(cbBtn.textContent, "Copy Token");
   assert.strictEqual(cbBtn.getAttribute("data-copied"), "false");
+  assert.strictEqual(cbBtn.getAttribute("aria-live"), "polite");
   assert.strictEqual(cbBtn.getAttribute("aria-label"), "Copy API token");
   cbBtn.onclick();
   assert.strictEqual(copiedVal, "<token>");
@@ -996,6 +997,7 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(av.getAttribute("role"), "img");
   assert.strictEqual(av.getAttribute("aria-label"), "n2flow bot");
   assert.strictEqual(av.children[0].className, "nui-avatar-initials");
+  assert.strictEqual(av.children[0].getAttribute("aria-hidden"), "true");
   assert.strictEqual(av.children[0].textContent, "NB");
 
   const avFallback = NUI.createAvatar("", { tone: "bad", size: "xl" });
@@ -1100,6 +1102,35 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(seg.children[1].getAttribute("aria-checked"), "false");
   seg.children[2].onclick();
   assert.deepStrictEqual(segEvents, [[0, "day"]]);
+
+  /* Roving tabindex & WAI-ARIA arrow/Home/End keyboard navigation (skips disabled) */
+  assert.strictEqual(seg.children[0].tabIndex, 0);
+  assert.strictEqual(seg.children[1].tabIndex, -1);
+  assert.strictEqual(seg.children[2].tabIndex, -1);
+  let focusedIdx = -1;
+  seg.children.forEach((b, i) => {
+    b.focus = () => {
+      focusedIdx = i;
+    };
+  });
+  let prevented = 0;
+  seg.children[0].onkeydown({ key: "ArrowRight", preventDefault() { prevented++; } });
+  assert.strictEqual(prevented, 1);
+  assert.strictEqual(focusedIdx, 1);
+  assert.strictEqual(seg.children[1].tabIndex, 0);
+  assert.strictEqual(seg.children[0].tabIndex, -1);
+  assert.strictEqual(seg.children[1].getAttribute("aria-checked"), "true");
+  assert.deepStrictEqual(segEvents, [[0, "day"], [1, "week"]]);
+  /* ArrowRight from index 1 skips disabled index 2 and wraps to 0 */
+  seg.children[1].onkeydown({ key: "ArrowRight", preventDefault() { prevented++; } });
+  assert.strictEqual(focusedIdx, 0);
+  assert.deepStrictEqual(segEvents, [[0, "day"], [1, "week"], [0, "day"]]);
+  /* End jumps to last enabled item (index 1, skipping disabled index 2) */
+  seg.children[0].onkeydown({ key: "End", preventDefault() { prevented++; } });
+  assert.strictEqual(focusedIdx, 1);
+  /* Home jumps to first enabled item (index 0) */
+  seg.children[1].onkeydown({ key: "Home", preventDefault() { prevented++; } });
+  assert.strictEqual(focusedIdx, 0);
 
   const segFallback = NUI.createSegmented(["A", "B"], { activeIndex: 99 });
   assert.strictEqual(segFallback.className, "nui-segmented");

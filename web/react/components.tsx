@@ -1478,6 +1478,7 @@ export function NuiCopyButton({
       className={cls}
       disabled={disabled}
       data-copied={copied ? "true" : "false"}
+      aria-live="polite"
       aria-label={ariaLabel}
       onClick={handleClick}
     >
@@ -1561,7 +1562,7 @@ export function NuiAvatar({
     .join(" ");
   return (
     <span className={cls} role="img" aria-label={ariaLabel || label || "Avatar"}>
-      <span className="nui-avatar-initials">{avatarInitials(label)}</span>
+      <span className="nui-avatar-initials" aria-hidden="true">{avatarInitials(label)}</span>
     </span>
   );
 }
@@ -1667,6 +1668,7 @@ export function NuiSegmented({
   ariaLabel?: string;
   className?: string;
 }) {
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const safeItems = Array.isArray(items) ? items : [];
   let resolvedActive = 0;
   if (typeof activeIndex === "number" && Number.isFinite(activeIndex)) {
@@ -1685,24 +1687,64 @@ export function NuiSegmented({
     .filter(Boolean)
     .join(" ");
 
+  const resolvedMeta = safeItems.map((it) => {
+    const isObj = typeof it === "object" && it !== null;
+    const val = isObj ? String(it.value) : String(it ?? "");
+    const label = isObj ? (it.label ?? val) : val;
+    const isDisabled = Boolean(disabled || (isObj && it.disabled));
+    return { val, label, isDisabled };
+  });
+
+  const findEnabledIndex = (startIdx: number, step: number): number => {
+    const len = resolvedMeta.length;
+    if (len === 0) return -1;
+    for (let offset = 1; offset <= len; offset++) {
+      const cand = (startIdx + step * offset + len * 2) % len;
+      if (!resolvedMeta[cand].isDisabled) {
+        return cand;
+      }
+    }
+    return -1;
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx = -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIdx = findEnabledIndex(idx, 1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIdx = findEnabledIndex(idx, -1);
+    } else if (e.key === "Home") {
+      nextIdx = findEnabledIndex(-1, 1);
+    } else if (e.key === "End") {
+      nextIdx = findEnabledIndex(resolvedMeta.length, -1);
+    } else {
+      return;
+    }
+    e.preventDefault();
+    if (nextIdx >= 0 && nextIdx < resolvedMeta.length) {
+      itemRefs.current[nextIdx]?.focus();
+      onChange?.(nextIdx, resolvedMeta[nextIdx].val);
+    }
+  };
+
   return (
     <div className={cls} role="radiogroup" aria-label={ariaLabel}>
-      {safeItems.map((it, idx) => {
-        const isObj = typeof it === "object" && it !== null;
-        const val = isObj ? String(it.value) : String(it ?? "");
-        const label = isObj ? (it.label ?? val) : val;
-        const isDisabled = Boolean(disabled || (isObj && it.disabled));
+      {resolvedMeta.map(({ val, label, isDisabled }, idx) => {
         const isActive = idx === resolvedActive;
         const btnCls = isActive ? "nui-segmented-item nui-segmented-active" : "nui-segmented-item";
         return (
           <button
             key={`${val}-${idx}`}
+            ref={(el) => {
+              itemRefs.current[idx] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={isActive}
             tabIndex={isActive ? 0 : -1}
             disabled={isDisabled}
             className={btnCls}
+            onKeyDown={(e) => handleKeyDown(e, idx)}
             onClick={() => {
               if (!isDisabled && onChange) {
                 onChange(idx, val);

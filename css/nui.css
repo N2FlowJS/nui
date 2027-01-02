@@ -645,6 +645,11 @@
   color: var(--nui-text);
 }
 
+.nui-json-nested-sum:focus-visible {
+  outline: 2px solid var(--nui-primary);
+  outline-offset: -2px;
+}
+
 .nui-json-nested-body {
   padding: 8px 10px;
   border-top: 1px solid var(--nui-border);
@@ -1398,6 +1403,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nui-progress-fill,
+  .nui-bar-fill,
+  .nui-chip,
+  .nui-switch-btn,
+  .nui-switch-thumb,
+  .nui-tooltip-bubble,
+  .nui-copy-btn,
+  .nui-segmented-item {
+    transition: none;
+  }
+
   .nui-skeleton-animated {
     animation: none;
     background-image: none;
@@ -1405,10 +1421,6 @@
 
   .nui-spinner-ring {
     animation: none;
-  }
-
-  .nui-tooltip-bubble {
-    transition: none;
   }
 }
 
@@ -1837,7 +1849,7 @@
 
 .nui-tag-remove:hover {
   opacity: 1;
-  background: rgba(15, 23, 42, 0.08);
+  background: rgba(128, 128, 128, 0.16);
 }
 
 .nui-tag-remove:focus-visible {
