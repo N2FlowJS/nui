@@ -248,3 +248,16 @@ All foreground/background token pairs verified by `nui_tokens_parity`:
 | `ok_text` / `ok_bg` | 5.21:1 | 6.38:1 | 4.5:1 |
 | `warn_text` / `warn_bg` | 6.84:1 | 10.39:1 | 4.5:1 |
 | `err_text` / `err_bg` | 5.91:1 | 8.51:1 | 4.5:1 |
+
+## 7. Cross-Platform Primitive Matrix (Recent Additions)
+
+| Primitive | CSS (`css/nui.css`) | GTK3 (`nui_gtk3.hpp`) | Win32 GDI (`nui_win32.hpp`) | Vanilla DOM (`web/components.js`) | React (`web/react/`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`Avatar`** | `.nui-avatar`, `.nui-avatar-sm\|md\|lg`, `.nui-avatar-<tone>` | `nui::gtk3::make_avatar(label, tone, size_px)` | `nui::win32::draw_avatar(hdc, rc, label, theme, tone)` | `NUI.createAvatar(label, { tone, size, ariaLabel })` | `NuiAvatar`, `NuiAvatarSize` |
+| **`Timeline`** | `.nui-timeline`, `.nui-timeline-item`, `.nui-timeline-dot-<tone>` | `nui::gtk3::make_timeline(items, count)` | `nui::win32::draw_timeline(hdc, rc, items, count, theme)` | `NUI.createTimeline(items, opts)` | `NuiTimeline`, `NuiTimelineItem` |
+| **`Callout`** | `.nui-callout`, `.nui-callout-<tone>`, `.nui-callout-title\|body` | `nui::gtk3::make_callout(title, body, tone)` | `nui::win32::draw_callout(hdc, rc, title, body, theme, tone)` | `NUI.createCallout(title, body, { tone })` | `NuiCallout` |
+| **`SegmentedControl`** | `.nui-segmented`, `.nui-segmented-item`, `.nui-segmented-active`, `.nui-segmented-sm` | `nui::gtk3::make_segmented(...)` / `set_segmented_active(...)` | `nui::win32::draw_segmented(hdc, rc, labels, count, active_idx, theme, small, disabled)` | `NUI.createSegmented(items, { activeIndex, size, onChange })` | `NuiSegmented`, `NuiSegmentedOption` |
+| **`Tag`** | `.nui-tag`, `.nui-tag-<tone>`, `.nui-tag-label`, `.nui-tag-remove` | `nui::gtk3::make_tag(label, tone, removable, out_btn)` | `nui::win32::draw_tag(hdc, rc, label, theme, tone, removable)` | `NUI.createTag(label, { tone, removable, onRemove })` | `NuiTag` |
+| **`CopyButton`** | `.nui-copy-btn`, `.nui-copy-btn-sm`, `.nui-copy-btn-copied` | `nui::gtk3::make_copy_button(text, label, copied_label)` | `nui::win32::draw_copy_button(hdc, rc, label, copied, theme, disabled)` | `NUI.createCopyButton(text, opts)` | `NuiCopyButton`, `NuiCopyButtonSize` |
+
+All Studio consumers (`nflow-studio`, `nbase-studio`, `nhub-studio`) integrate these primitives with standalone non-`nui` fallbacks guarded by `*_HAS_NUI`.

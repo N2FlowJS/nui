@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Integration Guide Matrix Sync (`docs/integration.md`)**:
+  - Added Section 7 documenting exact CSS, GTK3, Win32 GDI, Vanilla DOM, and React APIs for `Avatar`, `Timeline`, `Callout`, `SegmentedControl`, `Tag`, and `CopyButton`.
+
 - **Cross-Platform Segmented Control (`SegmentedControl`) Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-segmented`, `.nui-segmented-item`, `.nui-segmented-active`, `.nui-segmented-sm`, `:focus-visible`, `:disabled`, and mobile touch target styles.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-segmented*` CSS rules plus `nui::gtk3::make_segmented()` and `nui::gtk3::set_segmented_active()`.
