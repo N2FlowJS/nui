@@ -64,6 +64,7 @@ const expectedExports = [
   "NuiAvatar",
   "NuiTimelineItem",
   "NuiTimeline",
+  "NuiCallout",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -342,6 +343,13 @@ const requiredClasses = [
   ".nui-timeline-title",
   ".nui-timeline-meta",
   ".nui-timeline-desc",
+  ".nui-callout",
+  ".nui-callout-ok",
+  ".nui-callout-warn",
+  ".nui-callout-err",
+  ".nui-callout-neutral",
+  ".nui-callout-title",
+  ".nui-callout-body",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -430,6 +438,12 @@ assert.ok(
     compTsx.includes('role="listitem"') &&
     compTsx.includes("nui-timeline-dot-"),
   "NuiTimeline needs list/listitem roles and semantic dot classes"
+);
+assert.ok(
+  compTsx.includes("nui-callout-title") &&
+    compTsx.includes("nui-callout-body") &&
+    compTsx.includes('safeTone === "err" ? "alert" : safeTone === "warn" ? "status" : "note"'),
+  "NuiCallout needs title/body classes and note/status/alert role mapping"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

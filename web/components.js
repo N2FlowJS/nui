@@ -1532,6 +1532,34 @@
     return list;
   }
 
+  function createCallout(title, body, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var tone = normalizeTone(o.tone);
+    var el = document.createElement("div");
+    el.className = "nui-callout nui-callout-" + tone;
+    var role = tone === "err" ? "alert" : (tone === "warn" ? "status" : "note");
+    el.setAttribute("role", role);
+    if (o.ariaLabel != null && String(o.ariaLabel) !== "") {
+      el.setAttribute("aria-label", String(o.ariaLabel));
+    }
+
+    if (title != null && String(title) !== "") {
+      var t = document.createElement("div");
+      t.className = "nui-callout-title";
+      t.textContent = String(title);
+      el.appendChild(t);
+    }
+
+    if (body != null && String(body) !== "") {
+      var b = document.createElement("div");
+      b.className = "nui-callout-body";
+      b.textContent = String(body);
+      el.appendChild(b);
+    }
+
+    return el;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1542,6 +1570,7 @@
     createTag: createTag,
     createAvatar: createAvatar,
     createTimeline: createTimeline,
+    createCallout: createCallout,
     createButton: createButton,
     createCopyButton: createCopyButton,
     createChip: createChip,

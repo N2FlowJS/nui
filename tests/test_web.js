@@ -1035,6 +1035,37 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(tlEmpty.getAttribute("role"), "list");
   assert.strictEqual(tlEmpty.getAttribute("aria-label"), "Timeline");
   assert.strictEqual(tlEmpty.children.length, 0);
+
+  /* Callout primitive + semantic tones + a11y roles + tone fallback + XSS guard */
+  const coNote = NUI.createCallout("Heads up", "Read <script>alert(1)</script> carefully");
+  assert.strictEqual(coNote.className, "nui-callout nui-callout-neutral");
+  assert.strictEqual(coNote.getAttribute("role"), "note");
+  assert.strictEqual(coNote.children.length, 2);
+  assert.strictEqual(coNote.children[0].className, "nui-callout-title");
+  assert.strictEqual(coNote.children[0].textContent, "Heads up");
+  assert.strictEqual(coNote.children[1].className, "nui-callout-body");
+  assert.strictEqual(coNote.children[1].textContent, "Read <script>alert(1)</script> carefully");
+
+  const coWarn = NUI.createCallout(null, "Disk almost full", { tone: "warn", ariaLabel: "Storage note" });
+  assert.strictEqual(coWarn.className, "nui-callout nui-callout-warn");
+  assert.strictEqual(coWarn.getAttribute("role"), "status");
+  assert.strictEqual(coWarn.getAttribute("aria-label"), "Storage note");
+  assert.strictEqual(coWarn.children.length, 1);
+  assert.strictEqual(coWarn.children[0].className, "nui-callout-body");
+
+  const coErr = NUI.createCallout("Failed", "Permission denied", { tone: "err" });
+  assert.strictEqual(coErr.className, "nui-callout nui-callout-err");
+  assert.strictEqual(coErr.getAttribute("role"), "alert");
+
+  const coOk = NUI.createCallout("Synced", "", { tone: "ok" });
+  assert.strictEqual(coOk.className, "nui-callout nui-callout-ok");
+  assert.strictEqual(coOk.getAttribute("role"), "note");
+  assert.strictEqual(coOk.children.length, 1);
+  assert.strictEqual(coOk.children[0].className, "nui-callout-title");
+
+  const coFallback = NUI.createCallout("Note", "Fallback check", { tone: "bogus" });
+  assert.strictEqual(coFallback.className, "nui-callout nui-callout-neutral");
+  assert.strictEqual(coFallback.getAttribute("role"), "note");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

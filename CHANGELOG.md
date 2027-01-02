@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Callout (`Callout`) Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-callout`, `.nui-callout-ok`/`.nui-callout-warn`/`.nui-callout-err`/`.nui-callout-neutral`, `.nui-callout-title`, and `.nui-callout-body` styles with a 3px left accent border.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-callout*` CSS rules and `nui::gtk3::make_callout(title, body, tone)`.
+  - `include/nui_win32.hpp`: Added pure-GDI `nui::win32::draw_callout()` reusing `resolve_tone_colors()` with a 3px left accent bar.
+  - `web/components.js` & `web/react/`: Added `NUI.createCallout()` and `NuiCallout` with tone normalization, `role="note"` (`"status"`/`"alert"` for `"warn"`/`"err"`), optional title/body, and XSS-safe `textContent`.
+  - `tests/`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity, tone fallback, XSS, and accessibility checks.
+
 - **Cross-Platform Event Timeline (`Timeline`) Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-timeline`, `.nui-timeline-item`, `.nui-timeline-dot`, `.nui-timeline-dot-ok`/`.nui-timeline-dot-warn`/`.nui-timeline-dot-err`/`.nui-timeline-dot-neutral`, `.nui-timeline-body`, `.nui-timeline-title`, `.nui-timeline-meta`, and `.nui-timeline-desc` styles with vertical connector lines.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-timeline*` CSS rules, `struct TimelineItem`, and `nui::gtk3::make_timeline()`.

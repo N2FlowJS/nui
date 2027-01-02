@@ -1613,3 +1613,31 @@ export function NuiTimeline({
     </div>
   );
 }
+
+export function NuiCallout({
+  title,
+  body,
+  children,
+  tone = "neutral",
+  ariaLabel,
+  className = "",
+}: {
+  title?: React.ReactNode;
+  body?: React.ReactNode;
+  children?: React.ReactNode;
+  tone?: NuiTone;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const safeTone: NuiTone =
+    tone === "ok" || tone === "warn" || tone === "err" ? tone : "neutral";
+  const role = safeTone === "err" ? "alert" : safeTone === "warn" ? "status" : "note";
+  const cls = ["nui-callout", `nui-callout-${safeTone}`, className].filter(Boolean).join(" ");
+  const content = body ?? children;
+  return (
+    <div className={cls} role={role} aria-label={ariaLabel}>
+      {title != null && title !== "" && <div className="nui-callout-title">{title}</div>}
+      {content != null && content !== "" && <div className="nui-callout-body">{content}</div>}
+    </div>
+  );
+}

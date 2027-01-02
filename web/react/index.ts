@@ -53,6 +53,7 @@ export {
   NuiAvatar,
   type NuiTimelineItem,
   NuiTimeline,
+  NuiCallout,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

@@ -552,6 +552,22 @@ int main() {
   CHECK(win_comp.find("struct TimelineItem") != std::string::npos);
   CHECK(win_comp.find("draw_timeline") != std::string::npos);
   CHECK(web_js.find("createTimeline") != std::string::npos);
+  CHECK(css.find(".nui-callout") != std::string::npos);
+  CHECK(css.find(".nui-callout-ok") != std::string::npos);
+  CHECK(css.find(".nui-callout-warn") != std::string::npos);
+  CHECK(css.find(".nui-callout-err") != std::string::npos);
+  CHECK(css.find(".nui-callout-neutral") != std::string::npos);
+  CHECK(css.find(".nui-callout-title") != std::string::npos);
+  CHECK(css.find(".nui-callout-body") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-callout-ok") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-callout-warn") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-callout-err") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-callout-neutral") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-callout-title") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-callout-body") != std::string::npos);
+  CHECK(gtk_comp.find("make_callout") != std::string::npos);
+  CHECK(win_comp.find("draw_callout") != std::string::npos);
+  CHECK(web_js.find("createCallout") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

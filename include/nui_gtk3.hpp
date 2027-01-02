@@ -205,6 +205,16 @@ inline const char *studio_css_stylesheet() {
       ".nui-timeline-title { color: #0f172a; font-size: 13px; font-weight: 600; }"
       ".nui-timeline-meta { color: #64748b; font-size: 11px; }"
       ".nui-timeline-desc { color: #475569; font-size: 12px; }"
+      ".nui-callout { border: 1px solid #cbd5e1; border-left: 3px solid #0b3c78; border-radius: 6px; padding: 10px 12px; background: #f8fafc; }"
+      ".nui-callout-ok { background: #ecfdf5; border-color: #6ee7b7; border-left-color: #047857; }"
+      ".nui-callout-warn { background: #fffbeb; border-color: #fcd34d; border-left-color: #92400e; }"
+      ".nui-callout-err { background: #fef2f2; border-color: #fca5a5; border-left-color: #b91c1c; }"
+      ".nui-callout-neutral { background: #f8fafc; border-color: #cbd5e1; border-left-color: #0b3c78; }"
+      ".nui-callout-title { color: #1e293b; font-size: 12.5px; font-weight: 700; }"
+      ".nui-callout-ok .nui-callout-title { color: #047857; }"
+      ".nui-callout-warn .nui-callout-title { color: #92400e; }"
+      ".nui-callout-err .nui-callout-title { color: #b91c1c; }"
+      ".nui-callout-body { color: #1e293b; font-size: 12px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -339,7 +349,17 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-timeline-dot-neutral { background: #0f172a; border-color: #334155; }"
       "window.nui-dark .nui-timeline-title { color: #e2e8f0; }"
       "window.nui-dark .nui-timeline-meta { color: #94a3b8; }"
-      "window.nui-dark .nui-timeline-desc { color: #94a3b8; }";
+      "window.nui-dark .nui-timeline-desc { color: #94a3b8; }"
+      "window.nui-dark .nui-callout { border-color: #334155; border-left-color: #0369a1; background: #0f172a; }"
+      "window.nui-dark .nui-callout-ok { background: #064e3b; border-color: #059669; border-left-color: #6ee7b7; }"
+      "window.nui-dark .nui-callout-warn { background: #451a03; border-color: #d97706; border-left-color: #fcd34d; }"
+      "window.nui-dark .nui-callout-err { background: #450a0a; border-color: #dc2626; border-left-color: #fca5a5; }"
+      "window.nui-dark .nui-callout-neutral { background: #0f172a; border-color: #334155; border-left-color: #0369a1; }"
+      "window.nui-dark .nui-callout-title { color: #e2e8f0; }"
+      "window.nui-dark .nui-callout-ok .nui-callout-title { color: #6ee7b7; }"
+      "window.nui-dark .nui-callout-warn .nui-callout-title { color: #fcd34d; }"
+      "window.nui-dark .nui-callout-err .nui-callout-title { color: #fca5a5; }"
+      "window.nui-dark .nui-callout-body { color: #e2e8f0; }";
   return CSS;
 }
 
@@ -1536,6 +1556,34 @@ inline GtkWidget *make_timeline(
     gtk_box_pack_start(GTK_BOX(list), row, FALSE, FALSE, 0);
   }
   return list;
+}
+
+inline GtkWidget *make_callout(
+    const char *title,
+    const char *body,
+    nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(box);
+  gtk_style_context_add_class(ctx, "nui-callout");
+  const std::string tcls = std::string("nui-callout-") + tone_suffix(tone);
+  gtk_style_context_add_class(ctx, tcls.c_str());
+
+  if (title && title[0] != '\0') {
+    GtkWidget *tlbl = gtk_label_new(title);
+    gtk_widget_set_halign(tlbl, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(tlbl), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(tlbl), "nui-callout-title");
+    gtk_box_pack_start(GTK_BOX(box), tlbl, FALSE, FALSE, 0);
+  }
+
+  if (body && body[0] != '\0') {
+    GtkWidget *blbl = gtk_label_new(body);
+    gtk_widget_set_halign(blbl, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(blbl), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(blbl), "nui-callout-body");
+    gtk_box_pack_start(GTK_BOX(box), blbl, FALSE, FALSE, 0);
+  }
+  return box;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

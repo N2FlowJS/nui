@@ -1891,6 +1891,72 @@ inline void draw_timeline(
   if (old_font) SelectObject(hdc, old_font);
 }
 
+inline void draw_callout(
+    HDC hdc,
+    const RECT &rc,
+    const wchar_t *title,
+    const wchar_t *body,
+    const Win32Theme &theme,
+    nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  const Palette &p = theme.palette;
+  COLORREF bg = p.surface_muted;
+  COLORREF bd = p.border_strong;
+  COLORREF tx = p.text_muted;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
+  const bool is_neutral = (tone != NUI_TONE_OK && tone != NUI_TONE_WARN && tone != NUI_TONE_ERR);
+  const COLORREF accent = is_neutral ? p.primary : tx;
+  const COLORREF title_tx = is_neutral ? p.text : tx;
+
+  HBRUSH br_fill = CreateSolidBrush(bg);
+  HBRUSH br_bd = CreateSolidBrush(bd);
+  HBRUSH br_bar = CreateSolidBrush(accent);
+  FillRect(hdc, &rc, br_fill);
+  FrameRect(hdc, &rc, br_bd);
+  const int bar_r = (rc.left + 3 < rc.right) ? (rc.left + 3) : rc.right;
+  RECT bar = {rc.left, rc.top, bar_r, rc.bottom};
+  FillRect(hdc, &bar, br_bar);
+  DeleteObject(br_bar);
+  DeleteObject(br_bd);
+  DeleteObject(br_fill);
+
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_bold ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_bold)) : nullptr;
+  const COLORREF old_tx = SetTextColor(hdc, title_tx);
+
+  const int text_left = rc.left + 12;
+  const int text_right = rc.right - 10;
+  if (text_left < text_right) {
+    int y = rc.top + 8;
+    const bool has_title = (title && title[0] != L'\0');
+    const bool has_body = (body && body[0] != L'\0');
+
+    if (has_title && y < rc.bottom - 4) {
+      if (theme.font_bold) {
+        SelectObject(hdc, theme.font_bold);
+      } else if (theme.font_ui) {
+        SelectObject(hdc, theme.font_ui);
+      }
+      SetTextColor(hdc, title_tx);
+      const int title_bot = (y + 18 < rc.bottom - 4) ? (y + 18) : (rc.bottom - 4);
+      RECT t_rc = {text_left, y, text_right, title_bot};
+      DrawTextW(hdc, title, -1, &t_rc,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+      y = title_bot + 3;
+    }
+
+    if (has_body && y < rc.bottom - 4) {
+      if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+      SetTextColor(hdc, p.text);
+      RECT b_rc = {text_left, y, text_right, rc.bottom - 8};
+      DrawTextW(hdc, body, -1, &b_rc, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
+    }
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
