@@ -1793,6 +1793,104 @@ inline void draw_avatar(HDC hdc, const RECT &rc, const wchar_t *label,
   SetTextColor(hdc, old_tx);
 }
 
+struct TimelineItem {
+  const wchar_t *title = nullptr;
+  const wchar_t *desc = nullptr;
+  const wchar_t *meta = nullptr;
+  nui_tone_t tone = NUI_TONE_NEUTRAL;
+};
+
+inline void draw_timeline(
+    HDC hdc,
+    const RECT &rc,
+    const TimelineItem *items,
+    size_t count,
+    const Win32Theme &theme) {
+  if (!hdc || !items || count == 0U || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  const int dot_d = 10;
+  const int dot_x = rc.left;
+  const int dot_cx = dot_x + dot_d / 2;
+  const int text_x = dot_x + dot_d + 12;
+  if (text_x >= rc.right) return;
+
+  const int old_bk = SetBkMode(hdc, TRANSPARENT);
+  HFONT old_font = theme.font_ui ? reinterpret_cast<HFONT>(SelectObject(hdc, theme.font_ui)) : nullptr;
+  COLORREF old_tx = SetTextColor(hdc, p.text);
+
+  int y = rc.top;
+  for (size_t i = 0U; i < count && y < rc.bottom; ++i) {
+    const TimelineItem &it = items[i];
+    const bool has_meta = (it.meta && it.meta[0] != L'\0');
+    const bool has_desc = (it.desc && it.desc[0] != L'\0');
+    const int row_h = 20 + (has_meta ? 16 : 0) + (has_desc ? 18 : 0);
+    const int dot_y = y + 4;
+
+    if (i + 1U < count) {
+      const int next_dot_y = y + row_h + 10 + 4;
+      RECT line_rc = {dot_cx - 1, dot_y + dot_d, dot_cx + 1, next_dot_y};
+      if (line_rc.bottom > rc.bottom) line_rc.bottom = rc.bottom;
+      if (line_rc.bottom > line_rc.top) {
+        HBRUSH lbr = CreateSolidBrush(p.border);
+        FillRect(hdc, &line_rc, lbr);
+        DeleteObject(lbr);
+      }
+    }
+
+    COLORREF bg = p.surface_muted, bd = p.border_strong, tx = p.text_muted;
+    resolve_tone_colors(p, it.tone, &bg, &bd, &tx);
+
+    HBRUSH br = CreateSolidBrush(bg);
+    HPEN pen = CreatePen(PS_SOLID, 2, bd);
+    HGDIOBJ obr = SelectObject(hdc, br);
+    HGDIOBJ open = SelectObject(hdc, pen);
+    Ellipse(hdc, dot_x, dot_y, dot_x + dot_d, dot_y + dot_d);
+    SelectObject(hdc, obr);
+    SelectObject(hdc, open);
+    DeleteObject(br);
+    DeleteObject(pen);
+
+    int ty = y;
+    const wchar_t *title = it.title ? it.title : L"";
+    if (theme.font_bold) {
+      SelectObject(hdc, theme.font_bold);
+    } else if (theme.font_ui) {
+      SelectObject(hdc, theme.font_ui);
+    }
+    SetTextColor(hdc, p.text);
+    RECT trc = {text_x, ty, rc.right, ty + 18};
+    if (trc.bottom > rc.bottom) trc.bottom = rc.bottom;
+    DrawTextW(hdc, title, -1, &trc,
+              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    ty += 20;
+
+    if (has_meta && ty < rc.bottom) {
+      if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+      SetTextColor(hdc, p.text_muted);
+      RECT mrc = {text_x, ty, rc.right, ty + 14};
+      if (mrc.bottom > rc.bottom) mrc.bottom = rc.bottom;
+      DrawTextW(hdc, it.meta, -1, &mrc,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+      ty += 16;
+    }
+
+    if (has_desc && ty < rc.bottom) {
+      if (theme.font_ui) SelectObject(hdc, theme.font_ui);
+      SetTextColor(hdc, p.text_muted);
+      RECT drc = {text_x, ty, rc.right, ty + 16};
+      if (drc.bottom > rc.bottom) drc.bottom = rc.bottom;
+      DrawTextW(hdc, it.desc, -1, &drc,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    }
+
+    y += row_h + 10;
+  }
+
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+  if (old_font) SelectObject(hdc, old_font);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

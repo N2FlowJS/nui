@@ -195,6 +195,16 @@ inline const char *studio_css_stylesheet() {
       ".nui-avatar-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }"
       ".nui-avatar-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }"
       ".nui-avatar-neutral { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }"
+      ".nui-timeline { padding: 0; margin: 0; }"
+      ".nui-timeline-item { padding: 4px 0; }"
+      ".nui-timeline-dot { border-radius: 999px; border: 2px solid #cbd5e1; background: #f1f5f9; }"
+      ".nui-timeline-dot-ok { background: #ecfdf5; border-color: #6ee7b7; }"
+      ".nui-timeline-dot-warn { background: #fffbeb; border-color: #fcd34d; }"
+      ".nui-timeline-dot-err { background: #fef2f2; border-color: #fca5a5; }"
+      ".nui-timeline-dot-neutral { background: #f1f5f9; border-color: #cbd5e1; }"
+      ".nui-timeline-title { color: #0f172a; font-size: 13px; font-weight: 600; }"
+      ".nui-timeline-meta { color: #64748b; font-size: 11px; }"
+      ".nui-timeline-desc { color: #475569; font-size: 12px; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -321,7 +331,15 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-avatar-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
       "window.nui-dark .nui-avatar-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
       "window.nui-dark .nui-avatar-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
-      "window.nui-dark .nui-avatar-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }";
+      "window.nui-dark .nui-avatar-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-timeline-dot { background: #0f172a; border-color: #334155; }"
+      "window.nui-dark .nui-timeline-dot-ok { background: #064e3b; border-color: #059669; }"
+      "window.nui-dark .nui-timeline-dot-warn { background: #451a03; border-color: #d97706; }"
+      "window.nui-dark .nui-timeline-dot-err { background: #450a0a; border-color: #dc2626; }"
+      "window.nui-dark .nui-timeline-dot-neutral { background: #0f172a; border-color: #334155; }"
+      "window.nui-dark .nui-timeline-title { color: #e2e8f0; }"
+      "window.nui-dark .nui-timeline-meta { color: #94a3b8; }"
+      "window.nui-dark .nui-timeline-desc { color: #94a3b8; }";
   return CSS;
 }
 
@@ -1457,6 +1475,67 @@ inline GtkWidget *make_avatar(
     gtk_widget_set_tooltip_text(lbl, label);
   }
   return lbl;
+}
+
+struct TimelineItem {
+  const char *title = nullptr;
+  const char *desc = nullptr;
+  const char *meta = nullptr;
+  nui_tone_t tone = NUI_TONE_NEUTRAL;
+};
+
+inline GtkWidget *make_timeline(
+    const TimelineItem *items,
+    size_t count) {
+  GtkWidget *list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+  gtk_style_context_add_class(gtk_widget_get_style_context(list), "nui-timeline");
+  if (!items || count == 0U) {
+    return list;
+  }
+
+  for (size_t i = 0U; i < count; ++i) {
+    const TimelineItem &it = items[i];
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_style_context_add_class(gtk_widget_get_style_context(row), "nui-timeline-item");
+
+    GtkWidget *dot = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_size_request(dot, 10, 10);
+    gtk_widget_set_valign(dot, GTK_ALIGN_START);
+    gtk_widget_set_margin_top(dot, 4);
+    GtkStyleContext *dctx = gtk_widget_get_style_context(dot);
+    gtk_style_context_add_class(dctx, "nui-timeline-dot");
+    const std::string tcls = std::string("nui-timeline-dot-") + tone_suffix(it.tone);
+    gtk_style_context_add_class(dctx, tcls.c_str());
+    gtk_box_pack_start(GTK_BOX(row), dot, FALSE, FALSE, 0);
+
+    GtkWidget *body = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_style_context_add_class(gtk_widget_get_style_context(body), "nui-timeline-body");
+
+    GtkWidget *tlbl = gtk_label_new((it.title && it.title[0] != '\0') ? it.title : "");
+    gtk_widget_set_halign(tlbl, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(tlbl), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(tlbl), "nui-timeline-title");
+    gtk_box_pack_start(GTK_BOX(body), tlbl, FALSE, FALSE, 0);
+
+    if (it.meta && it.meta[0] != '\0') {
+      GtkWidget *mlbl = gtk_label_new(it.meta);
+      gtk_widget_set_halign(mlbl, GTK_ALIGN_START);
+      gtk_style_context_add_class(gtk_widget_get_style_context(mlbl), "nui-timeline-meta");
+      gtk_box_pack_start(GTK_BOX(body), mlbl, FALSE, FALSE, 0);
+    }
+
+    if (it.desc && it.desc[0] != '\0') {
+      GtkWidget *dlbl = gtk_label_new(it.desc);
+      gtk_widget_set_halign(dlbl, GTK_ALIGN_START);
+      gtk_label_set_line_wrap(GTK_LABEL(dlbl), TRUE);
+      gtk_style_context_add_class(gtk_widget_get_style_context(dlbl), "nui-timeline-desc");
+      gtk_box_pack_start(GTK_BOX(body), dlbl, FALSE, FALSE, 0);
+    }
+
+    gtk_box_pack_start(GTK_BOX(row), body, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(list), row, FALSE, FALSE, 0);
+  }
+  return list;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

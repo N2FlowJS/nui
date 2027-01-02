@@ -1002,6 +1002,39 @@ const src = fs.readFileSync(srcPath, "utf8");
   assert.strictEqual(avFallback.className, "nui-avatar nui-avatar-md nui-avatar-neutral");
   assert.strictEqual(avFallback.getAttribute("aria-label"), "Avatar");
   assert.strictEqual(avFallback.children[0].textContent, "?");
+
+  /* Timeline primitive + semantic dots + optional meta/desc + a11y + XSS guard */
+  const tl = NUI.createTimeline(
+    [
+      { title: "Build passed", tone: "ok", meta: "10:01", desc: "All checks green" },
+      { title: "Latency warning", tone: "warn", meta: "10:05" },
+      { title: "<script>alert(1)</script>", tone: "bad", desc: "escaped" },
+    ],
+    { ariaLabel: "Deploy events" }
+  );
+  assert.strictEqual(tl.className, "nui-timeline");
+  assert.strictEqual(tl.getAttribute("role"), "list");
+  assert.strictEqual(tl.getAttribute("aria-label"), "Deploy events");
+  assert.strictEqual(tl.children.length, 3);
+  assert.strictEqual(tl.children[0].className, "nui-timeline-item");
+  assert.strictEqual(tl.children[0].getAttribute("role"), "listitem");
+  assert.strictEqual(tl.children[0].children[0].className, "nui-timeline-dot nui-timeline-dot-ok");
+  assert.strictEqual(tl.children[0].children[0].getAttribute("aria-hidden"), "true");
+  assert.strictEqual(tl.children[0].children[1].className, "nui-timeline-body");
+  assert.strictEqual(tl.children[0].children[1].children.length, 3);
+  assert.strictEqual(tl.children[0].children[1].children[0].textContent, "Build passed");
+  assert.strictEqual(tl.children[0].children[1].children[1].textContent, "10:01");
+  assert.strictEqual(tl.children[0].children[1].children[2].textContent, "All checks green");
+  assert.strictEqual(tl.children[1].children[0].className, "nui-timeline-dot nui-timeline-dot-warn");
+  assert.strictEqual(tl.children[1].children[1].children.length, 2);
+  assert.strictEqual(tl.children[2].children[0].className, "nui-timeline-dot nui-timeline-dot-neutral");
+  assert.strictEqual(tl.children[2].children[1].children[0].textContent, "<script>alert(1)</script>");
+  assert.strictEqual(tl.children[2].children[1].children[1].className, "nui-timeline-desc");
+
+  const tlEmpty = NUI.createTimeline(null);
+  assert.strictEqual(tlEmpty.getAttribute("role"), "list");
+  assert.strictEqual(tlEmpty.getAttribute("aria-label"), "Timeline");
+  assert.strictEqual(tlEmpty.children.length, 0);
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

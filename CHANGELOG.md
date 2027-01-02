@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Event Timeline (`Timeline`) Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-timeline`, `.nui-timeline-item`, `.nui-timeline-dot`, `.nui-timeline-dot-ok`/`.nui-timeline-dot-warn`/`.nui-timeline-dot-err`/`.nui-timeline-dot-neutral`, `.nui-timeline-body`, `.nui-timeline-title`, `.nui-timeline-meta`, and `.nui-timeline-desc` styles with vertical connector lines.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-timeline*` CSS rules, `struct TimelineItem`, and `nui::gtk3::make_timeline()`.
+  - `include/nui_win32.hpp`: Added `struct TimelineItem` and pure-GDI `nui::win32::draw_timeline()` reusing `resolve_tone_colors()`.
+  - `web/components.js` & `web/react/`: Added `NUI.createTimeline()` and `NuiTimeline` (`NuiTimelineItem`) with `role="list"` / `role="listitem"`, `aria-hidden` status dots, optional `meta`/`desc`, and XSS-safe `textContent`.
+  - `tests/`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity and accessibility checks.
+
 - **Cross-Platform Initials Avatar (`Avatar`) Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-avatar`, `.nui-avatar-sm`/`.nui-avatar-md`/`.nui-avatar-lg`, `.nui-avatar-ok`/`.nui-avatar-warn`/`.nui-avatar-err`/`.nui-avatar-neutral`, and `.nui-avatar-initials` circular badge styles.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-avatar*` CSS rules, `avatar_initials_from_label()`, and `nui::gtk3::make_avatar()`.

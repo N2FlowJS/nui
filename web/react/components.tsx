@@ -1565,3 +1565,51 @@ export function NuiAvatar({
     </span>
   );
 }
+
+export interface NuiTimelineItem {
+  id?: string;
+  title: string;
+  desc?: string;
+  meta?: string;
+  tone?: NuiTone;
+}
+
+export function NuiTimeline({
+  items,
+  ariaLabel = "Timeline",
+  className = "",
+}: {
+  items: NuiTimelineItem[];
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const safeItems = Array.isArray(items) ? items : [];
+  const cls = ["nui-timeline", className].filter(Boolean).join(" ");
+  return (
+    <div className={cls} role="list" aria-label={ariaLabel}>
+      {safeItems.map((it, idx) => {
+        const safeTone: NuiTone =
+          it.tone === "ok" || it.tone === "warn" || it.tone === "err"
+            ? it.tone
+            : "neutral";
+        return (
+          <div
+            key={it.id ?? `${it.title}-${idx}`}
+            className="nui-timeline-item"
+            role="listitem"
+          >
+            <span
+              className={`nui-timeline-dot nui-timeline-dot-${safeTone}`}
+              aria-hidden="true"
+            />
+            <div className="nui-timeline-body">
+              <div className="nui-timeline-title">{it.title}</div>
+              {it.meta ? <div className="nui-timeline-meta">{it.meta}</div> : null}
+              {it.desc ? <div className="nui-timeline-desc">{it.desc}</div> : null}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

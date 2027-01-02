@@ -62,6 +62,8 @@ const expectedExports = [
   "NuiTag",
   "NuiAvatarSize",
   "NuiAvatar",
+  "NuiTimelineItem",
+  "NuiTimeline",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -329,6 +331,17 @@ const requiredClasses = [
   ".nui-avatar-err",
   ".nui-avatar-neutral",
   ".nui-avatar-initials",
+  ".nui-timeline",
+  ".nui-timeline-item",
+  ".nui-timeline-dot",
+  ".nui-timeline-dot-ok",
+  ".nui-timeline-dot-warn",
+  ".nui-timeline-dot-err",
+  ".nui-timeline-dot-neutral",
+  ".nui-timeline-body",
+  ".nui-timeline-title",
+  ".nui-timeline-meta",
+  ".nui-timeline-desc",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -410,6 +423,13 @@ assert.ok(
     compTsx.includes("nui-avatar-initials") &&
     compTsx.includes('role="img"'),
   "NuiAvatar needs size normalization, initials span, and role='img'"
+);
+assert.ok(
+  compTsx.includes("nui-timeline-item") &&
+    compTsx.includes('role="list"') &&
+    compTsx.includes('role="listitem"') &&
+    compTsx.includes("nui-timeline-dot-"),
+  "NuiTimeline needs list/listitem roles and semantic dot classes"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");

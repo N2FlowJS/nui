@@ -1484,6 +1484,54 @@
     return el;
   }
 
+  function createTimeline(items, opts) {
+    var o = opts || {};
+    var list = document.createElement("div");
+    list.className = "nui-timeline";
+    list.setAttribute("role", "list");
+    list.setAttribute("aria-label", o.ariaLabel ? String(o.ariaLabel) : "Timeline");
+
+    var arr = Array.isArray(items) ? items : [];
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i] || {};
+      var tone = normalizeTone(it.tone);
+      var row = document.createElement("div");
+      row.className = "nui-timeline-item";
+      row.setAttribute("role", "listitem");
+
+      var dot = document.createElement("span");
+      dot.className = "nui-timeline-dot nui-timeline-dot-" + tone;
+      dot.setAttribute("aria-hidden", "true");
+      row.appendChild(dot);
+
+      var body = document.createElement("div");
+      body.className = "nui-timeline-body";
+
+      var title = document.createElement("div");
+      title.className = "nui-timeline-title";
+      title.textContent = it.title == null ? "" : String(it.title);
+      body.appendChild(title);
+
+      if (it.meta != null && String(it.meta) !== "") {
+        var meta = document.createElement("div");
+        meta.className = "nui-timeline-meta";
+        meta.textContent = String(it.meta);
+        body.appendChild(meta);
+      }
+
+      if (it.desc != null && String(it.desc) !== "") {
+        var desc = document.createElement("div");
+        desc.className = "nui-timeline-desc";
+        desc.textContent = String(it.desc);
+        body.appendChild(desc);
+      }
+
+      row.appendChild(body);
+      list.appendChild(row);
+    }
+    return list;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1493,6 +1541,7 @@
     createBadgeTone: createBadgeTone,
     createTag: createTag,
     createAvatar: createAvatar,
+    createTimeline: createTimeline,
     createButton: createButton,
     createCopyButton: createCopyButton,
     createChip: createChip,

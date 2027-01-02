@@ -51,6 +51,8 @@ export {
   NuiTag,
   type NuiAvatarSize,
   NuiAvatar,
+  type NuiTimelineItem,
+  NuiTimeline,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

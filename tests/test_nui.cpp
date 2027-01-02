@@ -534,6 +534,24 @@ int main() {
   CHECK(gtk_comp.find("make_avatar") != std::string::npos);
   CHECK(win_comp.find("draw_avatar") != std::string::npos);
   CHECK(web_js.find("createAvatar") != std::string::npos);
+  CHECK(css.find(".nui-timeline") != std::string::npos);
+  CHECK(css.find(".nui-timeline-item") != std::string::npos);
+  CHECK(css.find(".nui-timeline-dot") != std::string::npos);
+  CHECK(css.find(".nui-timeline-dot-ok") != std::string::npos);
+  CHECK(css.find(".nui-timeline-dot-warn") != std::string::npos);
+  CHECK(css.find(".nui-timeline-dot-err") != std::string::npos);
+  CHECK(css.find(".nui-timeline-dot-neutral") != std::string::npos);
+  CHECK(css.find(".nui-timeline-body") != std::string::npos);
+  CHECK(css.find(".nui-timeline-title") != std::string::npos);
+  CHECK(css.find(".nui-timeline-meta") != std::string::npos);
+  CHECK(css.find(".nui-timeline-desc") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-timeline-dot-ok") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-timeline-title") != std::string::npos);
+  CHECK(gtk_comp.find("struct TimelineItem") != std::string::npos);
+  CHECK(gtk_comp.find("make_timeline") != std::string::npos);
+  CHECK(win_comp.find("struct TimelineItem") != std::string::npos);
+  CHECK(win_comp.find("draw_timeline") != std::string::npos);
+  CHECK(web_js.find("createTimeline") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 
