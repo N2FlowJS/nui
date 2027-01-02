@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Cross-Platform Initials Avatar (`Avatar`) Primitives**:
+  - `css/nui.css`: Added Light/Dark `.nui-avatar`, `.nui-avatar-sm`/`.nui-avatar-md`/`.nui-avatar-lg`, `.nui-avatar-ok`/`.nui-avatar-warn`/`.nui-avatar-err`/`.nui-avatar-neutral`, and `.nui-avatar-initials` circular badge styles.
+  - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-avatar*` CSS rules, `avatar_initials_from_label()`, and `nui::gtk3::make_avatar()`.
+  - `include/nui_win32.hpp`: Added pure-GDI `nui::win32::draw_avatar()` reusing `resolve_tone_colors()` to paint centered circular initials.
+  - `web/components.js` & `web/react/`: Added `NUI.createAvatar()` and `NuiAvatar` (`NuiAvatarSize`) with `role="img"`, size/tone normalization, uppercase 1–2 char initials fallback (`"?"`), and XSS-safe `textContent`.
+  - `tests/`: Added Light/Dark CSS, GTK3, Win32, Vanilla DOM (`nui_web_components`), and React (`nui_react_components`) parity and accessibility checks.
+
 - **Cross-Platform Removable Semantic Tag (`Tag`) Primitives**:
   - `css/nui.css`: Added Light/Dark `.nui-tag`, `.nui-tag-ok`/`.nui-tag-warn`/`.nui-tag-err`/`.nui-tag-neutral`, `.nui-tag-label`, and `.nui-tag-remove` pill styles with hover, `:focus-visible`, and mobile touch targets.
   - `include/nui_gtk3.hpp`: Added Light/Dark `.nui-tag*` CSS rules and `nui::gtk3::make_tag()` returning an optional remove button handle (`out_remove_btn`).

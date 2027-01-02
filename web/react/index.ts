@@ -49,6 +49,8 @@ export {
   type NuiCopyButtonSize,
   NuiCopyButton,
   NuiTag,
+  type NuiAvatarSize,
+  NuiAvatar,
   NuiCodeBlock,
   type NuiTableColumn,
   NuiTable,

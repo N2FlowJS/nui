@@ -520,6 +520,20 @@ int main() {
   CHECK(gtk_comp.find("make_tag") != std::string::npos);
   CHECK(win_comp.find("draw_tag") != std::string::npos);
   CHECK(web_js.find("createTag") != std::string::npos);
+  CHECK(css.find(".nui-avatar") != std::string::npos);
+  CHECK(css.find(".nui-avatar-sm") != std::string::npos);
+  CHECK(css.find(".nui-avatar-md") != std::string::npos);
+  CHECK(css.find(".nui-avatar-lg") != std::string::npos);
+  CHECK(css.find(".nui-avatar-ok") != std::string::npos);
+  CHECK(css.find(".nui-avatar-warn") != std::string::npos);
+  CHECK(css.find(".nui-avatar-err") != std::string::npos);
+  CHECK(css.find(".nui-avatar-neutral") != std::string::npos);
+  CHECK(css.find(".nui-avatar-initials") != std::string::npos);
+  CHECK(gtk_comp.find(".nui-avatar-ok") != std::string::npos);
+  CHECK(gtk_comp.find("window.nui-dark .nui-avatar-warn") != std::string::npos);
+  CHECK(gtk_comp.find("make_avatar") != std::string::npos);
+  CHECK(win_comp.find("draw_avatar") != std::string::npos);
+  CHECK(web_js.find("createAvatar") != std::string::npos);
   CHECK(css.find("@media (max-width: 640px)") != std::string::npos);
   CHECK(css.find("min-height: 40px;") != std::string::npos);
 

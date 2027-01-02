@@ -190,6 +190,11 @@ inline const char *studio_css_stylesheet() {
       ".nui-tag-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }"
       ".nui-tag-neutral { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }"
       "button.nui-tag-remove { padding: 0 3px; min-width: 16px; min-height: 16px; border: none; background: transparent; color: inherit; }"
+      ".nui-avatar { border-radius: 999px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; font-size: 12px; font-weight: 700; }"
+      ".nui-avatar-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }"
+      ".nui-avatar-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }"
+      ".nui-avatar-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }"
+      ".nui-avatar-neutral { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }"
       "window.nui-dark .nui-header { background: #111827; border-bottom-color: #1e293b; }"
       "window.nui-dark .nui-title { color: #7dd3fc; }"
       "window.nui-dark .nui-subtitle { color: #94a3b8; }"
@@ -311,7 +316,12 @@ inline const char *studio_css_stylesheet() {
       "window.nui-dark .nui-tag-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
       "window.nui-dark .nui-tag-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
       "window.nui-dark .nui-tag-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
-      "window.nui-dark .nui-tag-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }";
+      "window.nui-dark .nui-tag-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }"
+      "window.nui-dark .nui-avatar { background: #1e293b; border-color: #334155; color: #e2e8f0; }"
+      "window.nui-dark .nui-avatar-ok { background: #064e3b; border-color: #059669; color: #6ee7b7; }"
+      "window.nui-dark .nui-avatar-warn { background: #451a03; border-color: #d97706; color: #fcd34d; }"
+      "window.nui-dark .nui-avatar-err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }"
+      "window.nui-dark .nui-avatar-neutral { background: #0f172a; border-color: #334155; color: #94a3b8; }";
   return CSS;
 }
 
@@ -1407,6 +1417,46 @@ inline GtkWidget *make_tag(
     *out_remove_btn = nullptr;
   }
   return box;
+}
+
+inline std::string avatar_initials_from_label(const char *label) {
+  if (!label) return "?";
+  std::string out;
+  bool take_next = true;
+  for (const unsigned char *p = reinterpret_cast<const unsigned char *>(label); *p != '\0'; ++p) {
+    if (*p == ' ' || *p == '\t' || *p == '-' || *p == '_') {
+      take_next = true;
+      continue;
+    }
+    if (take_next && out.size() < 2U) {
+      char c = static_cast<char>(*p);
+      if (c >= 'a' && c <= 'z') c = static_cast<char>(c - ('a' - 'A'));
+      out.push_back(c);
+      take_next = false;
+    }
+  }
+  if (out.empty()) return "?";
+  return out;
+}
+
+inline GtkWidget *make_avatar(
+    const char *label,
+    nui_tone_t tone = NUI_TONE_NEUTRAL,
+    int size_px = 32) {
+  const int sz = (size_px >= 16) ? size_px : 32;
+  const std::string initials = avatar_initials_from_label(label);
+  GtkWidget *lbl = gtk_label_new(initials.c_str());
+  gtk_widget_set_size_request(lbl, sz, sz);
+  gtk_widget_set_halign(lbl, GTK_ALIGN_CENTER);
+  gtk_widget_set_valign(lbl, GTK_ALIGN_CENTER);
+  GtkStyleContext *ctx = gtk_widget_get_style_context(lbl);
+  gtk_style_context_add_class(ctx, "nui-avatar");
+  const std::string tcls = std::string("nui-avatar-") + tone_suffix(tone);
+  gtk_style_context_add_class(ctx, tcls.c_str());
+  if (label && label[0] != '\0') {
+    gtk_widget_set_tooltip_text(lbl, label);
+  }
+  return lbl;
 }
 
 inline void set_dark_mode(GtkWidget *window, bool dark) {

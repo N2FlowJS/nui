@@ -1453,6 +1453,37 @@
     return tag;
   }
 
+  function avatarInitials(label) {
+    var s = label == null ? "" : String(label).trim();
+    if (!s) return "?";
+    var parts = s.split(/[\s\-_]+/).filter(Boolean);
+    var out = "";
+    for (var i = 0; i < parts.length && out.length < 2; i++) {
+      out += parts[i].charAt(0).toUpperCase();
+    }
+    return out || "?";
+  }
+
+  function normalizeAvatarSize(size) {
+    return size === "sm" || size === "lg" ? size : "md";
+  }
+
+  function createAvatar(label, opts) {
+    var o = opts || {};
+    var tone = normalizeTone(o.tone);
+    var size = normalizeAvatarSize(o.size);
+    var text = label == null ? "" : String(label);
+    var el = document.createElement("span");
+    el.className = "nui-avatar nui-avatar-" + size + " nui-avatar-" + tone;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", o.ariaLabel ? String(o.ariaLabel) : (text || "Avatar"));
+    var span = document.createElement("span");
+    span.className = "nui-avatar-initials";
+    span.textContent = avatarInitials(text);
+    el.appendChild(span);
+    return el;
+  }
+
   global.NUI = {
     initTheme: initTheme,
     setTheme: applyTheme,
@@ -1461,6 +1492,7 @@
     createBadge: createBadge,
     createBadgeTone: createBadgeTone,
     createTag: createTag,
+    createAvatar: createAvatar,
     createButton: createButton,
     createCopyButton: createCopyButton,
     createChip: createChip,

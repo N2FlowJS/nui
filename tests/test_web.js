@@ -989,6 +989,19 @@ const src = fs.readFileSync(srcPath, "utf8");
   const tagPlain = NUI.createTag("ok-label", { tone: "invalid-tone" });
   assert.strictEqual(tagPlain.className, "nui-tag nui-tag-neutral");
   assert.strictEqual(tagPlain.children.length, 1);
+
+  /* Avatar primitive + initials + tone/size fallback + a11y */
+  const av = NUI.createAvatar("n2flow bot", { tone: "ok", size: "lg" });
+  assert.strictEqual(av.className, "nui-avatar nui-avatar-lg nui-avatar-ok");
+  assert.strictEqual(av.getAttribute("role"), "img");
+  assert.strictEqual(av.getAttribute("aria-label"), "n2flow bot");
+  assert.strictEqual(av.children[0].className, "nui-avatar-initials");
+  assert.strictEqual(av.children[0].textContent, "NB");
+
+  const avFallback = NUI.createAvatar("", { tone: "bad", size: "xl" });
+  assert.strictEqual(avFallback.className, "nui-avatar nui-avatar-md nui-avatar-neutral");
+  assert.strictEqual(avFallback.getAttribute("aria-label"), "Avatar");
+  assert.strictEqual(avFallback.children[0].textContent, "?");
 }
 
 /* 4. Private Mode: localStorage throws and matchMedia is unavailable */

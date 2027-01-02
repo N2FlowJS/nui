@@ -1739,6 +1739,60 @@ inline void draw_tag(HDC hdc, const RECT &rc, const wchar_t *label,
   SetTextColor(hdc, old_tx);
 }
 
+inline void draw_avatar(HDC hdc, const RECT &rc, const wchar_t *label,
+                        const Win32Theme &theme,
+                        nui_tone_t tone = NUI_TONE_NEUTRAL) {
+  if (!hdc || rc.right <= rc.left || rc.bottom <= rc.top) return;
+  const Palette &p = theme.palette;
+  COLORREF bg = p.surface_muted, bd = p.border_strong, tx = p.text_muted;
+  resolve_tone_colors(p, tone, &bg, &bd, &tx);
+
+  const int w = rc.right - rc.left;
+  const int h = rc.bottom - rc.top;
+  const int d = (w < h) ? w : h;
+  const int x0 = rc.left + (w - d) / 2;
+  const int y0 = rc.top + (h - d) / 2;
+  RECT crc = {x0, y0, x0 + d, y0 + d};
+
+  HBRUSH br = CreateSolidBrush(bg);
+  HPEN pen = CreatePen(PS_SOLID, 1, bd);
+  HGDIOBJ obr = SelectObject(hdc, br);
+  HGDIOBJ open = SelectObject(hdc, pen);
+  Ellipse(hdc, crc.left, crc.top, crc.right, crc.bottom);
+  SelectObject(hdc, obr);
+  SelectObject(hdc, open);
+  DeleteObject(br);
+  DeleteObject(pen);
+
+  wchar_t initials[3] = {L'?', L'\0', L'\0'};
+  size_t count = 0U;
+  bool take_next = true;
+  if (label) {
+    for (const wchar_t *q = label; *q != L'\0' && count < 2U; ++q) {
+      if (*q == L' ' || *q == L'\t' || *q == L'-' || *q == L'_') {
+        take_next = true;
+        continue;
+      }
+      if (take_next) {
+        wchar_t ch = *q;
+        if (ch >= L'a' && ch <= L'z') ch = static_cast<wchar_t>(ch - (L'a' - L'A'));
+        initials[count++] = ch;
+        take_next = false;
+      }
+    }
+    initials[count] = L'\0';
+  }
+  HFONT f = theme.font_bold ? theme.font_bold : theme.font_ui;
+  HGDIOBJ old_font = f ? SelectObject(hdc, f) : nullptr;
+  int old_bk = SetBkMode(hdc, TRANSPARENT);
+  COLORREF old_tx = SetTextColor(hdc, tx);
+  DrawTextW(hdc, initials, -1, &crc,
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+  if (old_font) SelectObject(hdc, old_font);
+  SetBkMode(hdc, old_bk);
+  SetTextColor(hdc, old_tx);
+}
+
 inline bool copy_utf8_to_clipboard(HWND owner, const char *utf8) {
   if (!utf8) return false;
   int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);

@@ -1524,3 +1524,44 @@ export function NuiTag({
     </span>
   );
 }
+
+export type NuiAvatarSize = "sm" | "md" | "lg";
+
+function normalizeAvatarSize(size?: NuiAvatarSize): NuiAvatarSize {
+  return size === "sm" || size === "lg" ? size : "md";
+}
+
+function avatarInitials(label: string): string {
+  const parts = label.trim().split(/[\s\-_]+/).filter(Boolean);
+  let out = "";
+  for (let i = 0; i < parts.length && out.length < 2; i++) {
+    out += parts[i].charAt(0).toUpperCase();
+  }
+  return out || "?";
+}
+
+export function NuiAvatar({
+  label,
+  tone = "neutral",
+  size = "md",
+  ariaLabel,
+  className = "",
+}: {
+  label: string;
+  tone?: NuiTone;
+  size?: NuiAvatarSize;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const safeTone: NuiTone =
+    tone === "ok" || tone === "warn" || tone === "err" ? tone : "neutral";
+  const safeSize = normalizeAvatarSize(size);
+  const cls = ["nui-avatar", `nui-avatar-${safeSize}`, `nui-avatar-${safeTone}`, className]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <span className={cls} role="img" aria-label={ariaLabel || label || "Avatar"}>
+      <span className="nui-avatar-initials">{avatarInitials(label)}</span>
+    </span>
+  );
+}

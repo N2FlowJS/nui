@@ -60,6 +60,8 @@ const expectedExports = [
   "NuiCopyButtonSize",
   "NuiCopyButton",
   "NuiTag",
+  "NuiAvatarSize",
+  "NuiAvatar",
   "NuiCodeBlock",
   "NuiTableColumn",
   "NuiTable",
@@ -318,6 +320,15 @@ const requiredClasses = [
   ".nui-tag-neutral",
   ".nui-tag-label",
   ".nui-tag-remove",
+  ".nui-avatar",
+  ".nui-avatar-sm",
+  ".nui-avatar-md",
+  ".nui-avatar-lg",
+  ".nui-avatar-ok",
+  ".nui-avatar-warn",
+  ".nui-avatar-err",
+  ".nui-avatar-neutral",
+  ".nui-avatar-initials",
   ".nui-json-num",
   ".nui-json-str",
   ".nui-json-nested",
@@ -393,6 +404,12 @@ assert.ok(
     compTsx.includes("nui-tag-remove") &&
     compTsx.includes("aria-label={rmAria}"),
   "NuiTag needs label/remove classes and aria-label on remove button"
+);
+assert.ok(
+  compTsx.includes("normalizeAvatarSize") &&
+    compTsx.includes("nui-avatar-initials") &&
+    compTsx.includes('role="img"'),
+  "NuiAvatar needs size normalization, initials span, and role='img'"
 );
 assert.ok(themeTs.includes("try {") && themeTs.includes("catch"), "theme.ts must guard localStorage errors");
 assert.ok(!compTsx.includes("dangerouslySetInnerHTML"), "No dangerouslySetInnerHTML allowed in components.tsx");
